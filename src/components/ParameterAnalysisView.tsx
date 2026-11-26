@@ -1,12 +1,21 @@
 import { AlertTriangle, CheckCircle2, Clock } from 'lucide-react';
+import { DashboardTextConfig } from '../data/dashboardTextConfig';
 import { MonthlyPivotRow, ParameterStats } from '../types/kpi';
 import { formatMetricValue } from '../utils/kpiParser';
+import { EditableText } from './EditableText';
 
 interface ParameterAnalysisViewProps {
   parameterStats: ParameterStats[];
   monthlyPivot: MonthlyPivotRow[];
   activeParameter: string;
   onSelectParameter: (parameter: string) => void;
+  texts: DashboardTextConfig;
+  isEditMode: boolean;
+  onUpdateText: <K extends keyof DashboardTextConfig>(
+    key: K,
+    value: DashboardTextConfig[K]
+  ) => void;
+  onUpdateParameterLabel: (parameterKey: string, label: string) => void;
 }
 
 export function ParameterAnalysisView({
@@ -14,9 +23,14 @@ export function ParameterAnalysisView({
   monthlyPivot,
   activeParameter,
   onSelectParameter,
+  texts,
+  isEditMode,
+  onUpdateText,
+  onUpdateParameterLabel,
 }: ParameterAnalysisViewProps) {
   const stat =
     parameterStats.find((s) => s.parameter === activeParameter) ?? parameterStats[0];
+  const statLabel = texts.parameterLabels[stat.parameter] ?? stat.label;
 
   const rows = monthlyPivot.map((m) => ({
     bulan: m.bulan,
@@ -28,7 +42,8 @@ export function ParameterAnalysisView({
     const values = rows
       .map((r) => r.entry?.actualValue)
       .filter((v): v is number => v !== null && v !== undefined);
-    const maxActual = values.length > 0 ? Math.max(...values, stat.targetValue) : stat.targetValue;
+    const maxActual =
+      values.length > 0 ? Math.max(...values, stat.targetValue) : stat.targetValue;
     if (stat.unit === '%' || stat.unit === 'Pts') return 100;
     if (stat.comparisonMode === 'max') return Math.max(stat.targetValue * 1.25, maxActual);
     return Math.ceil((maxActual * 1.1) / 10) * 10;
@@ -38,12 +53,25 @@ export function ParameterAnalysisView({
     <div className="space-y-6">
       {/* Parameter selector tabs */}
       <div className="flex flex-wrap items-center justify-between gap-4 bg-white border border-slate-200 rounded-xl p-4">
-        <div>
-          <h2 className="text-base font-semibold text-slate-900">
-            Analisis Mendalam per Parameter
-          </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Bandingkan konsistensi bulanan terhadap target {stat.targetDisplay}.
+        <div className="space-y-1">
+          <div>
+            <EditableText
+              as="h2"
+              value={texts.kpiParameterTitle}
+              onChange={(v) => onUpdateText('kpiParameterTitle', v)}
+              isEditing={isEditMode}
+              className="text-base font-semibold text-slate-900"
+              ariaLabel="Edit judul Analisis Parameter"
+            />
+          </div>
+          <p className="text-xs text-slate-500 flex flex-wrap items-center gap-1">
+            <EditableText
+              value={texts.kpiParameterSubtitlePrefix}
+              onChange={(v) => onUpdateText('kpiParameterSubtitlePrefix', v)}
+              isEditing={isEditMode}
+              ariaLabel="Edit subjudul Analisis Parameter"
+            />
+            <span>{stat.targetDisplay}.</span>
           </p>
         </div>
 
@@ -54,6 +82,28 @@ export function ParameterAnalysisView({
         >
           {parameterStats.map((item) => {
             const active = item.parameter === stat.parameter;
+            const itemLabel = texts.parameterLabels[item.parameter] ?? item.label;
+
+            if (isEditMode) {
+              return (
+                <div
+                  key={item.parameter}
+                  onClick={() => onSelectParameter(item.parameter)}
+                  className={`px-2 py-1 text-xs font-medium rounded-md cursor-pointer ${
+                    active ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
+                  }`}
+                >
+                  <EditableText
+                    value={itemLabel}
+                    onChange={(v) => onUpdateParameterLabel(item.parameter, v)}
+                    isEditing={true}
+                    className="text-xs font-medium"
+                    ariaLabel={`Edit label parameter ${itemLabel}`}
+                  />
+                </div>
+              );
+            }
+
             return (
               <button
                 key={item.parameter}
@@ -67,7 +117,7 @@ export function ParameterAnalysisView({
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                {item.label}
+                {itemLabel}
               </button>
             );
           })}
@@ -96,13 +146,16 @@ export function ParameterAnalysisView({
               : formatMetricValue(stat.min, stat.unit, 0)}
           </p>
           <p className="mt-1 text-xs text-slate-500">
-            Bulan: <span className="font-medium text-slate-700">{stat.bestMonth ?? '—'}</span>
+            Bulan:{' '}
+            <span className="font-medium text-slate-700">{stat.bestMonth ?? '—'}</span>
           </p>
         </div>
 
         <div className="bg-white border border-slate-200 rounded-xl p-4">
           <p className="text-xs font-medium text-slate-500">
-            {stat.comparisonMode === 'min' ? 'Capaian Terendah' : 'Keterlambatan Tertinggi'}
+            {stat.comparisonMode === 'min'
+              ? 'Capaian Terendah'
+              : 'Keterlambatan Tertinggi'}
           </p>
           <p className="mt-1.5 text-2xl font-bold font-mono tabular-nums text-slate-900">
             {stat.comparisonMode === 'min'
@@ -110,7 +163,8 @@ export function ParameterAnalysisView({
               : formatMetricValue(stat.max, stat.unit, 0)}
           </p>
           <p className="mt-1 text-xs text-slate-500">
-            Bulan: <span className="font-medium text-slate-700">{stat.lowestMonth ?? '—'}</span>
+            Bulan:{' '}
+            <span className="font-medium text-slate-700">{stat.lowestMonth ?? '—'}</span>
           </p>
         </div>
 
@@ -127,9 +181,16 @@ export function ParameterAnalysisView({
 
       {/* Horizontal bar comparison table */}
       <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-slate-900">
-            Perbandingan Bulanan — {stat.label}
+        <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2">
+          <h3 className="text-sm font-semibold text-slate-900 flex flex-wrap items-center gap-1.5">
+            <EditableText
+              value={texts.kpiParameterComparisonPrefix}
+              onChange={(v) => onUpdateText('kpiParameterComparisonPrefix', v)}
+              isEditing={isEditMode}
+              ariaLabel="Edit judul perbandingan bulanan"
+            />
+            <span>—</span>
+            <span>{statLabel}</span>
           </h3>
           <span className="text-xs text-slate-500 font-mono tabular-nums">
             Garis target: {stat.targetDisplay}
@@ -145,7 +206,9 @@ export function ParameterAnalysisView({
                 ? Math.min(100, Math.max(2, (val / maxBarScale) * 100))
                 : 0;
             const targetLinePct =
-              maxBarScale > 0 ? Math.min(100, (stat.targetValue / maxBarScale) * 100) : 0;
+              maxBarScale > 0
+                ? Math.min(100, (stat.targetValue / maxBarScale) * 100)
+                : 0;
 
             return (
               <div

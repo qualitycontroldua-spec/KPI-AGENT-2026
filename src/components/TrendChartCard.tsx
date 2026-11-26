@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
+import { DashboardTextConfig } from '../data/dashboardTextConfig';
 import { MonthlyPivotRow, ParameterStats } from '../types/kpi';
+import { EditableText } from './EditableText';
 
 interface TrendChartCardProps {
   monthlyPivot: MonthlyPivotRow[];
@@ -8,6 +10,13 @@ interface TrendChartCardProps {
   onSelectParameter: (parameter: string) => void;
   selectedMonth: string;
   onSelectMonth: (month: string) => void;
+  texts: DashboardTextConfig;
+  isEditMode: boolean;
+  onUpdateText: <K extends keyof DashboardTextConfig>(
+    key: K,
+    value: DashboardTextConfig[K]
+  ) => void;
+  onUpdateParameterLabel: (parameterKey: string, label: string) => void;
 }
 
 export function TrendChartCard({
@@ -17,11 +26,17 @@ export function TrendChartCard({
   onSelectParameter,
   selectedMonth,
   onSelectMonth,
+  texts,
+  isEditMode,
+  onUpdateText,
+  onUpdateParameterLabel,
 }: TrendChartCardProps) {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
   const activeStat =
     parameterStats.find((s) => s.parameter === activeParameter) ?? parameterStats[0];
+  const activeStatLabel =
+    texts.parameterLabels[activeStat.parameter] ?? activeStat.label;
 
   const chartData = useMemo(() => {
     return monthlyPivot.map((m, idx) => {
@@ -47,7 +62,11 @@ export function TrendChartCard({
     const targetVal = activeStat.targetValue;
 
     if (activeStat.comparisonMode === 'max') {
-      const top = Math.max(targetVal * 1.15, ...(filledValues.length ? filledValues : [targetVal]), 60);
+      const top = Math.max(
+        targetVal * 1.15,
+        ...(filledValues.length ? filledValues : [targetVal]),
+        60
+      );
       const roundedTop = Math.ceil(top / 10) * 10;
       return {
         minY: 0,
@@ -107,7 +126,10 @@ export function TrendChartCard({
     filledSegments.length > 1
       ? `M ${getX(filledSegments[0].index).toFixed(1)} ${(padTop + plotH).toFixed(1)} ` +
         filledSegments
-          .map((d) => `L ${getX(d.index).toFixed(1)} ${getY(d.value as number).toFixed(1)}`)
+          .map(
+            (d) =>
+              `L ${getX(d.index).toFixed(1)} ${getY(d.value as number).toFixed(1)}`
+          )
           .join(' ') +
         ` L ${getX(filledSegments[filledSegments.length - 1].index).toFixed(1)} ${(padTop + plotH).toFixed(1)} Z`
       : '';
@@ -127,8 +149,15 @@ export function TrendChartCard({
     <section className="bg-white border border-slate-200 rounded-xl p-5">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <h2 className="text-base font-semibold text-slate-900">
-            Tren Bulanan: {activeStat.label}
+          <h2 className="text-base font-semibold text-slate-900 flex flex-wrap items-center gap-1.5">
+            <EditableText
+              value={texts.kpiTrendTitlePrefix}
+              onChange={(v) => onUpdateText('kpiTrendTitlePrefix', v)}
+              isEditing={isEditMode}
+              ariaLabel="Edit judul grafik tren bulanan"
+            />
+            <span>:</span>
+            <span>{activeStatLabel}</span>
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
             Target {activeStat.targetDisplay} · Rata-rata terisi{' '}
@@ -149,6 +178,28 @@ export function TrendChartCard({
         >
           {parameterStats.map((stat) => {
             const active = stat.parameter === activeStat.parameter;
+            const tabLabel = texts.parameterLabels[stat.parameter] ?? stat.label;
+
+            if (isEditMode) {
+              return (
+                <div
+                  key={stat.parameter}
+                  onClick={() => onSelectParameter(stat.parameter)}
+                  className={`px-2 py-1 text-xs font-medium rounded-md cursor-pointer ${
+                    active ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
+                  }`}
+                >
+                  <EditableText
+                    value={tabLabel}
+                    onChange={(v) => onUpdateParameterLabel(stat.parameter, v)}
+                    isEditing={true}
+                    className="text-xs font-medium"
+                    ariaLabel={`Edit label parameter ${tabLabel}`}
+                  />
+                </div>
+              );
+            }
+
             return (
               <button
                 key={stat.parameter}
@@ -162,7 +213,7 @@ export function TrendChartCard({
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                {stat.label}
+                {tabLabel}
               </button>
             );
           })}
@@ -173,7 +224,9 @@ export function TrendChartCard({
       {inspectedPoint && (
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200/80 text-xs">
           <div className="flex items-center gap-2 text-slate-700">
-            <span className="font-semibold text-slate-900">{inspectedPoint.bulan}</span>
+            <span className="font-semibold text-slate-900">
+              {inspectedPoint.bulan}
+            </span>
             <span aria-hidden="true">·</span>
             <span>Pencapaian:</span>
             <span className="font-mono tabular-nums font-semibold text-slate-900">
@@ -203,7 +256,7 @@ export function TrendChartCard({
           viewBox={`0 0 ${width} ${height}`}
           className="w-full min-w-[560px] h-auto select-none"
           role="img"
-          aria-label={`Grafik tren 12 bulan untuk parameter ${activeStat.label}`}
+          aria-label={`Grafik tren 12 bulan untuk parameter ${activeStatLabel}`}
         >
           <defs>
             <linearGradient id="kpiAreaGradient" x1="0" y1="0" x2="0" y2="1">
@@ -301,7 +354,6 @@ export function TrendChartCard({
                   onSelectMonth(selectedMonth === d.bulan ? 'ALL' : d.bulan)
                 }
               >
-                {/* Invisible hit column for easy hover/click */}
                 <rect
                   x={cx - plotW / 24}
                   y={padTop}
@@ -375,11 +427,17 @@ export function TrendChartCard({
           <span>Capaian aktual</span>
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-0.5 w-4 border-t-2 border-dashed border-teal-700 inline-block" aria-hidden="true" />
+          <span
+            className="h-0.5 w-4 border-t-2 border-dashed border-teal-700 inline-block"
+            aria-hidden="true"
+          />
           <span>Batas target ({activeStat.targetDisplay})</span>
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-amber-100 border border-amber-600 inline-block" aria-hidden="true" />
+          <span
+            className="h-2.5 w-2.5 rounded-full bg-amber-100 border border-amber-600 inline-block"
+            aria-hidden="true"
+          />
           <span>Bulan belum diisi</span>
         </span>
       </div>

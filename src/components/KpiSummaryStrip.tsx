@@ -4,12 +4,16 @@ import {
   MonthlyPivotRow,
   ParameterStats,
 } from '../types/kpi';
+import { EditableText } from './EditableText';
 
 interface KpiSummaryStripProps {
   parameterStats: ParameterStats[];
   selectedMonthRow: MonthlyPivotRow | null;
   activeParameter: string;
   onSelectParameter: (parameter: string) => void;
+  parameterLabels: Record<string, string>;
+  isEditMode: boolean;
+  onUpdateParameterLabel: (parameterKey: string, label: string) => void;
 }
 
 function StatusLabel({ status }: { status: AttainmentStatus }) {
@@ -42,6 +46,9 @@ export function KpiSummaryStrip({
   selectedMonthRow,
   activeParameter,
   onSelectParameter,
+  parameterLabels,
+  isEditMode,
+  onUpdateParameterLabel,
 }: KpiSummaryStripProps) {
   return (
     <section aria-label="Ringkasan lima indikator KPI utama">
@@ -51,6 +58,7 @@ export function KpiSummaryStrip({
             ? selectedMonthRow.metrics[stat.parameter]
             : undefined;
           const isSelected = activeParameter === stat.parameter;
+          const displayLabel = parameterLabels[stat.parameter] ?? stat.label;
 
           const displayValue = selectedMonthRow
             ? (monthEntry?.actualDisplay ?? 'Belum diisi')
@@ -100,31 +108,41 @@ export function KpiSummaryStrip({
             subDetail = 'Belum ada data';
           }
 
-          return (
-            <button
-              key={stat.parameter}
-              type="button"
-              onClick={() => onSelectParameter(stat.parameter)}
-              aria-pressed={isSelected}
-              className={`text-left rounded-xl p-4 bg-white border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
-                isSelected
-                  ? 'border-blue-600 ring-1 ring-blue-600/20'
-                  : 'border-slate-200 hover:border-slate-300'
-              }`}
-            >
+          const cardClass = `text-left rounded-xl p-4 bg-white border transition-colors ${
+            isSelected
+              ? 'border-blue-600 ring-1 ring-blue-600/20'
+              : 'border-slate-200 hover:border-slate-300'
+          }`;
+
+          const cardBody = (
+            <>
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-slate-600 truncate">
-                  {stat.label}
-                </span>
+                {isEditMode ? (
+                  <EditableText
+                    value={displayLabel}
+                    onChange={(v) => onUpdateParameterLabel(stat.parameter, v)}
+                    isEditing={true}
+                    className="text-xs font-semibold text-slate-700"
+                    ariaLabel={`Edit label indikator ${displayLabel}`}
+                  />
+                ) : (
+                  <span className="text-xs font-semibold text-slate-600 truncate">
+                    {displayLabel}
+                  </span>
+                )}
                 <span className="text-xs text-slate-500 font-mono tabular-nums whitespace-nowrap">
-                  {selectedMonthRow ? selectedMonthRow.shortLabel : `${stat.filledCount}/${stat.totalCount} bln`}
+                  {selectedMonthRow
+                    ? selectedMonthRow.shortLabel
+                    : `${stat.filledCount}/${stat.totalCount} bln`}
                 </span>
               </div>
 
               <div className="mt-2.5 flex items-baseline justify-between gap-2">
                 <span
                   className={`text-2xl font-bold tracking-tight font-mono tabular-nums ${
-                    displayValue === 'Belum diisi' ? 'text-slate-400 text-lg' : 'text-slate-900'
+                    displayValue === 'Belum diisi'
+                      ? 'text-slate-400 text-lg'
+                      : 'text-slate-900'
                   }`}
                 >
                   {displayValue}
@@ -145,6 +163,30 @@ export function KpiSummaryStrip({
                   </span>
                 )}
               </div>
+            </>
+          );
+
+          if (isEditMode) {
+            return (
+              <div
+                key={stat.parameter}
+                onClick={() => onSelectParameter(stat.parameter)}
+                className={`${cardClass} cursor-pointer`}
+              >
+                {cardBody}
+              </div>
+            );
+          }
+
+          return (
+            <button
+              key={stat.parameter}
+              type="button"
+              onClick={() => onSelectParameter(stat.parameter)}
+              aria-pressed={isSelected}
+              className={`${cardClass} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600`}
+            >
+              {cardBody}
             </button>
           );
         })}

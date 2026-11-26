@@ -1,26 +1,54 @@
+import { DashboardTextConfig } from '../data/dashboardTextConfig';
 import { MonthlyPivotRow } from '../types/kpi';
+import { EditableText } from './EditableText';
 
 interface MonthlyMatrixTableProps {
   monthlyPivot: MonthlyPivotRow[];
   selectedMonth: string;
   onSelectMonth: (month: string) => void;
+  texts: DashboardTextConfig;
+  isEditMode: boolean;
+  onUpdateText: <K extends keyof DashboardTextConfig>(
+    key: K,
+    value: DashboardTextConfig[K]
+  ) => void;
+  onUpdateParameterLabel: (parameterKey: string, label: string) => void;
 }
 
 export function MonthlyMatrixTable({
   monthlyPivot,
   selectedMonth,
   onSelectMonth,
+  texts,
+  isEditMode,
+  onUpdateText,
+  onUpdateParameterLabel,
 }: MonthlyMatrixTableProps) {
   return (
     <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
       <div className="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        <div>
-          <h2 className="text-base font-semibold text-slate-900">
-            Matriks Pencapaian Bulanan 2026
-          </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Klik baris bulan untuk memfilter kartu KPI di atas. Pembaruan angka dilakukan di Google Spreadsheet asli.
-          </p>
+        <div className="space-y-1 min-w-0 flex-1">
+          <div>
+            <EditableText
+              as="h2"
+              value={texts.kpiMatrixTitle}
+              onChange={(v) => onUpdateText('kpiMatrixTitle', v)}
+              isEditing={isEditMode}
+              className="text-base font-semibold text-slate-900"
+              ariaLabel="Edit judul matriks pencapaian bulanan"
+            />
+          </div>
+          <div>
+            <EditableText
+              as="p"
+              multiline
+              value={texts.kpiMatrixSubtitle}
+              onChange={(v) => onUpdateText('kpiMatrixSubtitle', v)}
+              isEditing={isEditMode}
+              className="text-xs text-slate-500"
+              ariaLabel="Edit subjudul matriks pencapaian bulanan"
+            />
+          </div>
         </div>
         {selectedMonth !== 'ALL' && (
           <button
@@ -37,13 +65,62 @@ export function MonthlyMatrixTable({
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold text-slate-600">
-              <th className="py-2.5 px-4 whitespace-nowrap">Bulan</th>
-              <th className="py-2.5 px-4 text-right whitespace-nowrap">Kehadiran</th>
-              <th className="py-2.5 px-4 text-right whitespace-nowrap">Keterlambatan</th>
-              <th className="py-2.5 px-4 text-right whitespace-nowrap">Consume Order</th>
-              <th className="py-2.5 px-4 text-right whitespace-nowrap">QM Score</th>
-              <th className="py-2.5 px-4 text-right whitespace-nowrap">PNP</th>
-              <th className="py-2.5 px-4 whitespace-nowrap">Status</th>
+              <th className="py-2.5 px-4 whitespace-nowrap">
+                <EditableText
+                  value={texts.kpiMatrixMonthHeader}
+                  onChange={(v) => onUpdateText('kpiMatrixMonthHeader', v)}
+                  isEditing={isEditMode}
+                  ariaLabel="Edit header kolom Bulan"
+                />
+              </th>
+              <th className="py-2.5 px-4 text-right whitespace-nowrap">
+                <EditableText
+                  value={texts.parameterLabels['KEHADIRAN'] ?? 'Kehadiran'}
+                  onChange={(v) => onUpdateParameterLabel('KEHADIRAN', v)}
+                  isEditing={isEditMode}
+                  ariaLabel="Edit header kolom Kehadiran"
+                />
+              </th>
+              <th className="py-2.5 px-4 text-right whitespace-nowrap">
+                <EditableText
+                  value={texts.parameterLabels['KETERLAMBATAN'] ?? 'Keterlambatan'}
+                  onChange={(v) => onUpdateParameterLabel('KETERLAMBATAN', v)}
+                  isEditing={isEditMode}
+                  ariaLabel="Edit header kolom Keterlambatan"
+                />
+              </th>
+              <th className="py-2.5 px-4 text-right whitespace-nowrap">
+                <EditableText
+                  value={texts.parameterLabels['CONSUME ORDER'] ?? 'Consume Order'}
+                  onChange={(v) => onUpdateParameterLabel('CONSUME ORDER', v)}
+                  isEditing={isEditMode}
+                  ariaLabel="Edit header kolom Consume Order"
+                />
+              </th>
+              <th className="py-2.5 px-4 text-right whitespace-nowrap">
+                <EditableText
+                  value={texts.parameterLabels['QM SCORE'] ?? 'QM Score'}
+                  onChange={(v) => onUpdateParameterLabel('QM SCORE', v)}
+                  isEditing={isEditMode}
+                  ariaLabel="Edit header kolom QM Score"
+                />
+              </th>
+              <th className="py-2.5 px-4 text-right whitespace-nowrap">
+                <EditableText
+                  value={texts.parameterLabels['PNP'] ?? 'PNP'}
+                  onChange={(v) => onUpdateParameterLabel('PNP', v)}
+                  isEditing={isEditMode}
+                  ariaLabel="Edit header kolom PNP"
+                />
+              </th>
+              <th className="py-2.5 px-4 whitespace-nowrap">
+                <EditableText
+                  value={texts.kpiMatrixStatusHeader}
+                  onChange={(v) => onUpdateText('kpiMatrixStatusHeader', v)}
+                  isEditing={isEditMode}
+                  ariaLabel="Edit header kolom Status"
+                />
+              </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 text-sm">
