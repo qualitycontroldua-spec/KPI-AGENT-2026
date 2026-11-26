@@ -1,0 +1,154 @@
+import { AlertTriangle, CheckCircle2, Clock } from 'lucide-react';
+import {
+  AttainmentStatus,
+  MonthlyPivotRow,
+  ParameterStats,
+} from '../types/kpi';
+
+interface KpiSummaryStripProps {
+  parameterStats: ParameterStats[];
+  selectedMonthRow: MonthlyPivotRow | null;
+  activeParameter: string;
+  onSelectParameter: (parameter: string) => void;
+}
+
+function StatusLabel({ status }: { status: AttainmentStatus }) {
+  if (status === 'met') {
+    return (
+      <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700">
+        <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        <span>Tercapai</span>
+      </span>
+    );
+  }
+  if (status === 'missed') {
+    return (
+      <span className="inline-flex items-center gap-1 text-xs font-medium text-red-700">
+        <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        <span>Di Bawah Target</span>
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-700">
+      <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+      <span>Belum Diisi</span>
+    </span>
+  );
+}
+
+export function KpiSummaryStrip({
+  parameterStats,
+  selectedMonthRow,
+  activeParameter,
+  onSelectParameter,
+}: KpiSummaryStripProps) {
+  return (
+    <section aria-label="Ringkasan lima indikator KPI utama">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
+        {parameterStats.map((stat) => {
+          const monthEntry = selectedMonthRow
+            ? selectedMonthRow.metrics[stat.parameter]
+            : undefined;
+          const isSelected = activeParameter === stat.parameter;
+
+          const displayValue = selectedMonthRow
+            ? (monthEntry?.actualDisplay ?? 'Belum diisi')
+            : stat.averageDisplay;
+
+          const targetLabel = selectedMonthRow
+            ? (monthEntry?.targetDisplay ?? stat.targetDisplay)
+            : stat.targetDisplay;
+
+          let status: AttainmentStatus = 'pending';
+          if (selectedMonthRow) {
+            status = monthEntry?.status ?? 'pending';
+          } else if (stat.average !== null) {
+            status =
+              stat.comparisonMode === 'min'
+                ? stat.average >= stat.targetValue
+                  ? 'met'
+                  : 'missed'
+                : stat.average <= stat.targetValue
+                  ? 'met'
+                  : 'missed';
+          }
+
+          let subDetail = '';
+          if (selectedMonthRow) {
+            subDetail = monthEntry?.deltaDisplay ?? 'Menunggu input';
+          } else if (stat.average !== null) {
+            const diff =
+              stat.comparisonMode === 'min'
+                ? stat.average - stat.targetValue
+                : stat.targetValue - stat.average;
+            if (stat.comparisonMode === 'max') {
+              subDetail =
+                stat.average === 0
+                  ? '0 Mnt rata-rata'
+                  : `Sisa batas ${diff.toFixed(1)} Mnt`;
+            } else {
+              const sign = diff >= 0 ? '+' : '';
+              subDetail =
+                stat.unit === '%'
+                  ? `${sign}${diff.toFixed(2)}% vs target`
+                  : stat.unit === '/ Day'
+                    ? `${sign}${diff.toFixed(1)} / Day vs target`
+                    : `${sign}${diff.toFixed(2)} vs target`;
+            }
+          } else {
+            subDetail = 'Belum ada data';
+          }
+
+          return (
+            <button
+              key={stat.parameter}
+              type="button"
+              onClick={() => onSelectParameter(stat.parameter)}
+              aria-pressed={isSelected}
+              className={`text-left rounded-xl p-4 bg-white border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
+                isSelected
+                  ? 'border-blue-600 ring-1 ring-blue-600/20'
+                  : 'border-slate-200 hover:border-slate-300'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-slate-600 truncate">
+                  {stat.label}
+                </span>
+                <span className="text-xs text-slate-500 font-mono tabular-nums whitespace-nowrap">
+                  {selectedMonthRow ? selectedMonthRow.shortLabel : `${stat.filledCount}/${stat.totalCount} bln`}
+                </span>
+              </div>
+
+              <div className="mt-2.5 flex items-baseline justify-between gap-2">
+                <span
+                  className={`text-2xl font-bold tracking-tight font-mono tabular-nums ${
+                    displayValue === 'Belum diisi' ? 'text-slate-400 text-lg' : 'text-slate-900'
+                  }`}
+                >
+                  {displayValue}
+                </span>
+              </div>
+
+              <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 font-mono tabular-nums">
+                <span className="whitespace-nowrap">Target {targetLabel}</span>
+                <span aria-hidden="true">·</span>
+                <span className="whitespace-nowrap">{subDetail}</span>
+              </div>
+
+              <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                <StatusLabel status={status} />
+                {!selectedMonthRow && stat.complianceRate !== null && (
+                  <span className="text-xs text-slate-500 font-mono tabular-nums">
+                    {stat.metCount}/{stat.filledCount} bln lulus
+                  </span>
+                )}
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
