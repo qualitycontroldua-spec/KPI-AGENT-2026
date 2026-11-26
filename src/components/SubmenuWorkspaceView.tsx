@@ -277,7 +277,7 @@ export function SubmenuWorkspaceView({
               onClick={onOpenKpiAgent}
               className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-[#0f295c] text-white text-xs font-medium hover:bg-[#153675] whitespace-nowrap"
             >
-              <span>Buka {texts.kpiBreadcrumbName}</span>
+              <span>Ke {texts.performanceKpiDropdownLabel}</span>
             </button>
           </div>
         </div>

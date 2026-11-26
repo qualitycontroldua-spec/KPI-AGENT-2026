@@ -1,4 +1,12 @@
-import { ArrowRight, BarChart3, ChevronDown, ChevronUp, Users } from 'lucide-react';
+import { useState } from 'react';
+import {
+  ArrowRight,
+  BarChart3,
+  ChevronDown,
+  ChevronRight,
+  ChevronUp,
+  Users,
+} from 'lucide-react';
 import {
   DIVISIONS_CONFIG,
   DivisionConfig,
@@ -41,6 +49,8 @@ export function DivisionHrDashboardPage({
   onUpdateDivisionName,
   onUpdateSubmenuLabel,
 }: DivisionHrDashboardPageProps) {
+  const [perfKpiExpanded, setPerfKpiExpanded] = useState(false);
+
   const hrEntries = getSubmenusByModule('divisions');
   const filteredHrEntries =
     divisionFilter === 'ALL'
@@ -90,7 +100,10 @@ export function DivisionHrDashboardPage({
           const divName = texts.divisionNames[division.id] ?? division.name;
           const total = division.items.length;
           const connected = division.items.filter(
-            (item) => item.kind === 'kpi-agent' || Boolean(savedLinks[item.id])
+            (item) =>
+              item.kind === 'kpi-agent' ||
+              item.kind === 'agent-list' ||
+              Boolean(savedLinks[item.id])
           ).length;
           const pct = Math.round((connected / total) * 100);
 
@@ -161,10 +174,16 @@ export function DivisionHrDashboardPage({
               {visibleDivisions.map((division) => {
                 const divName = texts.divisionNames[division.id] ?? division.name;
                 const kpiCount = division.items.filter(
-                  (i) => i.kind === 'kpi-agent' || i.kind === 'kpi-division'
+                  (i) =>
+                    i.kind === 'kpi-agent' ||
+                    i.kind === 'agent-list' ||
+                    i.kind === 'kpi-division'
                 ).length;
                 const linkedCount = division.items.filter(
-                  (i) => i.kind === 'kpi-agent' || Boolean(savedLinks[i.id])
+                  (i) =>
+                    i.kind === 'kpi-agent' ||
+                    i.kind === 'agent-list' ||
+                    Boolean(savedLinks[i.id])
                 ).length;
                 const readinessPct = Math.round(
                   (linkedCount / division.items.length) * 100
@@ -277,8 +296,97 @@ export function DivisionHrDashboardPage({
                   <div className="divide-y divide-slate-100">
                     {division.items.map((item) => {
                       const itemLabel = texts.submenuLabels[item.id] ?? item.label;
-                      const isKpiAgent = item.kind === 'kpi-agent';
+                      const isPerfKpiChild = item.parentGroup === 'performance-kpi';
                       const hasSavedLink = Boolean(savedLinks[item.id]);
+
+                      if (isPerfKpiChild) {
+                        const groupItems = division.items.filter(
+                          (i) => i.parentGroup === 'performance-kpi'
+                        );
+                        if (groupItems[0]?.id !== item.id) {
+                          return null;
+                        }
+
+                        return (
+                          <div key="performance-kpi-group" className="bg-slate-50/50">
+                            <button
+                              type="button"
+                              onClick={() => setPerfKpiExpanded((prev) => !prev)}
+                              aria-expanded={perfKpiExpanded}
+                              className="w-full px-4 py-2.5 flex items-center justify-between gap-3 text-left text-sm font-medium text-slate-800 hover:bg-slate-100/80 transition-colors"
+                            >
+                              <span className="truncate">
+                                {texts.performanceKpiDropdownLabel}
+                              </span>
+                              <span className="flex items-center gap-1.5 shrink-0 text-xs text-slate-500">
+                                <span>{groupItems.length} menu</span>
+                                {perfKpiExpanded ? (
+                                  <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                                ) : (
+                                  <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                                )}
+                              </span>
+                            </button>
+
+                            {perfKpiExpanded && (
+                              <div className="bg-blue-50/60 border-t border-blue-100 divide-y divide-blue-100/80">
+                                {groupItems.map((child) => {
+                                  const childLabel =
+                                    texts.submenuLabels[child.id] ?? child.label;
+                                  if (isEditMode) {
+                                    return (
+                                      <div
+                                        key={child.id}
+                                        className="pl-7 pr-4 py-2 flex items-center justify-between gap-2 text-sm"
+                                      >
+                                        <EditableText
+                                          value={childLabel}
+                                          onChange={(v) =>
+                                            onUpdateSubmenuLabel(child.id, v)
+                                          }
+                                          isEditing={true}
+                                          ariaLabel={`Edit nama sub-menu ${childLabel}`}
+                                        />
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            onSelectSubmenu(division, child)
+                                          }
+                                          className="text-xs font-medium text-blue-700 hover:underline shrink-0"
+                                        >
+                                          Buka
+                                        </button>
+                                      </div>
+                                    );
+                                  }
+
+                                  return (
+                                    <button
+                                      key={child.id}
+                                      type="button"
+                                      onClick={() =>
+                                        onSelectSubmenu(division, child)
+                                      }
+                                      className="w-full pl-7 pr-4 py-2.5 flex items-center justify-between gap-3 text-left text-sm font-semibold text-blue-900 hover:bg-blue-100/70 transition-colors"
+                                    >
+                                      <span className="truncate">{childLabel}</span>
+                                      <span className="flex items-center gap-2 shrink-0 text-xs">
+                                        <span className="text-blue-700 font-medium">
+                                          Live Sheets
+                                        </span>
+                                        <ArrowRight
+                                          className="h-3.5 w-3.5 text-blue-700"
+                                          aria-hidden="true"
+                                        />
+                                      </span>
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      }
 
                       if (isEditMode) {
                         return (
@@ -308,26 +416,15 @@ export function DivisionHrDashboardPage({
                           key={item.id}
                           type="button"
                           onClick={() => onSelectSubmenu(division, item)}
-                          className={`w-full px-4 py-2.5 flex items-center justify-between gap-3 text-left text-sm transition-colors ${
-                            isKpiAgent
-                              ? 'bg-blue-50/70 hover:bg-blue-100/70 text-blue-900 font-semibold'
-                              : 'hover:bg-slate-50 text-slate-700'
-                          }`}
+                          className="w-full px-4 py-2.5 flex items-center justify-between gap-3 text-left text-sm text-slate-700 hover:bg-slate-50 transition-colors"
                         >
                           <span className="truncate">{itemLabel}</span>
                           <span className="flex items-center gap-2 shrink-0 text-xs">
-                            {isKpiAgent && (
-                              <span className="text-blue-700 font-medium">
-                                Live Sheets
-                              </span>
-                            )}
-                            {!isKpiAgent && hasSavedLink && (
+                            {hasSavedLink && (
                               <span className="text-emerald-700">Terhubung</span>
                             )}
                             <ArrowRight
-                              className={`h-3.5 w-3.5 ${
-                                isKpiAgent ? 'text-blue-700' : 'text-slate-400'
-                              }`}
+                              className="h-3.5 w-3.5 text-slate-400"
                               aria-hidden="true"
                             />
                           </span>

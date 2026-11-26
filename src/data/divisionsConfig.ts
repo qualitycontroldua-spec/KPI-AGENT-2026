@@ -9,7 +9,8 @@ export type ModuleId =
   | 'reporting'
   | 'settings';
 
-export type SubmenuKind = 'kpi-agent' | 'kpi-division' | 'workspace';
+export type SubmenuKind = 'kpi-agent' | 'agent-list' | 'kpi-division' | 'workspace';
+export type SubmenuParentGroup = 'performance-kpi';
 
 export interface SubmenuItem {
   id: string;
@@ -17,6 +18,7 @@ export interface SubmenuItem {
   kind: SubmenuKind;
   module: Exclude<ModuleId, 'overview' | 'settings'>;
   cadence: string;
+  parentGroup?: SubmenuParentGroup;
 }
 
 export interface DivisionConfig {
@@ -40,7 +42,7 @@ export const ANALYTICS_MODULES: AnalyticsModuleMeta[] = [
     code: '01',
     title: 'Overview',
     subtitle: 'Executive Summary · KPI · Trend · Insight',
-    focusDescription: 'Executive overview seluruh divisi dan ringkasan KPI 2026',
+    focusDescription: 'Executive overview seluruh divisi dan kesiapan sumber data QC2',
   },
   {
     id: 'activity',
@@ -53,8 +55,8 @@ export const ANALYTICS_MODULES: AnalyticsModuleMeta[] = [
     id: 'performance',
     code: '03',
     title: 'Performance',
-    subtitle: 'Produktivitas · Target · Ranking · Quality',
-    focusDescription: 'Produktivitas, KPI Agent 2026, pencapaian target, dan quality',
+    subtitle: 'Performance KPI · Target · Quality',
+    focusDescription: 'Produktivitas, dropdown Performance KPI (KPI Agent 2026), pencapaian target, dan quality',
   },
   {
     id: 'attendance',
@@ -114,7 +116,8 @@ export const DIVISIONS_CONFIG: DivisionConfig[] = [
       { id: 'tl-pembinaan-performance', label: 'Pembinaan Performance', kind: 'workspace', module: 'performance', cadence: 'Coaching' },
       { id: 'tl-logbook-kendala', label: 'Loog Book Kendala', kind: 'workspace', module: 'activity', cadence: 'Daily' },
       { id: 'tl-performance-2026', label: 'Performance 2026', kind: 'workspace', module: 'performance', cadence: 'Monthly' },
-      { id: 'tl-kpi-agent-2026', label: 'KPI Agent 2026', kind: 'kpi-agent', module: 'performance', cadence: 'Live KPI' },
+      { id: 'tl-kpi-agent-2026', label: 'KPI Agent 2026', kind: 'kpi-agent', module: 'performance', cadence: 'Live KPI', parentGroup: 'performance-kpi' },
+      { id: 'tl-agent-2026', label: 'AGENT', kind: 'agent-list', module: 'performance', cadence: 'Live Agent', parentGroup: 'performance-kpi' },
       { id: 'tl-pnp', label: 'PnP', kind: 'workspace', module: 'divisions', cadence: 'Regulasi' },
       { id: 'tl-qms', label: 'QMS', kind: 'workspace', module: 'performance', cadence: 'Quality' },
       { id: 'tl-training-leadership', label: 'Training Leadership', kind: 'workspace', module: 'activity', cadence: 'Weekly' },

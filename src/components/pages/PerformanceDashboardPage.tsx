@@ -1,261 +1,432 @@
+import { useState } from 'react';
 import {
+  ArrowRight,
+  Award,
+  BarChart3,
+  ChevronDown,
+  ChevronRight,
+  FileSpreadsheet,
+  Layers,
+  Target,
+} from 'lucide-react';
+import {
+  DIVISIONS_CONFIG,
   DivisionConfig,
   DivisionId,
   SubmenuItem,
+  findDivisionAndSubmenu,
   getSubmenusByModule,
 } from '../../data/divisionsConfig';
 import { DashboardTextConfig } from '../../data/dashboardTextConfig';
-import {
-  DashboardSummary,
-  MonthlyPivotRow,
-} from '../../types/kpi';
 import { EditableText } from '../EditableText';
-import { KpiSummaryStrip } from '../KpiSummaryStrip';
-import { TrendChartCard } from '../TrendChartCard';
-import { MonthlyMatrixTable } from '../MonthlyMatrixTable';
-import { ParameterAnalysisView } from '../ParameterAnalysisView';
 import { SubmenuModuleGrid } from '../SubmenuModuleGrid';
 
 interface PerformanceDashboardPageProps {
-  activeTab: 'overview' | 'parameters';
-  onSelectTab: (tab: 'overview' | 'parameters') => void;
-  summary: DashboardSummary;
-  filteredPivot: MonthlyPivotRow[];
-  selectedMonth: string;
-  onSelectMonth: (month: string) => void;
-  activeParameter: string;
-  onSelectParameter: (param: string) => void;
   divisionFilter: 'ALL' | DivisionId;
   savedLinks: Record<string, string>;
   onSelectSubmenu: (division: DivisionConfig, item: SubmenuItem) => void;
   texts: DashboardTextConfig;
   isEditMode: boolean;
-  onUpdateText: <K extends keyof DashboardTextConfig>(
-    key: K,
-    value: DashboardTextConfig[K]
-  ) => void;
   onUpdateModuleTitle: (title: string) => void;
   onUpdateModuleSubtitle: (subtitle: string) => void;
+  onUpdatePerformanceKpiLabel: (label: string) => void;
   onUpdateSubmenuLabel: (submenuId: string, label: string) => void;
-  onUpdateParameterLabel: (parameterKey: string, label: string) => void;
   lastSyncedAt: string | null;
 }
 
 export function PerformanceDashboardPage({
-  activeTab,
-  onSelectTab,
-  summary,
-  filteredPivot,
-  selectedMonth,
-  onSelectMonth,
-  activeParameter,
-  onSelectParameter,
   divisionFilter,
   savedLinks,
   onSelectSubmenu,
   texts,
   isEditMode,
-  onUpdateText,
   onUpdateModuleTitle,
   onUpdateModuleSubtitle,
+  onUpdatePerformanceKpiLabel,
   onUpdateSubmenuLabel,
-  onUpdateParameterLabel,
   lastSyncedAt,
 }: PerformanceDashboardPageProps) {
-  const selectedMonthRow =
-    selectedMonth !== 'ALL'
-      ? filteredPivot.find((m) => m.bulan === selectedMonth) ?? null
-      : filteredPivot.length === 1
-        ? filteredPivot[0]
-        : null;
+  const [perfKpiDropdownOpen, setPerfKpiDropdownOpen] = useState(false);
 
   const allPerfEntries = getSubmenusByModule('performance');
-  const filteredEntries =
+  const filteredAllPerf =
     divisionFilter === 'ALL'
       ? allPerfEntries
       : allPerfEntries.filter((e) => e.division.id === divisionFilter);
 
+  // Exclude items belonging to the Performance KPI dropdown from the flat grid
+  // so KPI Agent 2026 is revealed specifically inside the Performance KPI dropdown.
+  const gridEntries = filteredAllPerf.filter(
+    ({ item }) => item.parentGroup !== 'performance-kpi'
+  );
+
+  const kpiAgentMatch = findDivisionAndSubmenu('team-leader', 'tl-kpi-agent-2026');
+  const agentListMatch = findDivisionAndSubmenu('team-leader', 'tl-agent-2026');
+  const showPerfKpiDropdown =
+    Boolean(kpiAgentMatch || agentListMatch) &&
+    (divisionFilter === 'ALL' || divisionFilter === 'team-leader');
+
+  const connectedCount = filteredAllPerf.filter(
+    ({ item }) =>
+      item.kind === 'kpi-agent' ||
+      item.kind === 'agent-list' ||
+      Boolean(savedLinks[item.id])
+  ).length;
+  const kpiEvalCount = filteredAllPerf.filter(
+    ({ item }) =>
+      item.kind === 'kpi-agent' ||
+      item.kind === 'agent-list' ||
+      item.kind === 'kpi-division' ||
+      item.cadence === 'Monthly'
+  ).length;
+  const qualityCount = filteredAllPerf.filter(
+    ({ item }) => item.cadence === 'Quality' || item.cadence === 'Coaching'
+  ).length;
+
+  const categoryCounts = [
+    {
+      label: 'KPI & Evaluasi Bulanan',
+      count: filteredAllPerf.filter(
+        ({ item }) =>
+          item.kind === 'kpi-agent' ||
+          item.kind === 'agent-list' ||
+          item.kind === 'kpi-division' ||
+          item.cadence === 'Monthly'
+      ).length,
+    },
+    {
+      label: 'Quality, Tapping, QMS & SOP',
+      count: filteredAllPerf.filter(({ item }) => item.cadence === 'Quality').length,
+    },
+    {
+      label: 'Strategy, Coaching & Proker',
+      count: filteredAllPerf.filter(
+        ({ item }) =>
+          item.cadence === 'Strategy' ||
+          item.cadence === 'Coaching' ||
+          item.cadence === 'Proker'
+      ).length,
+    },
+  ];
+  const maxCategory = Math.max(1, ...categoryCounts.map((c) => c.count));
+
   return (
     <div className="space-y-6">
-      {/* Header + Ringkasan / Analisis Parameter Switcher */}
-      <section className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div className="space-y-1 min-w-0 flex-1">
-          <p className="text-xs font-semibold text-blue-700">
-            03 · Performance Dashboard &amp; {texts.kpiBreadcrumbName}
-          </p>
-          <div>
-            <EditableText
-              as="h2"
-              value={texts.moduleTitles.performance}
-              onChange={onUpdateModuleTitle}
-              isEditing={isEditMode}
-              className="text-xl font-bold tracking-tight text-slate-900"
-              ariaLabel="Edit judul Performance Dashboard"
-            />
-          </div>
-          <div>
-            <EditableText
-              as="p"
-              multiline
-              value={texts.moduleSubtitles.performance}
-              onChange={onUpdateModuleSubtitle}
-              isEditing={isEditMode}
-              className="text-xs text-slate-500"
-              ariaLabel="Edit subjudul Performance Dashboard"
-            />
-          </div>
+      {/* Header */}
+      <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-1">
+        <p className="text-xs font-semibold text-blue-700">
+          03 · Performance &amp; Quality Dashboard
+        </p>
+        <div>
+          <EditableText
+            as="h2"
+            value={texts.moduleTitles.performance}
+            onChange={onUpdateModuleTitle}
+            isEditing={isEditMode}
+            className="text-xl font-bold tracking-tight text-slate-900"
+            ariaLabel="Edit judul Performance Dashboard"
+          />
         </div>
-
-        <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg w-fit shrink-0">
-          {isEditMode ? (
-            <>
-              <div
-                onClick={() => onSelectTab('overview')}
-                className={`px-2 py-1 text-xs font-medium rounded-md cursor-pointer ${
-                  activeTab === 'overview'
-                    ? 'bg-white text-slate-900 shadow-2xs'
-                    : 'text-slate-600'
-                }`}
-              >
-                <EditableText
-                  value={texts.kpiOverviewTabLabel}
-                  onChange={(v) => onUpdateText('kpiOverviewTabLabel', v)}
-                  isEditing={true}
-                  ariaLabel="Edit nama tab Ringkasan"
-                />
-              </div>
-              <div
-                onClick={() => onSelectTab('parameters')}
-                className={`px-2 py-1 text-xs font-medium rounded-md cursor-pointer ${
-                  activeTab === 'parameters'
-                    ? 'bg-white text-slate-900 shadow-2xs'
-                    : 'text-slate-600'
-                }`}
-              >
-                <EditableText
-                  value={texts.kpiParametersTabLabel}
-                  onChange={(v) => onUpdateText('kpiParametersTabLabel', v)}
-                  isEditing={true}
-                  ariaLabel="Edit nama tab Analisis Parameter"
-                />
-              </div>
-            </>
-          ) : (
-            <>
-              <button
-                type="button"
-                onClick={() => onSelectTab('overview')}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                  activeTab === 'overview'
-                    ? 'bg-white text-slate-900 shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                {texts.kpiOverviewTabLabel}
-              </button>
-              <button
-                type="button"
-                onClick={() => onSelectTab('parameters')}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                  activeTab === 'parameters'
-                    ? 'bg-white text-slate-900 shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                {texts.kpiParametersTabLabel}
-              </button>
-            </>
-          )}
+        <div>
+          <EditableText
+            as="p"
+            multiline
+            value={texts.moduleSubtitles.performance}
+            onChange={onUpdateModuleSubtitle}
+            isEditing={isEditMode}
+            className="text-xs text-slate-500"
+            ariaLabel="Edit subjudul Performance Dashboard"
+          />
         </div>
       </section>
 
-      {activeTab === 'overview' && (
-        <>
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-2">
-            <div>
-              {selectedMonth === 'ALL' ? (
-                <EditableText
-                  as="h3"
-                  value={texts.kpiSectionTitle}
-                  onChange={(v) => onUpdateText('kpiSectionTitle', v)}
-                  isEditing={isEditMode}
-                  className="text-lg font-bold tracking-tight text-slate-900"
-                  ariaLabel="Edit judul performa KPI Agent 2026"
-                />
-              ) : (
-                <h3 className="text-lg font-bold tracking-tight text-slate-900 flex flex-wrap items-center gap-1.5">
+      {/* Performance Summary Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-white border border-slate-200 rounded-xl p-4">
+          <div className="flex items-center justify-between text-xs text-slate-500">
+            <span>Total Menu Performance</span>
+            <Layers className="h-4 w-4 text-blue-600" aria-hidden="true" />
+          </div>
+          <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900">
+            {filteredAllPerf.length}
+          </p>
+          <p className="mt-1 text-xs text-slate-500">
+            {divisionFilter === 'ALL'
+              ? 'Tersebar di 4 divisi QC2'
+              : 'Pada divisi terpilih'}
+          </p>
+        </div>
+
+        <div className="bg-white border border-slate-200 rounded-xl p-4">
+          <div className="flex items-center justify-between text-xs text-slate-500">
+            <span>KPI &amp; Performance</span>
+            <Target className="h-4 w-4 text-blue-600" aria-hidden="true" />
+          </div>
+          <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900">
+            {kpiEvalCount}
+          </p>
+          <p className="mt-1 text-xs text-slate-500">
+            Termasuk dropdown Performance KPI
+          </p>
+        </div>
+
+        <div className="bg-white border border-slate-200 rounded-xl p-4">
+          <div className="flex items-center justify-between text-xs text-slate-500">
+            <span>Quality &amp; Coaching</span>
+            <Award className="h-4 w-4 text-blue-600" aria-hidden="true" />
+          </div>
+          <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900">
+            {qualityCount}
+          </p>
+          <p className="mt-1 text-xs text-slate-500">
+            QMS, Hasil Tapping, SOP, Pembinaan
+          </p>
+        </div>
+
+        <div className="bg-white border border-slate-200 rounded-xl p-4">
+          <div className="flex items-center justify-between text-xs text-slate-500">
+            <span>Sheets Terhubung</span>
+            <FileSpreadsheet className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+          </div>
+          <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900">
+            {connectedCount}/{filteredAllPerf.length}
+          </p>
+          <p className="mt-1 text-xs text-slate-500">
+            {lastSyncedAt ? `Live sync ${lastSyncedAt}` : 'Siap koneksi Google Sheets'}
+          </p>
+        </div>
+      </div>
+
+      {/* Expandable Performance KPI Sub-Menu Dropdown -> reveals KPI Agent 2026 */}
+      {showPerfKpiDropdown && kpiAgentMatch && (
+        <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+          <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-0.5 min-w-0 flex-1">
+              <p className="text-xs font-medium text-slate-500">
+                {texts.divisionNames['team-leader']} · Sub-Menu Dropdown
+              </p>
+              <div className="flex items-center gap-2">
+                {isEditMode ? (
                   <EditableText
-                    value={texts.kpiMonthTitlePrefix}
-                    onChange={(v) => onUpdateText('kpiMonthTitlePrefix', v)}
-                    isEditing={isEditMode}
-                    ariaLabel="Edit awalan judul rincian bulan"
+                    as="h3"
+                    value={texts.performanceKpiDropdownLabel}
+                    onChange={onUpdatePerformanceKpiLabel}
+                    isEditing={true}
+                    className="text-base font-semibold text-slate-900"
+                    ariaLabel="Edit nama dropdown Performance KPI"
                   />
-                  <span>{selectedMonth} 2026</span>
-                </h3>
-              )}
-              <p className="text-xs text-slate-500 mt-1 font-mono tabular-nums">
-                {summary.overallComplianceRate !== null
-                  ? `${summary.overallComplianceRate}% tingkat kepatuhan (${summary.metRows}/${summary.filledRows} target tercapai)`
-                  : 'Belum ada data terisi'}{' '}
-                · {summary.pendingRows} entri menunggu input
-                {lastSyncedAt ? ` · Live Google Sheets (${lastSyncedAt})` : ''}
+                ) : (
+                  <h3 className="text-base font-semibold text-slate-900">
+                    {texts.performanceKpiDropdownLabel}
+                  </h3>
+                )}
+              </div>
+              <p className="text-xs text-slate-500">
+                Klik sub-menu {texts.performanceKpiDropdownLabel} untuk membuka daftar dropdown yang berisi{' '}
+                {kpiAgentMatch ? texts.submenuLabels[kpiAgentMatch.item.id] ?? kpiAgentMatch.item.label : 'KPI Agent 2026'}{' '}
+                dan{' '}
+                {agentListMatch ? texts.submenuLabels[agentListMatch.item.id] ?? agentListMatch.item.label : 'AGENT'}.
               </p>
             </div>
+
+            <button
+              type="button"
+              onClick={() => setPerfKpiDropdownOpen((prev) => !prev)}
+              aria-expanded={perfKpiDropdownOpen}
+              className="inline-flex items-center justify-between gap-2 h-10 px-4 rounded-lg bg-[#0f295c] text-white text-xs font-semibold hover:bg-[#173a7d] transition-colors whitespace-nowrap shrink-0"
+            >
+              <span>{texts.performanceKpiDropdownLabel}</span>
+              {perfKpiDropdownOpen ? (
+                <ChevronDown className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
           </div>
 
-          <KpiSummaryStrip
-            parameterStats={summary.parameterStats}
-            selectedMonthRow={selectedMonthRow}
-            activeParameter={activeParameter}
-            onSelectParameter={onSelectParameter}
-            parameterLabels={texts.parameterLabels}
-            isEditMode={isEditMode}
-            onUpdateParameterLabel={onUpdateParameterLabel}
-          />
+          {perfKpiDropdownOpen && (
+            <div className="border-t border-slate-200 bg-slate-50/70 px-5 py-3 space-y-2.5">
+              {kpiAgentMatch && (
+                <div className="rounded-lg border border-blue-200 bg-white px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="space-y-0.5 min-w-0">
+                    <div className="flex items-center gap-2 text-xs text-blue-700 font-medium">
+                      <BarChart3 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>
+                        {texts.divisionNames['team-leader']} · Live Google Sheets
+                        {lastSyncedAt ? ` · ${lastSyncedAt}` : ''}
+                      </span>
+                    </div>
+                    <div className="text-sm font-semibold text-slate-900">
+                      {isEditMode ? (
+                        <EditableText
+                          value={
+                            texts.submenuLabels[kpiAgentMatch.item.id] ??
+                            kpiAgentMatch.item.label
+                          }
+                          onChange={(v) =>
+                            onUpdateSubmenuLabel(kpiAgentMatch.item.id, v)
+                          }
+                          isEditing={true}
+                          ariaLabel="Edit nama KPI Agent 2026"
+                        />
+                      ) : (
+                        <span>
+                          {texts.submenuLabels[kpiAgentMatch.item.id] ??
+                            kpiAgentMatch.item.label}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-slate-500">
+                      Dashboard lengkap KPI Agent 2026 (Ringkasan &amp; Analisis Parameter Bulanan).
+                    </p>
+                  </div>
 
-          <TrendChartCard
-            monthlyPivot={filteredPivot.length > 0 ? filteredPivot : summary.monthlyPivot}
-            parameterStats={summary.parameterStats}
-            activeParameter={activeParameter}
-            onSelectParameter={onSelectParameter}
-            selectedMonth={selectedMonth}
-            onSelectMonth={onSelectMonth}
-            texts={texts}
-            isEditMode={isEditMode}
-            onUpdateText={onUpdateText}
-            onUpdateParameterLabel={onUpdateParameterLabel}
-          />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onSelectSubmenu(kpiAgentMatch.division, kpiAgentMatch.item)
+                    }
+                    className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 whitespace-nowrap shrink-0"
+                  >
+                    <span>
+                      Buka{' '}
+                      {texts.submenuLabels[kpiAgentMatch.item.id] ??
+                        kpiAgentMatch.item.label}
+                    </span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              )}
 
-          <MonthlyMatrixTable
-            monthlyPivot={filteredPivot.length > 0 ? filteredPivot : summary.monthlyPivot}
-            selectedMonth={selectedMonth}
-            onSelectMonth={onSelectMonth}
-            texts={texts}
-            isEditMode={isEditMode}
-            onUpdateText={onUpdateText}
-            onUpdateParameterLabel={onUpdateParameterLabel}
-          />
-        </>
+              {agentListMatch && (
+                <div className="rounded-lg border border-slate-200 bg-white px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="space-y-0.5 min-w-0">
+                    <div className="flex items-center gap-2 text-xs text-emerald-700 font-medium">
+                      <FileSpreadsheet className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>
+                        {texts.divisionNames['team-leader']} · Sheet &ldquo;agent&rdquo; · Live Google Sheets
+                      </span>
+                    </div>
+                    <div className="text-sm font-semibold text-slate-900">
+                      {isEditMode ? (
+                        <EditableText
+                          value={
+                            texts.submenuLabels[agentListMatch.item.id] ??
+                            agentListMatch.item.label
+                          }
+                          onChange={(v) =>
+                            onUpdateSubmenuLabel(agentListMatch.item.id, v)
+                          }
+                          isEditing={true}
+                          ariaLabel="Edit nama AGENT"
+                        />
+                      ) : (
+                        <span>
+                          {texts.submenuLabels[agentListMatch.item.id] ??
+                            agentListMatch.item.label}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-slate-500">
+                      Data performa individual per Agent, Ranking YTD, Team Leader, dan rincian 12 bulan.
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onSelectSubmenu(agentListMatch.division, agentListMatch.item)
+                    }
+                    className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[#0f295c] text-white text-xs font-semibold hover:bg-[#173a7d] whitespace-nowrap shrink-0"
+                  >
+                    <span>
+                      Buka{' '}
+                      {texts.submenuLabels[agentListMatch.item.id] ??
+                        agentListMatch.item.label}
+                    </span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </section>
       )}
 
-      {activeTab === 'parameters' && (
-        <ParameterAnalysisView
-          parameterStats={summary.parameterStats}
-          monthlyPivot={filteredPivot.length > 0 ? filteredPivot : summary.monthlyPivot}
-          activeParameter={activeParameter}
-          onSelectParameter={onSelectParameter}
-          texts={texts}
-          isEditMode={isEditMode}
-          onUpdateText={onUpdateText}
-          onUpdateParameterLabel={onUpdateParameterLabel}
-        />
-      )}
+      {/* Performance Charts */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
+          <h3 className="text-sm font-semibold text-slate-900">
+            Komposisi Sub-Menu Performance &amp; Quality
+          </h3>
+          <div className="space-y-3">
+            {categoryCounts.map((row) => (
+              <div key={row.label} className="space-y-1">
+                <div className="flex justify-between text-xs">
+                  <span className="font-medium text-slate-700">{row.label}</span>
+                  <span className="font-mono tabular-nums text-slate-500">
+                    {row.count} sub-menu
+                  </span>
+                </div>
+                <div className="h-2.5 w-full rounded bg-slate-100 overflow-hidden">
+                  <div
+                    className="h-full bg-blue-600 rounded"
+                    style={{
+                      width: `${Math.max(4, Math.round((row.count / maxCategory) * 100))}%`,
+                    }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
 
-      {/* Performance & Quality Sub-menus across 4 divisions */}
+        <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
+          <h3 className="text-sm font-semibold text-slate-900">
+            Sebaran Menu Performance per Divisi
+          </h3>
+          <div className="space-y-3">
+            {DIVISIONS_CONFIG.map((division) => {
+              const items = allPerfEntries.filter(
+                (e) => e.division.id === division.id
+              );
+              const linked = items.filter(
+                ({ item }) =>
+                  item.kind === 'kpi-agent' ||
+                  item.kind === 'agent-list' ||
+                  Boolean(savedLinks[item.id])
+              ).length;
+              const maxDiv = Math.max(1, allPerfEntries.length);
+              return (
+                <div key={division.id} className="space-y-1">
+                  <div className="flex justify-between text-xs">
+                    <span className="font-medium text-slate-700">
+                      {texts.divisionNames[division.id] ?? division.name}
+                    </span>
+                    <span className="font-mono tabular-nums text-slate-500">
+                      {items.length} menu · {linked} terhubung
+                    </span>
+                  </div>
+                  <div className="h-2.5 w-full rounded bg-slate-100 overflow-hidden">
+                    <div
+                      className="h-full bg-[#0f295c] rounded"
+                      style={{
+                        width: `${Math.max(4, Math.round((items.length / maxDiv) * 100))}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      </div>
+
+      {/* Other Performance & Quality Sub-menus across 4 divisions */}
       <SubmenuModuleGrid
-        title="Sub-Menu Performance, KPI Divisi &amp; Quality"
-        subtitle="Hubungkan KPI 2026 Supervisor/Support, Hasil Tapping, QMS, SOP, dan Improvement dari Google Spreadsheets."
-        entries={filteredEntries}
+        title="Sub-Menu Performance, KPI Divisi &amp; Quality Lainnya"
+        subtitle="Hubungkan KPI 2026 Supervisor/Support, Performance 2026, Hasil Tapping, QMS, SOP, dan Improvement dari Google Spreadsheets."
+        entries={gridEntries}
         savedLinks={savedLinks}
         onSelectSubmenu={onSelectSubmenu}
         texts={texts}

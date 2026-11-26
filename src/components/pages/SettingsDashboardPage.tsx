@@ -9,18 +9,18 @@ import {
   Trash2,
 } from 'lucide-react';
 import {
+  ANALYTICS_MODULES,
   DIVISIONS_CONFIG,
   DivisionId,
   getAllSubmenus,
+  getSubmenusByModule,
 } from '../../data/divisionsConfig';
 import { DashboardTextConfig } from '../../data/dashboardTextConfig';
 import { DEFAULT_PUBLIC_SHEET_URL } from '../../services/googleSheets';
-import { DashboardSummary } from '../../types/kpi';
 import { GlobalFilterState, SyncCadence } from '../../utils/globalFilterUtils';
 import { EditableText } from '../EditableText';
 
 interface SettingsDashboardPageProps {
-  summary: DashboardSummary;
   savedLinks: Record<string, string>;
   onSaveSubmenuUrl: (submenuId: string, url: string) => void;
   onRemoveSubmenuUrl: (submenuId: string) => void;
@@ -35,7 +35,6 @@ interface SettingsDashboardPageProps {
 }
 
 export function SettingsDashboardPage({
-  summary,
   savedLinks,
   onSaveSubmenuUrl,
   onRemoveSubmenuUrl,
@@ -107,7 +106,7 @@ export function SettingsDashboardPage({
         </div>
       </section>
 
-      {/* Top Configuration Grid: Sync & Text Edit + Target Thresholds */}
+      {/* Top Configuration Grid: Sync & Text Edit + Module Connectivity Summary */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
           <div>
@@ -115,7 +114,7 @@ export function SettingsDashboardPage({
               Sumber Data Utama &amp; Jadwal Sinkronisasi
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
-              KPI Agent 2026 terhubung langsung secara read-only ke Google Spreadsheet Anda tanpa login.
+              KPI Agent 2026 (di menu Performance KPI) terhubung langsung secara read-only ke Google Spreadsheet Anda tanpa login.
             </p>
           </div>
 
@@ -193,30 +192,42 @@ export function SettingsDashboardPage({
           </div>
         </section>
 
-        {/* Active KPI Target Reference */}
+        {/* Module Connectivity Summary */}
         <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
           <div>
             <h3 className="text-sm font-semibold text-slate-900">
-              Target Parameter KPI 2026 (Dari Google Sheets)
+              Ringkasan Koneksi Modul Analisis (02 – 06)
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
-              Nilai target dibaca otomatis dari kolom TARGET di Google Spreadsheet asli.
+              Status tautan Google Spreadsheets pada setiap halaman modul analitik.
             </p>
           </div>
           <div className="divide-y divide-slate-100 text-xs">
-            {summary.parameterStats.map((stat) => (
-              <div
-                key={stat.parameter}
-                className="py-2.5 flex items-center justify-between gap-2"
-              >
-                <span className="font-medium text-slate-800">
-                  {texts.parameterLabels[stat.parameter] ?? stat.label}
-                </span>
-                <span className="font-mono tabular-nums text-slate-600">
-                  Target: {stat.targetDisplay}
-                </span>
-              </div>
-            ))}
+            {ANALYTICS_MODULES.filter(
+              (m) => m.id !== 'overview' && m.id !== 'settings'
+            ).map((mod) => {
+              const modId = mod.id as Exclude<typeof mod.id, 'overview' | 'settings'>;
+              const items = getSubmenusByModule(modId);
+              const linked = items.filter(
+                ({ item }) =>
+                  item.kind === 'kpi-agent' ||
+                  item.kind === 'agent-list' ||
+                  Boolean(savedLinks[item.id])
+              ).length;
+              return (
+                <div
+                  key={mod.id}
+                  className="py-2.5 flex items-center justify-between gap-2"
+                >
+                  <span className="font-medium text-slate-800">
+                    {mod.code}. {texts.moduleTitles[mod.id] ?? mod.title}
+                  </span>
+                  <span className="font-mono tabular-nums text-slate-600">
+                    {linked}/{items.length} menu terhubung
+                  </span>
+                </div>
+              );
+            })}
           </div>
         </section>
       </div>
@@ -280,7 +291,8 @@ export function SettingsDashboardPage({
               {filteredSubmenus.map(({ division, item }) => {
                 const divName = texts.divisionNames[division.id] ?? division.name;
                 const label = texts.submenuLabels[item.id] ?? item.label;
-                const isLiveAgent = item.kind === 'kpi-agent';
+                const isLiveBuiltIn =
+                  item.kind === 'kpi-agent' || item.kind === 'agent-list';
                 const savedUrl = savedLinks[item.id] ?? '';
                 const inputVal = draftUrls[item.id] ?? savedUrl;
 
@@ -293,9 +305,11 @@ export function SettingsDashboardPage({
                       {label}
                     </td>
                     <td className="py-2 px-4 min-w-[260px]">
-                      {isLiveAgent ? (
+                      {isLiveBuiltIn ? (
                         <span className="font-mono text-[11px] text-blue-700">
-                          Terhubung permanen ke KPI Agent 2026 Sheet
+                          {item.kind === 'agent-list'
+                            ? 'Terhubung permanen ke Sheet "agent" (KPI Agent 2026)'
+                            : 'Terhubung permanen ke KPI Agent 2026 Sheet'}
                         </span>
                       ) : (
                         <input
@@ -314,7 +328,7 @@ export function SettingsDashboardPage({
                       )}
                     </td>
                     <td className="py-2 px-4 text-right whitespace-nowrap">
-                      {isLiveAgent ? (
+                      {isLiveBuiltIn ? (
                         <span className="text-emerald-700 font-medium">Aktif</span>
                       ) : (
                         <div className="inline-flex items-center gap-1.5">

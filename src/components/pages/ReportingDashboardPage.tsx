@@ -1,18 +1,16 @@
 import { Download, FileSpreadsheet, FileText, Printer } from 'lucide-react';
 import {
+  DIVISIONS_CONFIG,
   DivisionConfig,
   DivisionId,
   SubmenuItem,
   getSubmenusByModule,
 } from '../../data/divisionsConfig';
 import { DashboardTextConfig } from '../../data/dashboardTextConfig';
-import { DashboardSummary, MonthlyPivotRow } from '../../types/kpi';
 import { EditableText } from '../EditableText';
 import { SubmenuModuleGrid } from '../SubmenuModuleGrid';
 
 interface ReportingDashboardPageProps {
-  summary: DashboardSummary;
-  filteredPivot: MonthlyPivotRow[];
   divisionFilter: 'ALL' | DivisionId;
   savedLinks: Record<string, string>;
   onSelectSubmenu: (division: DivisionConfig, item: SubmenuItem) => void;
@@ -24,8 +22,6 @@ interface ReportingDashboardPageProps {
 }
 
 export function ReportingDashboardPage({
-  summary,
-  filteredPivot,
   divisionFilter,
   savedLinks,
   onSelectSubmenu,
@@ -44,35 +40,42 @@ export function ReportingDashboardPage({
   const connectedCount = filteredEntries.filter(({ item }) =>
     Boolean(savedLinks[item.id])
   ).length;
+  const monProsCount = filteredEntries.filter(
+    ({ item }) => item.cadence === 'MonPros'
+  ).length;
+  const periodicCount = filteredEntries.length - monProsCount;
 
-  const rowsToExport =
-    filteredPivot.length > 0 ? filteredPivot : summary.monthlyPivot;
+  const cadenceDistribution = [
+    {
+      label: 'Weekly & Monthly Reports',
+      count: periodicCount,
+    },
+    {
+      label: 'Link MonPros 2026 (4 Divisi)',
+      count: monProsCount,
+    },
+  ];
+  const maxBar = Math.max(1, ...cadenceDistribution.map((b) => b.count));
 
-  const handleExportSummaryCsv = () => {
-    const headers = [
-      'BULAN',
-      texts.parameterLabels.KEHADIRAN ?? 'Kehadiran',
-      texts.parameterLabels.KETERLAMBATAN ?? 'Keterlambatan',
-      texts.parameterLabels['CONSUME ORDER'] ?? 'Consume Order',
-      texts.parameterLabels['QM SCORE'] ?? 'QM Score',
-      texts.parameterLabels.PNP ?? 'PNP',
-      'TARGET TERCAPAI',
-    ];
-
+  const handleExportReportingIndexCsv = () => {
+    const headers = ['DIVISI', 'SUB_MENU', 'KATEGORI', 'STATUS_SHEETS', 'URL'];
     const escapeCell = (val: string) =>
       val.includes(',') || val.includes('"')
         ? `"${val.replace(/"/g, '""')}"`
         : val;
 
-    const csvRows = rowsToExport.map((row) => [
-      row.bulan,
-      row.metrics['KEHADIRAN']?.actualDisplay ?? '',
-      row.metrics['KETERLAMBATAN']?.actualDisplay ?? '',
-      row.metrics['CONSUME ORDER']?.actualDisplay ?? '',
-      row.metrics['QM SCORE']?.actualDisplay ?? '',
-      row.metrics['PNP']?.actualDisplay ?? '',
-      `${row.metCount}/${row.filledCount}`,
-    ]);
+    const csvRows = filteredEntries.map(({ division, item }) => {
+      const divName = texts.divisionNames[division.id] ?? division.name;
+      const label = texts.submenuLabels[item.id] ?? item.label;
+      const url = savedLinks[item.id] ?? '';
+      return [
+        divName,
+        label,
+        item.cadence,
+        url ? 'Terhubung' : 'Belum Terhubung',
+        url,
+      ];
+    });
 
     const content = [
       headers.map(escapeCell).join(','),
@@ -83,7 +86,7 @@ export function ReportingDashboardPage({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'rekap-laporan-kpi-qc2-2026.csv';
+    a.download = 'daftar-laporan-qc2-2026.csv';
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -122,11 +125,11 @@ export function ReportingDashboardPage({
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"
-            onClick={handleExportSummaryCsv}
+            onClick={handleExportReportingIndexCsv}
             className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#0f295c] text-white text-xs font-semibold hover:bg-[#173a7d] whitespace-nowrap"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Export CSV</span>
+            <span>Export Daftar CSV</span>
           </button>
           <button
             type="button"
@@ -169,83 +172,132 @@ export function ReportingDashboardPage({
 
         <div className="bg-white border border-slate-200 rounded-xl p-4">
           <div className="flex items-center justify-between text-xs text-slate-500">
-            <span>Rekap KPI Tersedia</span>
+            <span>Link MonPros 2026</span>
             <Download className="h-4 w-4 text-blue-600" aria-hidden="true" />
           </div>
           <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900">
-            {summary.completedMonths}/{summary.totalMonths} bln
+            {monProsCount} divisi
           </p>
           <p className="mt-1 text-xs text-slate-500">
-            Siap diekspor ke format CSV
+            Supervisor, Team Leader, Support, QAD
           </p>
         </div>
       </div>
 
-      {/* Live Rekap Report Table */}
+      {/* Distribution Charts */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
+          <h3 className="text-sm font-semibold text-slate-900">
+            Distribusi Jenis Laporan QC2
+          </h3>
+          <div className="space-y-3">
+            {cadenceDistribution.map((bar) => (
+              <div key={bar.label} className="space-y-1">
+                <div className="flex justify-between text-xs">
+                  <span className="font-medium text-slate-700">{bar.label}</span>
+                  <span className="font-mono tabular-nums text-slate-500">
+                    {bar.count} laporan
+                  </span>
+                </div>
+                <div className="h-2.5 w-full rounded bg-slate-100 overflow-hidden">
+                  <div
+                    className="h-full bg-blue-600 rounded"
+                    style={{
+                      width: `${Math.max(4, Math.round((bar.count / maxBar) * 100))}%`,
+                    }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
+          <h3 className="text-sm font-semibold text-slate-900">
+            Cakupan Laporan per Divisi
+          </h3>
+          <div className="space-y-3">
+            {DIVISIONS_CONFIG.map((division) => {
+              const items = allReportEntries.filter(
+                (e) => e.division.id === division.id
+              );
+              const linked = items.filter(({ item }) =>
+                Boolean(savedLinks[item.id])
+              ).length;
+              const maxDiv = Math.max(1, allReportEntries.length);
+              return (
+                <div key={division.id} className="space-y-1">
+                  <div className="flex justify-between text-xs">
+                    <span className="font-medium text-slate-700">
+                      {texts.divisionNames[division.id] ?? division.name}
+                    </span>
+                    <span className="font-mono tabular-nums text-slate-500">
+                      {items.length} menu · {linked} terhubung
+                    </span>
+                  </div>
+                  <div className="h-2.5 w-full rounded bg-slate-100 overflow-hidden">
+                    <div
+                      className="h-full bg-[#0f295c] rounded"
+                      style={{
+                        width: `${Math.max(4, Math.round((items.length / maxDiv) * 100))}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      </div>
+
+      {/* Live Reporting Registry Table */}
       <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
         <div className="px-5 py-4 border-b border-slate-200">
           <h3 className="text-base font-semibold text-slate-900">
-            Rekapitulasi Laporan KPI 2026 (Siap Export)
+            Daftar Sumber Laporan 4 Divisi
           </h3>
           <p className="text-xs text-slate-500 mt-0.5">
-            Menampilkan {rowsToExport.length} periode bulan sesuai filter aktif di atas.
+            Menampilkan {filteredEntries.length} sub-menu laporan sesuai filter divisi aktif.
           </p>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold text-slate-600">
-                <th className="py-2.5 px-4 whitespace-nowrap">Bulan</th>
-                <th className="py-2.5 px-4 text-right whitespace-nowrap">
-                  {texts.parameterLabels.KEHADIRAN ?? 'Kehadiran'}
-                </th>
-                <th className="py-2.5 px-4 text-right whitespace-nowrap">
-                  {texts.parameterLabels.KETERLAMBATAN ?? 'Keterlambatan'}
-                </th>
-                <th className="py-2.5 px-4 text-right whitespace-nowrap">
-                  {texts.parameterLabels['CONSUME ORDER'] ?? 'Consume Order'}
-                </th>
-                <th className="py-2.5 px-4 text-right whitespace-nowrap">
-                  {texts.parameterLabels['QM SCORE'] ?? 'QM Score'}
-                </th>
-                <th className="py-2.5 px-4 text-right whitespace-nowrap">
-                  {texts.parameterLabels.PNP ?? 'PNP'}
-                </th>
-                <th className="py-2.5 px-4 whitespace-nowrap">Ringkasan</th>
+                <th className="py-2.5 px-4 whitespace-nowrap">Divisi</th>
+                <th className="py-2.5 px-4 whitespace-nowrap">Sub-Menu Laporan</th>
+                <th className="py-2.5 px-4 whitespace-nowrap">Periode</th>
+                <th className="py-2.5 px-4 whitespace-nowrap">Status Koneksi</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-sm">
-              {rowsToExport.map((row) => (
-                <tr key={row.bulan} className="hover:bg-slate-50">
-                  <td className="py-2 px-4 font-medium text-slate-900 whitespace-nowrap">
-                    {row.bulan}
-                  </td>
-                  <td className="py-2 px-4 text-right font-mono tabular-nums whitespace-nowrap">
-                    {row.metrics['KEHADIRAN']?.actualDisplay ?? '—'}
-                  </td>
-                  <td className="py-2 px-4 text-right font-mono tabular-nums whitespace-nowrap">
-                    {row.metrics['KETERLAMBATAN']?.actualDisplay ?? '—'}
-                  </td>
-                  <td className="py-2 px-4 text-right font-mono tabular-nums whitespace-nowrap">
-                    {row.metrics['CONSUME ORDER']?.actualDisplay ?? '—'}
-                  </td>
-                  <td className="py-2 px-4 text-right font-mono tabular-nums whitespace-nowrap">
-                    {row.metrics['QM SCORE']?.actualDisplay ?? '—'}
-                  </td>
-                  <td className="py-2 px-4 text-right font-mono tabular-nums whitespace-nowrap">
-                    {row.metrics['PNP']?.actualDisplay ?? '—'}
-                  </td>
-                  <td className="py-2 px-4 text-xs whitespace-nowrap">
-                    {row.filledCount > 0 ? (
-                      <span className="text-emerald-700 font-medium">
-                        {row.metCount}/{row.filledCount} Tercapai
-                      </span>
-                    ) : (
-                      <span className="text-amber-700 font-medium">Belum Diisi</span>
-                    )}
-                  </td>
-                </tr>
-              ))}
+              {filteredEntries.map(({ division, item }) => {
+                const divName = texts.divisionNames[division.id] ?? division.name;
+                const label = texts.submenuLabels[item.id] ?? item.label;
+                const isLinked = Boolean(savedLinks[item.id]);
+                return (
+                  <tr key={item.id} className="hover:bg-slate-50">
+                    <td className="py-2.5 px-4 font-medium text-slate-600 whitespace-nowrap">
+                      {divName}
+                    </td>
+                    <td className="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">
+                      {label}
+                    </td>
+                    <td className="py-2.5 px-4 text-xs text-slate-500 whitespace-nowrap">
+                      {item.cadence}
+                    </td>
+                    <td className="py-2.5 px-4 text-xs whitespace-nowrap">
+                      {isLinked ? (
+                        <span className="text-emerald-700 font-medium">
+                          Terhubung Sheets
+                        </span>
+                      ) : (
+                        <span className="text-slate-400">Belum ada link</span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

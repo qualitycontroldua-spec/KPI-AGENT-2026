@@ -27,6 +27,7 @@ export interface DashboardTextConfig {
 
   // 4 Divisions & Submenus
   divisionNames: Record<DivisionId, string>;
+  performanceKpiDropdownLabel: string;
   submenuLabels: Record<string, string>;
   submenuDescriptions: Record<string, string>;
 
@@ -45,6 +46,11 @@ export interface DashboardTextConfig {
   kpiParameterSubtitlePrefix: string;
   kpiParameterComparisonPrefix: string;
   parameterLabels: Record<string, string>;
+
+  // AGENT Sheet Dashboard
+  agentBreadcrumbName: string;
+  agentSectionTitle: string;
+  agentSectionSubtitle: string;
 }
 
 function buildDefaultSubmenuLabels(): Record<string, string> {
@@ -82,7 +88,7 @@ export function createDefaultDashboardTextConfig(): DashboardTextConfig {
     sidebarKpiOverviewLabel: 'Ringkasan',
     sidebarKpiParametersLabel: 'Analisis Parameter',
     sidebarDivisionsSectionTitle: '4 Divisi QC2',
-    sidebarProgressLabel: 'Kelengkapan Data 2026',
+    sidebarProgressLabel: 'Koneksi Google Sheets',
 
     moduleTitles: buildDefaultModuleTitles(),
     moduleSubtitles: buildDefaultModuleSubtitles(),
@@ -91,8 +97,8 @@ export function createDefaultDashboardTextConfig(): DashboardTextConfig {
     hubEyebrow: 'Activity QC2 · Executive Overview',
     hubTitle: 'Main Dashboard Seluruh Divisi',
     hubSubtitle:
-      'Ringkasan eksekutif performa KPI, tren bulanan, insight pencapaian, dan akses langsung seluruh divisi QC2.',
-    hubQuickKpiLabel: 'Buka KPI Agent 2026',
+      'Ringkasan eksekutif kesiapan data 4 divisi, distribusi modul analitik, dan akses langsung sub-menu QC2.',
+    hubQuickKpiLabel: 'Buka Performance KPI',
     hubSearchPlaceholder: 'Cari sub-menu (contoh: KPI, Absensi, QMS, SOP)...',
 
     divisionNames: {
@@ -101,6 +107,7 @@ export function createDefaultDashboardTextConfig(): DashboardTextConfig {
       support: 'Support',
       qad: 'QAD',
     },
+    performanceKpiDropdownLabel: 'Performance KPI',
     submenuLabels: buildDefaultSubmenuLabels(),
     submenuDescriptions: {},
 
@@ -125,6 +132,11 @@ export function createDefaultDashboardTextConfig(): DashboardTextConfig {
       'QM SCORE': 'QM Score',
       PNP: 'PNP',
     },
+
+    agentBreadcrumbName: 'AGENT',
+    agentSectionTitle: 'Performa Individual AGENT 2026',
+    agentSectionSubtitle:
+      'Data individual seluruh agent per Team Leader dari sheet "agent" (Kehadiran, Consume Order, QMS, PNP, dan Ranking YTD).',
   };
 }
 
@@ -206,6 +218,10 @@ export function mergeDashboardTextConfig(
       raw.divisionNames,
       defaults.divisionNames
     ) as Record<DivisionId, string>,
+    performanceKpiDropdownLabel: pickString(
+      raw.performanceKpiDropdownLabel,
+      defaults.performanceKpiDropdownLabel
+    ),
     submenuLabels: pickRecord(raw.submenuLabels, defaults.submenuLabels),
     submenuDescriptions: pickRecord(
       raw.submenuDescriptions,
@@ -259,5 +275,18 @@ export function mergeDashboardTextConfig(
       defaults.kpiParameterComparisonPrefix
     ),
     parameterLabels: pickRecord(raw.parameterLabels, defaults.parameterLabels),
+
+    agentBreadcrumbName: pickString(
+      raw.agentBreadcrumbName,
+      defaults.agentBreadcrumbName
+    ),
+    agentSectionTitle: pickString(
+      raw.agentSectionTitle,
+      defaults.agentSectionTitle
+    ),
+    agentSectionSubtitle: pickString(
+      raw.agentSectionSubtitle,
+      defaults.agentSectionSubtitle
+    ),
   };
 }

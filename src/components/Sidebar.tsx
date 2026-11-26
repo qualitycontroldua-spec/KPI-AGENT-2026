@@ -1,7 +1,10 @@
+import { useState } from 'react';
 import {
   ArrowRight,
   BarChart3,
   CalendarCheck,
+  ChevronDown,
+  ChevronRight,
   ClipboardList,
   FileSpreadsheet,
   FileText,
@@ -16,20 +19,23 @@ import {
   DIVISIONS_CONFIG,
   DivisionId,
   ModuleId,
+  getAllSubmenus,
 } from '../data/divisionsConfig';
 import { DashboardTextConfig } from '../data/dashboardTextConfig';
-import { DashboardSummary, PublicSheetSource } from '../types/kpi';
+import { PublicSheetSource } from '../types/kpi';
 import { EditableText } from './EditableText';
 
 export type NavTab = 'overview' | 'parameters';
-export type AppView = ModuleId | 'submenu';
+export type AppView = ModuleId | 'submenu' | 'kpi-agent' | 'agent-list';
 
 interface SidebarProps {
   activeView: AppView;
   activeDivisionId: DivisionId | null;
   onSelectModule: (moduleId: ModuleId) => void;
   onSelectDivision: (divisionId: DivisionId) => void;
-  summary: DashboardSummary;
+  onSelectKpiAgent: () => void;
+  onSelectAgentList: () => void;
+  savedLinks: Record<string, string>;
   mobileOpen: boolean;
   onCloseMobile: () => void;
   publicSource: PublicSheetSource | null;
@@ -41,6 +47,7 @@ interface SidebarProps {
   ) => void;
   onUpdateModuleTitle: (moduleId: ModuleId, title: string) => void;
   onUpdateDivisionName: (divisionId: DivisionId, name: string) => void;
+  onUpdatePerformanceKpiLabel: (label: string) => void;
 }
 
 const MODULE_ICONS: Record<ModuleId, typeof LayoutDashboard> = {
@@ -58,7 +65,9 @@ export function Sidebar({
   activeDivisionId,
   onSelectModule,
   onSelectDivision,
-  summary,
+  onSelectKpiAgent,
+  onSelectAgentList,
+  savedLinks,
   mobileOpen,
   onCloseMobile,
   publicSource,
@@ -67,7 +76,29 @@ export function Sidebar({
   onUpdateText,
   onUpdateModuleTitle,
   onUpdateDivisionName,
+  onUpdatePerformanceKpiLabel,
 }: SidebarProps) {
+  const [perfKpiDropdownOpen, setPerfKpiDropdownOpen] = useState(
+    activeView === 'kpi-agent' || activeView === 'agent-list'
+  );
+
+  const allSubmenus = getAllSubmenus();
+  const connectedCount = allSubmenus.filter(
+    ({ item }) =>
+      item.kind === 'kpi-agent' ||
+      item.kind === 'agent-list' ||
+      Boolean(savedLinks[item.id])
+  ).length;
+  const connectedPct =
+    allSubmenus.length > 0
+      ? Math.round((connectedCount / allSubmenus.length) * 100)
+      : 0;
+
+  const kpiAgentLabel =
+    texts.submenuLabels['tl-kpi-agent-2026'] ?? texts.kpiBreadcrumbName;
+  const agentListLabel =
+    texts.submenuLabels['tl-agent-2026'] ?? texts.agentBreadcrumbName;
+
   const navContent = (
     <div className="flex h-full flex-col justify-between bg-white border-r border-slate-200 overflow-y-auto">
       <div>
@@ -122,17 +153,65 @@ export function Sidebar({
               const Icon = MODULE_ICONS[mod.id];
               const isActive = activeView === mod.id;
               const modTitle = texts.moduleTitles[mod.id] ?? mod.title;
+              const isPerformance = mod.id === 'performance';
 
-              if (isEditMode) {
-                return (
-                  <div
-                    key={mod.id}
-                    className={`w-full flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg text-sm font-medium ${
-                      isActive ? 'bg-blue-50 text-blue-700' : 'text-slate-600'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2 min-w-0 flex-1">
-                      <span className="text-[11px] font-mono text-slate-400 shrink-0">
+              return (
+                <div key={mod.id} className="space-y-1">
+                  {isEditMode ? (
+                    <div
+                      className={`w-full flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg text-sm font-medium ${
+                        isActive ? 'bg-blue-50 text-blue-700' : 'text-slate-600'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 min-w-0 flex-1">
+                        <span className="text-[11px] font-mono text-slate-400 shrink-0">
+                          {mod.code}
+                        </span>
+                        <Icon
+                          className={`h-4 w-4 shrink-0 ${
+                            isActive ? 'text-blue-600' : 'text-slate-400'
+                          }`}
+                          aria-hidden="true"
+                        />
+                        <EditableText
+                          value={modTitle}
+                          onChange={(v) => onUpdateModuleTitle(mod.id, v)}
+                          isEditing={true}
+                          className="text-sm font-medium"
+                          ariaLabel={`Edit nama menu ${modTitle}`}
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onSelectModule(mod.id);
+                          onCloseMobile();
+                        }}
+                        aria-label={`Buka ${modTitle}`}
+                        className="p-1 rounded text-slate-500 hover:bg-blue-100 hover:text-blue-700 shrink-0"
+                      >
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSelectModule(mod.id);
+                        onCloseMobile();
+                      }}
+                      aria-current={isActive ? 'page' : undefined}
+                      className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
+                        isActive
+                          ? 'bg-blue-50 text-blue-700'
+                          : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                      }`}
+                    >
+                      <span
+                        className={`text-[11px] font-mono tabular-nums shrink-0 ${
+                          isActive ? 'text-blue-600 font-semibold' : 'text-slate-400'
+                        }`}
+                      >
                         {mod.code}
                       </span>
                       <Icon
@@ -141,59 +220,102 @@ export function Sidebar({
                         }`}
                         aria-hidden="true"
                       />
-                      <EditableText
-                        value={modTitle}
-                        onChange={(v) => onUpdateModuleTitle(mod.id, v)}
-                        isEditing={true}
-                        className="text-sm font-medium"
-                        ariaLabel={`Edit nama menu ${modTitle}`}
-                      />
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onSelectModule(mod.id);
-                        onCloseMobile();
-                      }}
-                      aria-label={`Buka ${modTitle}`}
-                      className="p-1 rounded text-slate-500 hover:bg-blue-100 hover:text-blue-700 shrink-0"
-                    >
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span className="truncate">{modTitle}</span>
                     </button>
-                  </div>
-                );
-              }
+                  )}
 
-              return (
-                <button
-                  key={mod.id}
-                  type="button"
-                  onClick={() => {
-                    onSelectModule(mod.id);
-                    onCloseMobile();
-                  }}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
-                    isActive
-                      ? 'bg-blue-50 text-blue-700'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                  }`}
-                >
-                  <span
-                    className={`text-[11px] font-mono tabular-nums shrink-0 ${
-                      isActive ? 'text-blue-600 font-semibold' : 'text-slate-400'
-                    }`}
-                  >
-                    {mod.code}
-                  </span>
-                  <Icon
-                    className={`h-4 w-4 shrink-0 ${
-                      isActive ? 'text-blue-600' : 'text-slate-400'
-                    }`}
-                    aria-hidden="true"
-                  />
-                  <span className="truncate">{modTitle}</span>
-                </button>
+                  {/* Expandable Sub-Menu Dropdown: Performance KPI -> KPI Agent 2026 */}
+                  {isPerformance && (
+                    <div className="pl-6 space-y-1">
+                      {isEditMode ? (
+                        <div className="flex items-center justify-between gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium text-slate-700 bg-slate-50">
+                          <EditableText
+                            value={texts.performanceKpiDropdownLabel}
+                            onChange={onUpdatePerformanceKpiLabel}
+                            isEditing={true}
+                            className="text-xs font-medium"
+                            ariaLabel="Edit nama dropdown Performance KPI"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPerfKpiDropdownOpen((prev) => !prev)
+                            }
+                            aria-expanded={perfKpiDropdownOpen}
+                            aria-label="Toggle dropdown Performance KPI"
+                            className="p-0.5 text-slate-500 hover:text-slate-900"
+                          >
+                            {perfKpiDropdownOpen ? (
+                              <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                            ) : (
+                              <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                            )}
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setPerfKpiDropdownOpen((prev) => !prev)}
+                          aria-expanded={perfKpiDropdownOpen}
+                          className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
+                            activeView === 'kpi-agent' || activeView === 'agent-list'
+                              ? 'text-blue-700 bg-blue-50/70'
+                              : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                          }`}
+                        >
+                          <span className="truncate">
+                            {texts.performanceKpiDropdownLabel}
+                          </span>
+                          {perfKpiDropdownOpen ? (
+                            <ChevronDown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          ) : (
+                            <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          )}
+                        </button>
+                      )}
+
+                      {perfKpiDropdownOpen && (
+                        <div className="pl-3 border-l border-slate-200 ml-2 space-y-1">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onSelectKpiAgent();
+                              onCloseMobile();
+                            }}
+                            aria-current={
+                              activeView === 'kpi-agent' ? 'page' : undefined
+                            }
+                            className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
+                              activeView === 'kpi-agent'
+                                ? 'bg-[#0f295c] text-white'
+                                : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
+                            }`}
+                          >
+                            <span className="truncate">{kpiAgentLabel}</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onSelectAgentList();
+                              onCloseMobile();
+                            }}
+                            aria-current={
+                              activeView === 'agent-list' ? 'page' : undefined
+                            }
+                            className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
+                              activeView === 'agent-list'
+                                ? 'bg-[#0f295c] text-white'
+                                : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
+                            }`}
+                          >
+                            <span className="truncate">{agentListLabel}</span>
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
               );
             })}
           </div>
@@ -296,29 +418,23 @@ export function Sidebar({
             onChange={(v) => onUpdateText('sidebarProgressLabel', v)}
             isEditing={isEditMode}
             className="text-xs font-medium text-slate-700"
-            ariaLabel="Edit judul progres kelengkapan data"
+            ariaLabel="Edit judul koneksi sumber data"
           />
           <p className="text-xs text-slate-500 font-mono tabular-nums">
-            {summary.completedMonths}/{summary.totalMonths} bulan lengkap ·{' '}
-            {summary.filledRows}/{summary.totalRows} entri
+            {connectedCount}/{allSubmenus.length} sub-menu terhubung ·{' '}
+            {connectedPct}%
           </p>
           <div
             className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden mt-2"
             role="progressbar"
-            aria-valuenow={summary.filledRows}
+            aria-valuenow={connectedCount}
             aria-valuemin={0}
-            aria-valuemax={summary.totalRows}
-            aria-label="Persentase kelengkapan entri KPI 2026"
+            aria-valuemax={allSubmenus.length}
+            aria-label="Persentase koneksi Google Sheets sub-menu"
           >
             <div
               className="h-full bg-blue-600 transition-all duration-200"
-              style={{
-                width: `${
-                  summary.totalRows > 0
-                    ? Math.round((summary.filledRows / summary.totalRows) * 100)
-                    : 0
-                }%`,
-              }}
+              style={{ width: `${connectedPct}%` }}
             />
           </div>
         </div>

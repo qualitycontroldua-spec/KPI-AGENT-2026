@@ -32,15 +32,15 @@ test('DIVISIONS_CONFIG has 4 divisions with exact submenu counts matching Activi
   );
   assert.deepEqual(counts, {
     supervisor: 8,
-    'team-leader': 14,
+    'team-leader': 15,
     support: 12,
     qad: 12,
   });
 });
 
-test('All 46 submenus are distributed across analytics modules 02-06', () => {
+test('All 47 submenus are distributed across analytics modules 02-06', () => {
   const total = getAllSubmenus().length;
-  assert.equal(total, 46);
+  assert.equal(total, 47);
   const moduleSum =
     getSubmenusByModule('activity').length +
     getSubmenusByModule('performance').length +
@@ -50,13 +50,22 @@ test('All 46 submenus are distributed across analytics modules 02-06', () => {
   assert.equal(moduleSum, total);
 });
 
-test('Team Leader KPI Agent 2026 routes to kpi-agent kind in performance module', () => {
+test('Team Leader KPI Agent 2026 and AGENT route inside performance-kpi dropdown', () => {
   const match = findDivisionAndSubmenu('team-leader', 'tl-kpi-agent-2026');
   assert.ok(match);
   assert.equal(match.division.name, 'Team Leader');
   assert.equal(match.item.label, 'KPI Agent 2026');
   assert.equal(match.item.kind, 'kpi-agent');
   assert.equal(match.item.module, 'performance');
+  assert.equal(match.item.parentGroup, 'performance-kpi');
+
+  const agentMatch = findDivisionAndSubmenu('team-leader', 'tl-agent-2026');
+  assert.ok(agentMatch);
+  assert.equal(agentMatch.division.name, 'Team Leader');
+  assert.equal(agentMatch.item.label, 'AGENT');
+  assert.equal(agentMatch.item.kind, 'agent-list');
+  assert.equal(agentMatch.item.module, 'performance');
+  assert.equal(agentMatch.item.parentGroup, 'performance-kpi');
 });
 
 test('Supervisor and Support KPI 2026 submenus are marked kpi-division', () => {

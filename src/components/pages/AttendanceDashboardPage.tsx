@@ -1,18 +1,16 @@
-import { CheckCircle2, Clock, FileSpreadsheet, ShieldCheck } from 'lucide-react';
+import { CalendarCheck, Clock, FileSpreadsheet, Users } from 'lucide-react';
 import {
+  DIVISIONS_CONFIG,
   DivisionConfig,
   DivisionId,
   SubmenuItem,
   getSubmenusByModule,
 } from '../../data/divisionsConfig';
 import { DashboardTextConfig } from '../../data/dashboardTextConfig';
-import { DashboardSummary, MonthlyPivotRow } from '../../types/kpi';
 import { EditableText } from '../EditableText';
 import { SubmenuModuleGrid } from '../SubmenuModuleGrid';
 
 interface AttendanceDashboardPageProps {
-  summary: DashboardSummary;
-  filteredPivot: MonthlyPivotRow[];
   divisionFilter: 'ALL' | DivisionId;
   savedLinks: Record<string, string>;
   onSelectSubmenu: (division: DivisionConfig, item: SubmenuItem) => void;
@@ -24,8 +22,6 @@ interface AttendanceDashboardPageProps {
 }
 
 export function AttendanceDashboardPage({
-  summary,
-  filteredPivot,
   divisionFilter,
   savedLinks,
   onSelectSubmenu,
@@ -35,13 +31,6 @@ export function AttendanceDashboardPage({
   onUpdateModuleSubtitle,
   onUpdateSubmenuLabel,
 }: AttendanceDashboardPageProps) {
-  const attendanceStat = summary.parameterStats.find(
-    (s) => s.parameter === 'KEHADIRAN'
-  );
-  const latenessStat = summary.parameterStats.find(
-    (s) => s.parameter === 'KETERLAMBATAN'
-  );
-
   const allAttendanceEntries = getSubmenusByModule('attendance');
   const filteredEntries =
     divisionFilter === 'ALL'
@@ -51,9 +40,36 @@ export function AttendanceDashboardPage({
   const connectedCount = filteredEntries.filter(({ item }) =>
     Boolean(savedLinks[item.id])
   ).length;
+  const dailyShiftCount = filteredEntries.filter(
+    ({ item }) => item.cadence === 'Daily' || item.cadence === 'Shift'
+  ).length;
+  const monthlyCutiCount = filteredEntries.filter(
+    ({ item }) => item.cadence === 'Monthly' || item.cadence === 'Cuti'
+  ).length;
 
-  const rowsToDisplay =
-    filteredPivot.length > 0 ? filteredPivot : summary.monthlyPivot;
+  const cadenceBars = [
+    {
+      label: 'Checklist Harian & Interval',
+      count: filteredEntries.filter(({ item }) => item.cadence === 'Daily').length,
+    },
+    {
+      label: 'Shift & Tukar Dinas (Tudin Tushift)',
+      count: filteredEntries.filter(({ item }) => item.cadence === 'Shift').length,
+    },
+    {
+      label: 'Rekap Absen Bulanan QC2',
+      count: filteredEntries.filter(({ item }) => item.cadence === 'Monthly').length,
+    },
+    {
+      label: 'Rekap Sisa Cuti',
+      count: filteredEntries.filter(({ item }) => item.cadence === 'Cuti').length,
+    },
+  ];
+  const maxBar = Math.max(1, ...cadenceBars.map((b) => b.count));
+
+  const attendanceDivisions = DIVISIONS_CONFIG.filter((d) =>
+    allAttendanceEntries.some((e) => e.division.id === d.id)
+  );
 
   return (
     <div className="space-y-6">
@@ -85,149 +101,124 @@ export function AttendanceDashboardPage({
         </div>
       </section>
 
-      {/* Live Attendance KPI Cards */}
+      {/* Attendance Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white border border-slate-200 rounded-xl p-4">
           <div className="flex items-center justify-between text-xs text-slate-500">
-            <span>{texts.parameterLabels.KEHADIRAN ?? 'Kehadiran'}</span>
-            <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+            <span>Total Menu Kehadiran</span>
+            <Users className="h-4 w-4 text-blue-600" aria-hidden="true" />
           </div>
           <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900">
-            {attendanceStat?.averageDisplay ?? '—'}
+            {filteredEntries.length}
           </p>
-          <p className="mt-1 text-xs text-slate-500 font-mono tabular-nums">
-            Target {attendanceStat?.targetDisplay ?? '95%'} · Puncak{' '}
-            {attendanceStat?.bestMonth ?? '—'}
+          <p className="mt-1 text-xs text-slate-500">
+            Checklist, Shift, Rekap Absen, Cuti, Interval
           </p>
         </div>
 
         <div className="bg-white border border-slate-200 rounded-xl p-4">
           <div className="flex items-center justify-between text-xs text-slate-500">
-            <span>{texts.parameterLabels.KETERLAMBATAN ?? 'Keterlambatan'}</span>
+            <span>Harian &amp; Pengaturan Shift</span>
             <Clock className="h-4 w-4 text-blue-600" aria-hidden="true" />
           </div>
           <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900">
-            {latenessStat?.averageDisplay ?? '—'}
+            {dailyShiftCount}
           </p>
-          <p className="mt-1 text-xs text-slate-500 font-mono tabular-nums">
-            Batas {latenessStat?.targetDisplay ?? 'Maks 60 Mnt'}
+          <p className="mt-1 text-xs text-slate-500">
+            Checklist Absensi, Tudin Tushift, Interval
           </p>
         </div>
 
         <div className="bg-white border border-slate-200 rounded-xl p-4">
           <div className="flex items-center justify-between text-xs text-slate-500">
-            <span>Kepatuhan Kedisiplinan</span>
-            <ShieldCheck className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+            <span>Rekap Bulanan &amp; Cuti</span>
+            <CalendarCheck className="h-4 w-4 text-blue-600" aria-hidden="true" />
           </div>
           <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900">
-            {attendanceStat?.complianceRate !== null &&
-            attendanceStat?.complianceRate !== undefined
-              ? `${attendanceStat.complianceRate}%`
-              : '—'}
+            {monthlyCutiCount}
           </p>
-          <p className="mt-1 text-xs text-slate-500 font-mono tabular-nums">
-            {attendanceStat?.metCount ?? 0}/{attendanceStat?.filledCount ?? 0} bulan lulus
+          <p className="mt-1 text-xs text-slate-500">
+            Rekap Absen QC2 &amp; Sisa Cuti
           </p>
         </div>
 
         <div className="bg-white border border-slate-200 rounded-xl p-4">
           <div className="flex items-center justify-between text-xs text-slate-500">
-            <span>Sub-Menu Absensi Terhubung</span>
-            <FileSpreadsheet className="h-4 w-4 text-blue-600" aria-hidden="true" />
+            <span>Spreadsheet Terhubung</span>
+            <FileSpreadsheet className="h-4 w-4 text-emerald-700" aria-hidden="true" />
           </div>
           <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900">
             {connectedCount}/{filteredEntries.length}
           </p>
           <p className="mt-1 text-xs text-slate-500">
-            Checklist, Shift, Rekap Absen, Cuti
+            Siap ditempel link Google Sheets
           </p>
         </div>
       </div>
 
-      {/* Attendance Comparison Table & Visual Bar */}
-      <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-200">
-          <h3 className="text-base font-semibold text-slate-900">
-            Tren Kehadiran &amp; Keterlambatan Bulanan 2026 (Live Google Sheets)
+      {/* Attendance Charts */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
+          <h3 className="text-sm font-semibold text-slate-900">
+            Kategori Data Kehadiran &amp; Shift
           </h3>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Data aktual berasal langsung dari parameter Kehadiran &amp; Keterlambatan di Google Spreadsheet KPI Agent 2026.
-          </p>
-        </div>
+          <div className="space-y-3">
+            {cadenceBars.map((bar) => (
+              <div key={bar.label} className="space-y-1">
+                <div className="flex justify-between text-xs">
+                  <span className="font-medium text-slate-700">{bar.label}</span>
+                  <span className="font-mono tabular-nums text-slate-500">
+                    {bar.count} sub-menu
+                  </span>
+                </div>
+                <div className="h-2.5 w-full rounded bg-slate-100 overflow-hidden">
+                  <div
+                    className="h-full bg-blue-600 rounded"
+                    style={{
+                      width: `${Math.max(4, Math.round((bar.count / maxBar) * 100))}%`,
+                    }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold text-slate-600">
-                <th className="py-2.5 px-4 whitespace-nowrap">Bulan</th>
-                <th className="py-2.5 px-4 whitespace-nowrap">Grafik Kehadiran</th>
-                <th className="py-2.5 px-4 text-right whitespace-nowrap">Kehadiran</th>
-                <th className="py-2.5 px-4 text-right whitespace-nowrap">Keterlambatan</th>
-                <th className="py-2.5 px-4 whitespace-nowrap">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 text-sm">
-              {rowsToDisplay.map((row) => {
-                const keh = row.metrics['KEHADIRAN'];
-                const ket = row.metrics['KETERLAMBATAN'];
-                const val = keh?.actualValue ?? null;
-                const widthPct = val !== null ? Math.min(100, Math.max(4, val)) : 0;
-                const bothMet =
-                  keh?.status === 'met' && ket?.status === 'met';
-                const anyPending =
-                  !keh || keh.status === 'pending' || !ket || ket.status === 'pending';
-
-                return (
-                  <tr key={row.bulan} className="hover:bg-slate-50">
-                    <td className="py-2.5 px-4 font-medium text-slate-900 whitespace-nowrap">
-                      {row.bulan}
-                    </td>
-                    <td className="py-2.5 px-4 min-w-[180px]">
-                      <div className="h-3 w-full rounded bg-slate-100 overflow-hidden">
-                        {val !== null && (
-                          <div
-                            className={`h-full rounded ${
-                              keh?.status === 'missed'
-                                ? 'bg-red-600'
-                                : 'bg-emerald-600'
-                            }`}
-                            style={{ width: `${widthPct}%` }}
-                          />
-                        )}
-                      </div>
-                    </td>
-                    <td className="py-2.5 px-4 text-right font-mono tabular-nums whitespace-nowrap">
-                      {keh?.status !== 'pending' && keh?.actualDisplay
-                        ? keh.actualDisplay
-                        : '—'}
-                    </td>
-                    <td className="py-2.5 px-4 text-right font-mono tabular-nums whitespace-nowrap">
-                      {ket?.status !== 'pending' && ket?.actualDisplay
-                        ? ket.actualDisplay
-                        : '—'}
-                    </td>
-                    <td className="py-2.5 px-4 text-xs whitespace-nowrap">
-                      {anyPending ? (
-                        <span className="text-amber-700 font-medium">
-                          Belum Diisi
-                        </span>
-                      ) : bothMet ? (
-                        <span className="text-emerald-700 font-medium">
-                          Disiplin Tercapai
-                        </span>
-                      ) : (
-                        <span className="text-red-700 font-medium">
-                          Perlu Evaluasi
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </section>
+        <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
+          <h3 className="text-sm font-semibold text-slate-900">
+            Kesiapan Link Google Sheets per Divisi
+          </h3>
+          <div className="space-y-3">
+            {attendanceDivisions.map((division) => {
+              const items = allAttendanceEntries.filter(
+                (e) => e.division.id === division.id
+              );
+              const linked = items.filter(({ item }) =>
+                Boolean(savedLinks[item.id])
+              ).length;
+              const pct = Math.round((linked / Math.max(1, items.length)) * 100);
+              return (
+                <div key={division.id} className="space-y-1">
+                  <div className="flex justify-between text-xs">
+                    <span className="font-medium text-slate-700">
+                      {texts.divisionNames[division.id] ?? division.name}
+                    </span>
+                    <span className="font-mono tabular-nums text-slate-500">
+                      {linked}/{items.length} terhubung ({pct}%)
+                    </span>
+                  </div>
+                  <div className="h-2.5 w-full rounded bg-slate-100 overflow-hidden">
+                    <div
+                      className="h-full bg-[#0f295c] rounded"
+                      style={{ width: `${Math.max(4, pct)}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      </div>
 
       {/* Attendance Sub-menu Connectors */}
       <SubmenuModuleGrid
