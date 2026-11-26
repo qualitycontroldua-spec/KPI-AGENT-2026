@@ -9,8 +9,10 @@ import {
 } from 'lucide-react';
 import { DEFAULT_KPI_CSV } from './data/defaultKpiCsv';
 import {
+  ANALYTICS_MODULES,
   DivisionConfig,
   DivisionId,
+  ModuleId,
   SubmenuItem,
   findDivisionAndSubmenu,
 } from './data/divisionsConfig';
@@ -20,20 +22,28 @@ import {
   createDefaultDashboardTextConfig,
   mergeDashboardTextConfig,
 } from './data/dashboardTextConfig';
-import { MONTHS_ORDER, PublicSheetSource, RawKpiRow } from './types/kpi';
+import { PublicSheetSource, RawKpiRow } from './types/kpi';
 import { buildDashboardSummary, parseKpiCsv } from './utils/kpiParser';
+import {
+  DEFAULT_GLOBAL_FILTERS,
+  GlobalFilterState,
+  filterMonthlyPivot,
+} from './utils/globalFilterUtils';
 import {
   DEFAULT_PUBLIC_SHEET_URL,
   fetchPublicSheetCsv,
 } from './services/googleSheets';
 import { EditableText } from './components/EditableText';
+import { GlobalFilterBar } from './components/GlobalFilterBar';
 import { AppView, NavTab, Sidebar } from './components/Sidebar';
-import { DivisionHubView } from './components/DivisionHubView';
 import { SubmenuWorkspaceView } from './components/SubmenuWorkspaceView';
-import { KpiSummaryStrip } from './components/KpiSummaryStrip';
-import { TrendChartCard } from './components/TrendChartCard';
-import { MonthlyMatrixTable } from './components/MonthlyMatrixTable';
-import { ParameterAnalysisView } from './components/ParameterAnalysisView';
+import { OverviewDashboardPage } from './components/pages/OverviewDashboardPage';
+import { ActivityDashboardPage } from './components/pages/ActivityDashboardPage';
+import { PerformanceDashboardPage } from './components/pages/PerformanceDashboardPage';
+import { AttendanceDashboardPage } from './components/pages/AttendanceDashboardPage';
+import { DivisionHrDashboardPage } from './components/pages/DivisionHrDashboardPage';
+import { ReportingDashboardPage } from './components/pages/ReportingDashboardPage';
+import { SettingsDashboardPage } from './components/pages/SettingsDashboardPage';
 
 const SUBMENU_LINKS_STORAGE_KEY = 'qc2_submenu_links_v1';
 
@@ -80,8 +90,8 @@ export default function App() {
   const [publicSource, setPublicSource] = useState<PublicSheetSource | null>(null);
   const [syncingSheet, setSyncingSheet] = useState(false);
 
-  const [activeView, setActiveView] = useState<AppView>('hub');
-  const [activeTab, setActiveTab] = useState<NavTab>('overview');
+  const [activeView, setActiveView] = useState<AppView>('overview');
+  const [performanceTab, setPerformanceTab] = useState<NavTab>('overview');
   const [activeSubmenu, setActiveSubmenu] = useState<{
     divisionId: DivisionId;
     submenuId: string;
@@ -99,8 +109,10 @@ export default function App() {
   );
   const [texts, setTexts] = useState<DashboardTextConfig>(() => loadSavedTexts());
   const [isEditMode, setIsEditMode] = useState(false);
+  const [filters, setFilters] = useState<GlobalFilterState>(
+    DEFAULT_GLOBAL_FILTERS
+  );
 
-  const [selectedMonth, setSelectedMonth] = useState<string>('ALL');
   const [activeParameter, setActiveParameter] = useState<string>('CONSUME ORDER');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -110,10 +122,27 @@ export default function App() {
 
   const summary = useMemo(() => buildDashboardSummary(rows), [rows]);
 
-  const selectedMonthRow = useMemo(() => {
-    if (selectedMonth === 'ALL') return null;
-    return summary.monthlyPivot.find((m) => m.bulan === selectedMonth) ?? null;
-  }, [summary.monthlyPivot, selectedMonth]);
+  const filteredPivot = useMemo(
+    () => filterMonthlyPivot(summary.monthlyPivot, filters),
+    [summary.monthlyPivot, filters]
+  );
+
+  const selectedMonthForCharts = useMemo(() => {
+    if (
+      filters.period !== 'ALL' &&
+      !['Q1', 'Q2', 'Q3', 'Q4'].includes(filters.period)
+    ) {
+      return filters.period;
+    }
+    return 'ALL';
+  }, [filters.period]);
+
+  const handleSelectMonthFromChart = useCallback((month: string) => {
+    setFilters((prev) => ({
+      ...prev,
+      period: month,
+    }));
+  }, []);
 
   const resolvedSubmenu = useMemo(() => {
     if (!activeSubmenu) return null;
@@ -131,7 +160,7 @@ export default function App() {
         JSON.stringify(next)
       );
     } catch {
-      // Ignore localStorage quota errors
+      // Ignore storage error
     }
   }, []);
 
@@ -142,6 +171,54 @@ export default function App() {
     ) => {
       setTexts((prev) => {
         const next = { ...prev, [key]: value };
+        try {
+          window.localStorage.setItem(
+            DASHBOARD_TEXTS_STORAGE_KEY,
+            JSON.stringify(next)
+          );
+        } catch {
+          // Ignore storage error
+        }
+        return next;
+      });
+    },
+    []
+  );
+
+  const handleUpdateModuleTitle = useCallback(
+    (moduleId: ModuleId, title: string) => {
+      setTexts((prev) => {
+        const next: DashboardTextConfig = {
+          ...prev,
+          moduleTitles: {
+            ...prev.moduleTitles,
+            [moduleId]: title,
+          },
+        };
+        try {
+          window.localStorage.setItem(
+            DASHBOARD_TEXTS_STORAGE_KEY,
+            JSON.stringify(next)
+          );
+        } catch {
+          // Ignore storage error
+        }
+        return next;
+      });
+    },
+    []
+  );
+
+  const handleUpdateModuleSubtitle = useCallback(
+    (moduleId: ModuleId, subtitle: string) => {
+      setTexts((prev) => {
+        const next: DashboardTextConfig = {
+          ...prev,
+          moduleSubtitles: {
+            ...prev.moduleSubtitles,
+            [moduleId]: subtitle,
+          },
+        };
         try {
           window.localStorage.setItem(
             DASHBOARD_TEXTS_STORAGE_KEY,
@@ -300,12 +377,12 @@ export default function App() {
     []
   );
 
-  // Automatically load from the permanent Google Spreadsheet on initial page open
+  // Initial load from Google Sheets
   useEffect(() => {
     loadFromPublicSheet(activeInputRef.current, false);
   }, [loadFromPublicSheet]);
 
-  // Quietly refresh from Google Sheets when returning to this browser tab (min 5s cooldown)
+  // Tab focus auto-refresh + scheduled interval (5m / 24h)
   useEffect(() => {
     const handleVisibility = () => {
       if (document.visibilityState !== 'visible') return;
@@ -313,8 +390,26 @@ export default function App() {
       loadFromPublicSheet(activeInputRef.current, false);
     };
     document.addEventListener('visibilitychange', handleVisibility);
-    return () => document.removeEventListener('visibilitychange', handleVisibility);
-  }, [loadFromPublicSheet]);
+
+    const intervalMs =
+      filters.syncCadence === '5m'
+        ? 5 * 60 * 1000
+        : filters.syncCadence === '24h'
+          ? 24 * 60 * 60 * 1000
+          : null;
+
+    const timer =
+      intervalMs !== null
+        ? window.setInterval(() => {
+            loadFromPublicSheet(activeInputRef.current, false);
+          }, intervalMs)
+        : null;
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibility);
+      if (timer !== null) window.clearInterval(timer);
+    };
+  }, [loadFromPublicSheet, filters.syncCadence]);
 
   useEffect(() => {
     if (!toastMessage) return;
@@ -337,7 +432,7 @@ export default function App() {
   const handleSaveSubmenuUrl = useCallback(
     (submenuId: string, url: string) => {
       persistLinks({ ...savedLinks, [submenuId]: url });
-      setToastMessage('Link sub-menu berhasil disimpan di browser ini.');
+      setToastMessage('Link Google Sheets sub-menu berhasil disimpan.');
     },
     [persistLinks, savedLinks]
   );
@@ -380,8 +475,8 @@ export default function App() {
   const handleSelectSubmenu = useCallback(
     (division: DivisionConfig, item: SubmenuItem) => {
       if (item.kind === 'kpi-agent') {
-        setActiveView('kpi-agent');
-        setActiveTab('overview');
+        setActiveView('performance');
+        setPerformanceTab('overview');
         return;
       }
       setActiveSubmenu({ divisionId: division.id, submenuId: item.id });
@@ -390,70 +485,48 @@ export default function App() {
     []
   );
 
-  const handleOpenKpiAgent = useCallback(() => {
-    setActiveView('kpi-agent');
-    setActiveTab('overview');
-  }, []);
-
-  const handleSelectKpiTab = useCallback((tab: NavTab) => {
-    setActiveView('kpi-agent');
-    setActiveTab(tab);
-  }, []);
-
   const handleSelectDivisionFromSidebar = useCallback(
     (divisionId: DivisionId) => {
-      setActiveView('hub');
+      setActiveView('divisions');
+      setFilters((prev) => ({ ...prev, division: divisionId }));
       setExpandedDivisions((prev) => ({
         ...prev,
         [divisionId]: true,
       }));
-      window.setTimeout(() => {
-        document
-          .getElementById(`division-card-${divisionId}`)
-          ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }, 60);
     },
     []
   );
 
+  const activeModuleMeta = ANALYTICS_MODULES.find((m) => m.id === activeView);
+
   const breadcrumbPrefix =
-    activeView === 'hub'
-      ? texts.brandTitle
-      : activeView === 'kpi-agent'
-        ? texts.divisionNames['team-leader']
-        : resolvedSubmenu
-          ? texts.divisionNames[resolvedSubmenu.division.id]
-          : 'Divisi';
+    activeView === 'submenu' && resolvedSubmenu
+      ? texts.divisionNames[resolvedSubmenu.division.id]
+      : texts.brandTitle;
 
   const breadcrumbTitle =
-    activeView === 'hub'
-      ? texts.hubBreadcrumbTitle
-      : activeView === 'kpi-agent'
-        ? `${texts.kpiBreadcrumbName} · ${
-            activeTab === 'overview'
-              ? texts.kpiOverviewTabLabel
-              : texts.kpiParametersTabLabel
+    activeView === 'submenu' && resolvedSubmenu
+      ? texts.submenuLabels[resolvedSubmenu.item.id] ??
+        resolvedSubmenu.item.label
+      : activeModuleMeta
+        ? `${activeModuleMeta.code}. ${
+            texts.moduleTitles[activeModuleMeta.id] ?? activeModuleMeta.title
           }`
-        : resolvedSubmenu
-          ? texts.submenuLabels[resolvedSubmenu.item.id] ??
-            resolvedSubmenu.item.label
-          : 'Sub-Menu';
+        : texts.hubBreadcrumbTitle;
 
   const activeDivisionId: DivisionId | null =
-    activeView === 'kpi-agent'
-      ? 'team-leader'
-      : activeView === 'submenu'
-        ? activeSubmenu?.divisionId ?? null
+    activeView === 'submenu'
+      ? activeSubmenu?.divisionId ?? null
+      : filters.division !== 'ALL'
+        ? filters.division
         : null;
 
   return (
     <div className="min-h-screen flex bg-slate-50 text-slate-900">
       <Sidebar
         activeView={activeView}
-        activeKpiTab={activeTab}
         activeDivisionId={activeDivisionId}
-        onSelectHub={() => setActiveView('hub')}
-        onSelectKpiTab={handleSelectKpiTab}
+        onSelectModule={(modId) => setActiveView(modId)}
         onSelectDivision={handleSelectDivisionFromSidebar}
         summary={summary}
         mobileOpen={mobileMenuOpen}
@@ -462,11 +535,12 @@ export default function App() {
         texts={texts}
         isEditMode={isEditMode}
         onUpdateText={handleUpdateText}
+        onUpdateModuleTitle={handleUpdateModuleTitle}
         onUpdateDivisionName={handleUpdateDivisionName}
       />
 
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Top Bar Contract: Clean breadcrumb on left + edit texts, hub back & live refresh controls on right */}
+        {/* Top Bar Contract: Clean breadcrumb on left + Edit Teks, Overview & Refresh on right */}
         <header className="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur-xs border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
@@ -485,42 +559,22 @@ export default function App() {
               <span className="text-slate-300 hidden sm:inline" aria-hidden="true">
                 /
               </span>
-              {activeView === 'hub' && isEditMode ? (
-                <EditableText
-                  as="h1"
-                  value={texts.hubBreadcrumbTitle}
-                  onChange={(v) => handleUpdateText('hubBreadcrumbTitle', v)}
-                  isEditing={true}
-                  className="font-semibold text-slate-900"
-                  ariaLabel="Edit judul bar atas Dashboard Utama"
-                />
-              ) : activeView === 'kpi-agent' && isEditMode ? (
-                <EditableText
-                  as="h1"
-                  value={texts.kpiBreadcrumbName}
-                  onChange={(v) => handleUpdateText('kpiBreadcrumbName', v)}
-                  isEditing={true}
-                  className="font-semibold text-slate-900"
-                  ariaLabel="Edit judul bar atas KPI Agent 2026"
-                />
-              ) : (
-                <h1 className="font-semibold text-slate-900 truncate">
-                  {breadcrumbTitle}
-                </h1>
-              )}
+              <h1 className="font-semibold text-slate-900 truncate">
+                {breadcrumbTitle}
+              </h1>
             </div>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            {activeView !== 'hub' && (
+            {activeView !== 'overview' && (
               <button
                 type="button"
-                onClick={() => setActiveView('hub')}
+                onClick={() => setActiveView('overview')}
                 className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
               >
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">{texts.hubBreadcrumbTitle}</span>
-                <span className="sm:hidden">Utama</span>
+                <span className="hidden sm:inline">01. {texts.moduleTitles.overview}</span>
+                <span className="sm:hidden">Overview</span>
               </button>
             )}
 
@@ -559,7 +613,7 @@ export default function App() {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 max-w-[1320px] w-full mx-auto space-y-6">
+        <main className="flex-1 p-4 sm:p-6 max-w-[1360px] w-full mx-auto space-y-5">
           {isEditMode && (
             <div className="bg-blue-50 border border-blue-200 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="text-xs text-blue-950 space-y-0.5">
@@ -589,21 +643,158 @@ export default function App() {
             </div>
           )}
 
-          {activeView === 'hub' && (
-            <DivisionHubView
+          {/* Global Looker Studio Filter Bar across all main analytics views */}
+          {activeView !== 'submenu' && activeView !== 'settings' && (
+            <GlobalFilterBar
+              filters={filters}
+              onChangeFilters={setFilters}
+              texts={texts}
+              lastSyncedAt={publicSource?.lastSyncedAt ?? null}
+            />
+          )}
+
+          {activeView === 'overview' && (
+            <OverviewDashboardPage
+              summary={summary}
+              filteredPivot={filteredPivot}
+              selectedMonth={selectedMonthForCharts}
+              onSelectMonth={handleSelectMonthFromChart}
+              activeParameter={activeParameter}
+              onSelectParameter={setActiveParameter}
+              divisionFilter={filters.division}
+              savedLinks={savedLinks}
               expandedDivisions={expandedDivisions}
               onToggleDivision={handleToggleDivision}
-              onExpandAll={handleExpandAllDivisions}
-              onCollapseAll={handleCollapseAllDivisions}
               onSelectSubmenu={handleSelectSubmenu}
-              onOpenKpiAgent={handleOpenKpiAgent}
-              kpiSummary={summary}
-              savedLinks={savedLinks}
+              onNavigateModule={(modId) => setActiveView(modId)}
               texts={texts}
               isEditMode={isEditMode}
               onUpdateText={handleUpdateText}
               onUpdateDivisionName={handleUpdateDivisionName}
               onUpdateSubmenuLabel={handleUpdateSubmenuLabel}
+              onUpdateParameterLabel={handleUpdateParameterLabel}
+            />
+          )}
+
+          {activeView === 'activity' && (
+            <ActivityDashboardPage
+              divisionFilter={filters.division}
+              savedLinks={savedLinks}
+              onSelectSubmenu={handleSelectSubmenu}
+              texts={texts}
+              isEditMode={isEditMode}
+              onUpdateModuleTitle={(v) => handleUpdateModuleTitle('activity', v)}
+              onUpdateModuleSubtitle={(v) =>
+                handleUpdateModuleSubtitle('activity', v)
+              }
+              onUpdateSubmenuLabel={handleUpdateSubmenuLabel}
+            />
+          )}
+
+          {activeView === 'performance' && (
+            <PerformanceDashboardPage
+              activeTab={performanceTab}
+              onSelectTab={setPerformanceTab}
+              summary={summary}
+              filteredPivot={filteredPivot}
+              selectedMonth={selectedMonthForCharts}
+              onSelectMonth={handleSelectMonthFromChart}
+              activeParameter={activeParameter}
+              onSelectParameter={setActiveParameter}
+              divisionFilter={filters.division}
+              savedLinks={savedLinks}
+              onSelectSubmenu={handleSelectSubmenu}
+              texts={texts}
+              isEditMode={isEditMode}
+              onUpdateText={handleUpdateText}
+              onUpdateModuleTitle={(v) =>
+                handleUpdateModuleTitle('performance', v)
+              }
+              onUpdateModuleSubtitle={(v) =>
+                handleUpdateModuleSubtitle('performance', v)
+              }
+              onUpdateSubmenuLabel={handleUpdateSubmenuLabel}
+              onUpdateParameterLabel={handleUpdateParameterLabel}
+              lastSyncedAt={publicSource?.lastSyncedAt ?? null}
+            />
+          )}
+
+          {activeView === 'attendance' && (
+            <AttendanceDashboardPage
+              summary={summary}
+              filteredPivot={filteredPivot}
+              divisionFilter={filters.division}
+              savedLinks={savedLinks}
+              onSelectSubmenu={handleSelectSubmenu}
+              texts={texts}
+              isEditMode={isEditMode}
+              onUpdateModuleTitle={(v) =>
+                handleUpdateModuleTitle('attendance', v)
+              }
+              onUpdateModuleSubtitle={(v) =>
+                handleUpdateModuleSubtitle('attendance', v)
+              }
+              onUpdateSubmenuLabel={handleUpdateSubmenuLabel}
+            />
+          )}
+
+          {activeView === 'divisions' && (
+            <DivisionHrDashboardPage
+              divisionFilter={filters.division}
+              savedLinks={savedLinks}
+              expandedDivisions={expandedDivisions}
+              onToggleDivision={handleToggleDivision}
+              onExpandAll={handleExpandAllDivisions}
+              onCollapseAll={handleCollapseAllDivisions}
+              onSelectSubmenu={handleSelectSubmenu}
+              texts={texts}
+              isEditMode={isEditMode}
+              onUpdateModuleTitle={(v) =>
+                handleUpdateModuleTitle('divisions', v)
+              }
+              onUpdateModuleSubtitle={(v) =>
+                handleUpdateModuleSubtitle('divisions', v)
+              }
+              onUpdateDivisionName={handleUpdateDivisionName}
+              onUpdateSubmenuLabel={handleUpdateSubmenuLabel}
+            />
+          )}
+
+          {activeView === 'reporting' && (
+            <ReportingDashboardPage
+              summary={summary}
+              filteredPivot={filteredPivot}
+              divisionFilter={filters.division}
+              savedLinks={savedLinks}
+              onSelectSubmenu={handleSelectSubmenu}
+              texts={texts}
+              isEditMode={isEditMode}
+              onUpdateModuleTitle={(v) =>
+                handleUpdateModuleTitle('reporting', v)
+              }
+              onUpdateModuleSubtitle={(v) =>
+                handleUpdateModuleSubtitle('reporting', v)
+              }
+              onUpdateSubmenuLabel={handleUpdateSubmenuLabel}
+            />
+          )}
+
+          {activeView === 'settings' && (
+            <SettingsDashboardPage
+              summary={summary}
+              savedLinks={savedLinks}
+              onSaveSubmenuUrl={handleSaveSubmenuUrl}
+              onRemoveSubmenuUrl={handleRemoveSubmenuUrl}
+              filters={filters}
+              onChangeFilters={setFilters}
+              texts={texts}
+              isEditMode={isEditMode}
+              onToggleEditMode={() => setIsEditMode((prev) => !prev)}
+              onResetTexts={handleResetAllTexts}
+              onUpdateModuleTitle={(v) => handleUpdateModuleTitle('settings', v)}
+              onUpdateModuleSubtitle={(v) =>
+                handleUpdateModuleSubtitle('settings', v)
+              }
             />
           )}
 
@@ -614,8 +805,11 @@ export default function App() {
               savedUrl={savedLinks[resolvedSubmenu.item.id] ?? ''}
               onSaveUrl={handleSaveSubmenuUrl}
               onRemoveUrl={handleRemoveSubmenuUrl}
-              onBackToHub={() => setActiveView('hub')}
-              onOpenKpiAgent={handleOpenKpiAgent}
+              onBackToHub={() => setActiveView('overview')}
+              onOpenKpiAgent={() => {
+                setActiveView('performance');
+                setPerformanceTab('overview');
+              }}
               texts={texts}
               isEditMode={isEditMode}
               onUpdateText={handleUpdateText}
@@ -624,183 +818,6 @@ export default function App() {
               onUpdateSubmenuDescription={handleUpdateSubmenuDescription}
               onUpdateParameterLabel={handleUpdateParameterLabel}
             />
-          )}
-
-          {activeView === 'kpi-agent' && (
-            <>
-              <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg w-fit">
-                {isEditMode ? (
-                  <>
-                    <div
-                      onClick={() => setActiveTab('overview')}
-                      className={`px-2 py-1 text-xs font-medium rounded-md cursor-pointer ${
-                        activeTab === 'overview'
-                          ? 'bg-white text-slate-900 shadow-2xs'
-                          : 'text-slate-600'
-                      }`}
-                    >
-                      <EditableText
-                        value={texts.kpiOverviewTabLabel}
-                        onChange={(v) =>
-                          handleUpdateText('kpiOverviewTabLabel', v)
-                        }
-                        isEditing={true}
-                        ariaLabel="Edit nama tab Ringkasan"
-                      />
-                    </div>
-                    <div
-                      onClick={() => setActiveTab('parameters')}
-                      className={`px-2 py-1 text-xs font-medium rounded-md cursor-pointer ${
-                        activeTab === 'parameters'
-                          ? 'bg-white text-slate-900 shadow-2xs'
-                          : 'text-slate-600'
-                      }`}
-                    >
-                      <EditableText
-                        value={texts.kpiParametersTabLabel}
-                        onChange={(v) =>
-                          handleUpdateText('kpiParametersTabLabel', v)
-                        }
-                        isEditing={true}
-                        ariaLabel="Edit nama tab Analisis Parameter"
-                      />
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('overview')}
-                      className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                        activeTab === 'overview'
-                          ? 'bg-white text-slate-900 shadow-2xs'
-                          : 'text-slate-600 hover:text-slate-900'
-                      }`}
-                    >
-                      {texts.kpiOverviewTabLabel}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('parameters')}
-                      className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                        activeTab === 'parameters'
-                          ? 'bg-white text-slate-900 shadow-2xs'
-                          : 'text-slate-600 hover:text-slate-900'
-                      }`}
-                    >
-                      {texts.kpiParametersTabLabel}
-                    </button>
-                  </>
-                )}
-              </div>
-
-              {activeTab === 'overview' && (
-                <>
-                  <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-3">
-                    <div className="min-w-0 flex-1">
-                      {selectedMonth === 'ALL' ? (
-                        <EditableText
-                          as="h2"
-                          value={texts.kpiSectionTitle}
-                          onChange={(v) => handleUpdateText('kpiSectionTitle', v)}
-                          isEditing={isEditMode}
-                          className="text-xl font-bold tracking-tight text-slate-900"
-                          ariaLabel="Edit judul performa KPI Agent 2026"
-                        />
-                      ) : (
-                        <h2 className="text-xl font-bold tracking-tight text-slate-900 flex flex-wrap items-center gap-1.5">
-                          <EditableText
-                            value={texts.kpiMonthTitlePrefix}
-                            onChange={(v) =>
-                              handleUpdateText('kpiMonthTitlePrefix', v)
-                            }
-                            isEditing={isEditMode}
-                            ariaLabel="Edit awalan judul rincian bulan"
-                          />
-                          <span>{selectedMonth} 2026</span>
-                        </h2>
-                      )}
-                      <p className="text-xs text-slate-500 mt-1 font-mono tabular-nums">
-                        {summary.overallComplianceRate !== null
-                          ? `${summary.overallComplianceRate}% tingkat kepatuhan (${summary.metRows}/${summary.filledRows} target tercapai)`
-                          : 'Belum ada data terisi'}{' '}
-                        · {summary.pendingRows} entri menunggu input
-                        {publicSource
-                          ? ` · Live Google Sheets (${publicSource.lastSyncedAt})`
-                          : ''}
-                      </p>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2 shrink-0">
-                      <div>
-                        <label htmlFor="overview-month-filter" className="sr-only">
-                          Filter periode bulan
-                        </label>
-                        <select
-                          id="overview-month-filter"
-                          value={selectedMonth}
-                          onChange={(e) => setSelectedMonth(e.target.value)}
-                          className="h-9 px-3 text-xs font-medium border border-slate-200 rounded-lg bg-white text-slate-800 focus:outline-none focus:border-blue-600"
-                        >
-                          <option value="ALL">Semua Bulan (2026)</option>
-                          {MONTHS_ORDER.map((m) => (
-                            <option key={m} value={m}>
-                              {m}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    </div>
-                  </div>
-
-                  <KpiSummaryStrip
-                    parameterStats={summary.parameterStats}
-                    selectedMonthRow={selectedMonthRow}
-                    activeParameter={activeParameter}
-                    onSelectParameter={setActiveParameter}
-                    parameterLabels={texts.parameterLabels}
-                    isEditMode={isEditMode}
-                    onUpdateParameterLabel={handleUpdateParameterLabel}
-                  />
-
-                  <TrendChartCard
-                    monthlyPivot={summary.monthlyPivot}
-                    parameterStats={summary.parameterStats}
-                    activeParameter={activeParameter}
-                    onSelectParameter={setActiveParameter}
-                    selectedMonth={selectedMonth}
-                    onSelectMonth={setSelectedMonth}
-                    texts={texts}
-                    isEditMode={isEditMode}
-                    onUpdateText={handleUpdateText}
-                    onUpdateParameterLabel={handleUpdateParameterLabel}
-                  />
-
-                  <MonthlyMatrixTable
-                    monthlyPivot={summary.monthlyPivot}
-                    selectedMonth={selectedMonth}
-                    onSelectMonth={setSelectedMonth}
-                    texts={texts}
-                    isEditMode={isEditMode}
-                    onUpdateText={handleUpdateText}
-                    onUpdateParameterLabel={handleUpdateParameterLabel}
-                  />
-                </>
-              )}
-
-              {activeTab === 'parameters' && (
-                <ParameterAnalysisView
-                  parameterStats={summary.parameterStats}
-                  monthlyPivot={summary.monthlyPivot}
-                  activeParameter={activeParameter}
-                  onSelectParameter={setActiveParameter}
-                  texts={texts}
-                  isEditMode={isEditMode}
-                  onUpdateText={handleUpdateText}
-                  onUpdateParameterLabel={handleUpdateParameterLabel}
-                />
-              )}
-            </>
           )}
         </main>
       </div>

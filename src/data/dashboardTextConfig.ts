@@ -1,4 +1,4 @@
-import { DIVISIONS_CONFIG, DivisionId } from './divisionsConfig';
+import { ANALYTICS_MODULES, DIVISIONS_CONFIG, DivisionId, ModuleId } from './divisionsConfig';
 
 export const DASHBOARD_TEXTS_STORAGE_KEY = 'qc2_dashboard_texts_v1';
 
@@ -12,6 +12,10 @@ export interface DashboardTextConfig {
   sidebarKpiParametersLabel: string;
   sidebarDivisionsSectionTitle: string;
   sidebarProgressLabel: string;
+
+  // Looker Studio Modules (01 - 07)
+  moduleTitles: Record<ModuleId, string>;
+  moduleSubtitles: Record<ModuleId, string>;
 
   // Dashboard Utama (Hub)
   hubBreadcrumbTitle: string;
@@ -53,22 +57,41 @@ function buildDefaultSubmenuLabels(): Record<string, string> {
   return map;
 }
 
+function buildDefaultModuleTitles(): Record<ModuleId, string> {
+  const map = {} as Record<ModuleId, string>;
+  for (const mod of ANALYTICS_MODULES) {
+    map[mod.id] = mod.title;
+  }
+  return map;
+}
+
+function buildDefaultModuleSubtitles(): Record<ModuleId, string> {
+  const map = {} as Record<ModuleId, string>;
+  for (const mod of ANALYTICS_MODULES) {
+    map[mod.id] = mod.subtitle;
+  }
+  return map;
+}
+
 export function createDefaultDashboardTextConfig(): DashboardTextConfig {
   return {
     brandTitle: 'Activity QC2',
-    brandSubtitle: 'Portal Divisi & KPI 2026',
-    sidebarHubLabel: 'Dashboard Utama',
-    sidebarKpiSectionTitle: 'KPI Agent 2026',
+    brandSubtitle: 'Enterprise Analytics · 2026',
+    sidebarHubLabel: 'Overview',
+    sidebarKpiSectionTitle: 'Menu Analisis',
     sidebarKpiOverviewLabel: 'Ringkasan',
     sidebarKpiParametersLabel: 'Analisis Parameter',
     sidebarDivisionsSectionTitle: '4 Divisi QC2',
     sidebarProgressLabel: 'Kelengkapan Data 2026',
 
-    hubBreadcrumbTitle: 'Dashboard Utama',
-    hubEyebrow: 'Activity QC2 · Role Workspace & Monitoring',
-    hubTitle: 'Dashboard Utama 4 Divisi',
+    moduleTitles: buildDefaultModuleTitles(),
+    moduleSubtitles: buildDefaultModuleSubtitles(),
+
+    hubBreadcrumbTitle: 'Overview',
+    hubEyebrow: 'Activity QC2 · Executive Overview',
+    hubTitle: 'Main Dashboard Seluruh Divisi',
     hubSubtitle:
-      'Pilih divisi di bawah untuk membuka sub-menu operasional maupun laporan KPI 2026.',
+      'Ringkasan eksekutif performa KPI, tren bulanan, insight pencapaian, dan akses langsung seluruh divisi QC2.',
     hubQuickKpiLabel: 'Buka KPI Agent 2026',
     hubSearchPlaceholder: 'Cari sub-menu (contoh: KPI, Absensi, QMS, SOP)...',
 
@@ -156,6 +179,15 @@ export function mergeDashboardTextConfig(
       raw.sidebarProgressLabel,
       defaults.sidebarProgressLabel
     ),
+
+    moduleTitles: pickRecord(
+      raw.moduleTitles,
+      defaults.moduleTitles
+    ) as Record<ModuleId, string>,
+    moduleSubtitles: pickRecord(
+      raw.moduleSubtitles,
+      defaults.moduleSubtitles
+    ) as Record<ModuleId, string>,
 
     hubBreadcrumbTitle: pickString(
       raw.hubBreadcrumbTitle,

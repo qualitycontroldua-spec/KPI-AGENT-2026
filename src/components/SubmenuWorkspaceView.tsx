@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
+  Download,
   ExternalLink,
   FileSpreadsheet,
   Link2,
   RefreshCw,
+  Search,
   Trash2,
 } from 'lucide-react';
 import {
@@ -19,6 +21,10 @@ import {
   buildPublicSheetCsvUrl,
   fetchPublicSheetCsv,
 } from '../services/googleSheets';
+import {
+  GenericSheetDataset,
+  fetchGenericPublicSheetCsv,
+} from '../services/genericSheetParser';
 import { EditableText } from './EditableText';
 import { KpiSummaryStrip } from './KpiSummaryStrip';
 import { TrendChartCard } from './TrendChartCard';
@@ -74,6 +80,9 @@ export function SubmenuWorkspaceView({
   const [loadingSheet, setLoadingSheet] = useState(false);
   const [sheetError, setSheetError] = useState<string | null>(null);
   const [kpiRows, setKpiRows] = useState<RawKpiRow[] | null>(null);
+  const [genericDataset, setGenericDataset] =
+    useState<GenericSheetDataset | null>(null);
+  const [tableSearch, setTableSearch] = useState('');
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const [activeParameter, setActiveParameter] = useState<string>('CONSUME ORDER');
   const [selectedMonth, setSelectedMonth] = useState<string>('ALL');
@@ -82,8 +91,8 @@ export function SubmenuWorkspaceView({
   const itemLabel = texts.submenuLabels[item.id] ?? item.label;
   const defaultDescription =
     item.kind === 'kpi-division'
-      ? `Hubungkan Google Spreadsheet KPI untuk divisi ${divisionName} (kolom: BULAN, PARAMETER, TARGET, PENCAPAIAN) agar grafik dan metrik tampil otomatis seperti KPI Agent 2026.`
-      : `Hubungkan link Google Sheets, Google Docs, atau Google Sites untuk sub-menu ${itemLabel}.`;
+      ? `Hubungkan Google Spreadsheet KPI untuk divisi ${divisionName} (kolom: BULAN, PARAMETER, TARGET, PENCAPAIAN) agar grafik dan metrik tampil otomatis.`
+      : `Tempel link Google Spreadsheet untuk ${itemLabel} (${divisionName}). Data tabel dan ringkasan grafik akan dimuat langsung tanpa mengubah struktur sheet Anda.`;
   const itemDescription =
     texts.submenuDescriptions[item.id] ?? defaultDescription;
 
@@ -92,6 +101,8 @@ export function SubmenuWorkspaceView({
     setFormError(null);
     setSheetError(null);
     setKpiRows(null);
+    setGenericDataset(null);
+    setTableSearch('');
     setLastSyncedAt(null);
   }, [item.id, savedUrl]);
 
@@ -100,20 +111,28 @@ export function SubmenuWorkspaceView({
     [savedUrl]
   );
 
-  useEffect(() => {
-    if (!savedUrl || !isGoogleSheetUrl) {
-      setKpiRows(null);
-      return;
-    }
-
-    let cancelled = false;
-    const load = async () => {
-      setLoadingSheet(true);
-      setSheetError(null);
+  const loadSheetData = async (targetUrl: string, signal?: { cancelled: boolean }) => {
+    setLoadingSheet(true);
+    setSheetError(null);
+    try {
+      const kpiRes = await fetchPublicSheetCsv(targetUrl);
+      if (!signal?.cancelled) {
+        setKpiRows(kpiRes.rows);
+        setGenericDataset(null);
+        setLastSyncedAt(
+          new Date().toLocaleTimeString('id-ID', {
+            hour: '2-digit',
+            minute: '2-digit',
+          })
+        );
+      }
+    } catch {
+      // Fallback: parse any public Google Sheet table as dynamic analytical dataset
       try {
-        const res = await fetchPublicSheetCsv(savedUrl);
-        if (!cancelled) {
-          setKpiRows(res.rows);
+        const genericRes = await fetchGenericPublicSheetCsv(targetUrl);
+        if (!signal?.cancelled) {
+          setKpiRows(null);
+          setGenericDataset(genericRes.dataset);
           setLastSyncedAt(
             new Date().toLocaleTimeString('id-ID', {
               hour: '2-digit',
@@ -122,24 +141,34 @@ export function SubmenuWorkspaceView({
           );
         }
       } catch (err) {
-        if (!cancelled) {
+        if (!signal?.cancelled) {
           setKpiRows(null);
+          setGenericDataset(null);
           setSheetError(
             err instanceof Error
               ? err.message
-              : 'Spreadsheet tidak berformat tabel KPI (BULAN, PARAMETER, TARGET, PENCAPAIAN) atau masih privat.'
+              : 'Spreadsheet masih privat atau tidak dapat dimuat.'
           );
         }
-      } finally {
-        if (!cancelled) {
-          setLoadingSheet(false);
-        }
       }
-    };
+    } finally {
+      if (!signal?.cancelled) {
+        setLoadingSheet(false);
+      }
+    }
+  };
 
-    load();
+  useEffect(() => {
+    if (!savedUrl || !isGoogleSheetUrl) {
+      setKpiRows(null);
+      setGenericDataset(null);
+      return;
+    }
+
+    const signal = { cancelled: false };
+    loadSheetData(savedUrl, signal);
     return () => {
-      cancelled = true;
+      signal.cancelled = true;
     };
   }, [savedUrl, isGoogleSheetUrl]);
 
@@ -153,6 +182,15 @@ export function SubmenuWorkspaceView({
     return summary.monthlyPivot.find((m) => m.bulan === selectedMonth) ?? null;
   }, [summary, selectedMonth]);
 
+  const filteredGenericRows = useMemo(() => {
+    if (!genericDataset) return [];
+    const q = tableSearch.trim().toLowerCase();
+    if (!q) return genericDataset.rows;
+    return genericDataset.rows.filter((row) =>
+      row.some((cell) => cell.toLowerCase().includes(q))
+    );
+  }, [genericDataset, tableSearch]);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = urlInput.trim();
@@ -164,26 +202,23 @@ export function SubmenuWorkspaceView({
     onSaveUrl(item.id, trimmed);
   };
 
-  const handleRefreshSheet = async () => {
-    if (!savedUrl || !isGoogleSheetUrl) return;
-    setLoadingSheet(true);
-    setSheetError(null);
-    try {
-      const res = await fetchPublicSheetCsv(savedUrl);
-      setKpiRows(res.rows);
-      setLastSyncedAt(
-        new Date().toLocaleTimeString('id-ID', {
-          hour: '2-digit',
-          minute: '2-digit',
-        })
-      );
-    } catch (err) {
-      setSheetError(
-        err instanceof Error ? err.message : 'Gagal memuat ulang Google Sheets.'
-      );
-    } finally {
-      setLoadingSheet(false);
-    }
+  const handleExportGenericCsv = () => {
+    if (!genericDataset) return;
+    const escapeCell = (val: string) =>
+      val.includes(',') || val.includes('"') || val.includes('\n')
+        ? `"${val.replace(/"/g, '""')}"`
+        : val;
+    const csvContent = [
+      genericDataset.headers.map(escapeCell).join(','),
+      ...filteredGenericRows.map((row) => row.map(escapeCell).join(',')),
+    ].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${item.id}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
   };
 
   return (
@@ -192,7 +227,7 @@ export function SubmenuWorkspaceView({
       <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="space-y-1 min-w-0 flex-1">
-            <div className="flex items-center gap-1 text-xs font-medium text-blue-700">
+            <div className="flex items-center gap-1.5 text-xs font-medium text-blue-700">
               <span>Divisi</span>
               <EditableText
                 value={divisionName}
@@ -201,6 +236,8 @@ export function SubmenuWorkspaceView({
                 className="text-xs font-medium text-blue-700"
                 ariaLabel={`Edit nama divisi ${divisionName}`}
               />
+              <span aria-hidden="true">·</span>
+              <span className="text-slate-500">{item.cadence}</span>
             </div>
             <div>
               <EditableText
@@ -293,7 +330,7 @@ export function SubmenuWorkspaceView({
                 <button
                   type="button"
                   disabled={loadingSheet}
-                  onClick={handleRefreshSheet}
+                  onClick={() => loadSheetData(savedUrl)}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-medium hover:bg-slate-50"
                 >
                   <RefreshCw
@@ -331,7 +368,7 @@ export function SubmenuWorkspaceView({
         )}
       </section>
 
-      {/* If saved URL is a Google Sheet matching KPI schema, render live KPI visualizations */}
+      {/* Error banner if private or unreadable */}
       {savedUrl && isGoogleSheetUrl && sheetError && (
         <div className="bg-white border border-slate-200 rounded-xl p-5 text-xs text-slate-600 space-y-2">
           <p className="font-semibold text-slate-900">
@@ -341,6 +378,7 @@ export function SubmenuWorkspaceView({
         </div>
       )}
 
+      {/* KPI-formatted Google Sheet visualization */}
       {summary && (
         <>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -403,6 +441,137 @@ export function SubmenuWorkspaceView({
             onUpdateParameterLabel={onUpdateParameterLabel}
           />
         </>
+      )}
+
+      {/* Generic Tabular Google Sheet Visualization (for Activity, Attendance, SDM, Reporting sheets) */}
+      {genericDataset && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="bg-white border border-slate-200 rounded-xl p-4">
+              <p className="text-xs font-medium text-slate-500">Total Baris Data</p>
+              <p className="mt-1.5 text-2xl font-bold font-mono tabular-nums text-slate-900">
+                {genericDataset.rows.length}
+              </p>
+              <p className="mt-1 text-xs text-slate-500">
+                {genericDataset.headers.length} kolom aktif
+                {lastSyncedAt ? ` · Sync ${lastSyncedAt}` : ''}
+              </p>
+            </div>
+
+            {genericDataset.numericSummaries.slice(0, 3).map((numStat) => (
+              <div
+                key={numStat.header}
+                className="bg-white border border-slate-200 rounded-xl p-4"
+              >
+                <p className="text-xs font-medium text-slate-500 truncate">
+                  Rata-rata {numStat.header}
+                </p>
+                <p className="mt-1.5 text-2xl font-bold font-mono tabular-nums text-slate-900">
+                  {Number.isInteger(numStat.average)
+                    ? numStat.average
+                    : numStat.average.toFixed(2)}
+                </p>
+                <p className="mt-1 text-xs text-slate-500 font-mono tabular-nums">
+                  Min {numStat.min} · Max {numStat.max}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          {genericDataset.categoryBreakdown.length > 0 && (
+            <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
+              <h3 className="text-sm font-semibold text-slate-900">
+                Distribusi berdasarkan {genericDataset.categoryColumnHeader}
+              </h3>
+              <div className="space-y-2.5">
+                {genericDataset.categoryBreakdown.map((entry) => {
+                  const maxCount = genericDataset.categoryBreakdown[0].count || 1;
+                  const pct = Math.round((entry.count / maxCount) * 100);
+                  return (
+                    <div key={entry.label} className="space-y-1">
+                      <div className="flex justify-between text-xs">
+                        <span className="font-medium text-slate-700">
+                          {entry.label}
+                        </span>
+                        <span className="font-mono tabular-nums text-slate-500">
+                          {entry.count} baris
+                        </span>
+                      </div>
+                      <div className="h-2 w-full rounded bg-slate-100 overflow-hidden">
+                        <div
+                          className="h-full bg-blue-600 rounded"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+            <div className="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 className="text-base font-semibold text-slate-900">
+                  Data Live Google Spreadsheet
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5 font-mono tabular-nums">
+                  Menampilkan {filteredGenericRows.length} dari{' '}
+                  {genericDataset.rows.length} baris
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="relative">
+                  <Search
+                    className="h-3.5 w-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2"
+                    aria-hidden="true"
+                  />
+                  <input
+                    type="text"
+                    value={tableSearch}
+                    onChange={(e) => setTableSearch(e.target.value)}
+                    placeholder="Cari baris..."
+                    className="h-8 pl-8 pr-3 text-xs border border-slate-200 rounded-md bg-slate-50 text-slate-900 focus:outline-none focus:bg-white focus:border-blue-600"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={handleExportGenericCsv}
+                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Export CSV</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="overflow-x-auto max-h-[460px]">
+              <table className="w-full text-left border-collapse">
+                <thead className="sticky top-0 bg-slate-50 border-b border-slate-200">
+                  <tr className="text-xs font-semibold text-slate-600">
+                    {genericDataset.headers.map((h, idx) => (
+                      <th key={idx} className="py-2.5 px-4 whitespace-nowrap">
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-xs text-slate-700">
+                  {filteredGenericRows.slice(0, 200).map((row, rIdx) => (
+                    <tr key={rIdx} className="hover:bg-slate-50">
+                      {row.map((cell, cIdx) => (
+                        <td key={cIdx} className="py-2 px-4 whitespace-nowrap">
+                          {cell || '—'}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
       )}
     </div>
   );

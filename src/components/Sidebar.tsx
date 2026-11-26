@@ -1,26 +1,33 @@
 import {
   ArrowRight,
   BarChart3,
+  CalendarCheck,
+  ClipboardList,
   FileSpreadsheet,
+  FileText,
   FolderKanban,
-  Home,
   LayoutDashboard,
+  Settings,
+  Users,
   X,
 } from 'lucide-react';
-import { DIVISIONS_CONFIG, DivisionId } from '../data/divisionsConfig';
+import {
+  ANALYTICS_MODULES,
+  DIVISIONS_CONFIG,
+  DivisionId,
+  ModuleId,
+} from '../data/divisionsConfig';
 import { DashboardTextConfig } from '../data/dashboardTextConfig';
 import { DashboardSummary, PublicSheetSource } from '../types/kpi';
 import { EditableText } from './EditableText';
 
 export type NavTab = 'overview' | 'parameters';
-export type AppView = 'hub' | 'kpi-agent' | 'submenu';
+export type AppView = ModuleId | 'submenu';
 
 interface SidebarProps {
   activeView: AppView;
-  activeKpiTab: NavTab;
   activeDivisionId: DivisionId | null;
-  onSelectHub: () => void;
-  onSelectKpiTab: (tab: NavTab) => void;
+  onSelectModule: (moduleId: ModuleId) => void;
   onSelectDivision: (divisionId: DivisionId) => void;
   summary: DashboardSummary;
   mobileOpen: boolean;
@@ -32,15 +39,24 @@ interface SidebarProps {
     key: K,
     value: DashboardTextConfig[K]
   ) => void;
+  onUpdateModuleTitle: (moduleId: ModuleId, title: string) => void;
   onUpdateDivisionName: (divisionId: DivisionId, name: string) => void;
 }
 
+const MODULE_ICONS: Record<ModuleId, typeof LayoutDashboard> = {
+  overview: LayoutDashboard,
+  activity: ClipboardList,
+  performance: BarChart3,
+  attendance: CalendarCheck,
+  divisions: Users,
+  reporting: FileText,
+  settings: Settings,
+};
+
 export function Sidebar({
   activeView,
-  activeKpiTab,
   activeDivisionId,
-  onSelectHub,
-  onSelectKpiTab,
+  onSelectModule,
   onSelectDivision,
   summary,
   mobileOpen,
@@ -49,28 +65,9 @@ export function Sidebar({
   texts,
   isEditMode,
   onUpdateText,
+  onUpdateModuleTitle,
   onUpdateDivisionName,
 }: SidebarProps) {
-  const kpiNavItems: {
-    id: NavTab;
-    label: string;
-    textKey: 'sidebarKpiOverviewLabel' | 'sidebarKpiParametersLabel';
-    icon: typeof LayoutDashboard;
-  }[] = [
-    {
-      id: 'overview',
-      label: texts.sidebarKpiOverviewLabel,
-      textKey: 'sidebarKpiOverviewLabel',
-      icon: LayoutDashboard,
-    },
-    {
-      id: 'parameters',
-      label: texts.sidebarKpiParametersLabel,
-      textKey: 'sidebarKpiParametersLabel',
-      icon: BarChart3,
-    },
-  ];
-
   const navContent = (
     <div className="flex h-full flex-col justify-between bg-white border-r border-slate-200 overflow-y-auto">
       <div>
@@ -108,62 +105,7 @@ export function Sidebar({
         </div>
 
         <nav aria-label="Navigasi utama" className="p-3 space-y-5">
-          {/* Main Hub */}
-          <div className="space-y-1">
-            {isEditMode ? (
-              <div
-                className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-sm font-medium ${
-                  activeView === 'hub' ? 'bg-blue-50 text-blue-700' : 'text-slate-600'
-                }`}
-              >
-                <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                  <Home className="h-4 w-4 shrink-0 text-blue-600" aria-hidden="true" />
-                  <EditableText
-                    value={texts.sidebarHubLabel}
-                    onChange={(v) => onUpdateText('sidebarHubLabel', v)}
-                    isEditing={true}
-                    className="text-sm font-medium"
-                    ariaLabel="Edit label menu Dashboard Utama"
-                  />
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    onSelectHub();
-                    onCloseMobile();
-                  }}
-                  aria-label="Buka Dashboard Utama"
-                  className="p-1 rounded text-slate-500 hover:bg-blue-100 hover:text-blue-700 shrink-0"
-                >
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  onSelectHub();
-                  onCloseMobile();
-                }}
-                aria-current={activeView === 'hub' ? 'page' : undefined}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
-                  activeView === 'hub'
-                    ? 'bg-blue-50 text-blue-700'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                }`}
-              >
-                <Home
-                  className={`h-4 w-4 shrink-0 ${
-                    activeView === 'hub' ? 'text-blue-600' : 'text-slate-400'
-                  }`}
-                  aria-hidden="true"
-                />
-                <span>{texts.sidebarHubLabel}</span>
-              </button>
-            )}
-          </div>
-
-          {/* KPI Agent 2026 Direct Section */}
+          {/* Looker Studio 01 - 07 Modules */}
           <div className="space-y-1">
             <div className="px-3">
               <EditableText
@@ -172,23 +114,27 @@ export function Sidebar({
                 onChange={(v) => onUpdateText('sidebarKpiSectionTitle', v)}
                 isEditing={isEditMode}
                 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400"
-                ariaLabel="Edit judul seksi KPI sidebar"
+                ariaLabel="Edit judul menu analisis"
               />
             </div>
-            {kpiNavItems.map((item) => {
-              const Icon = item.icon;
-              const isActive =
-                activeView === 'kpi-agent' && activeKpiTab === item.id;
+
+            {ANALYTICS_MODULES.map((mod) => {
+              const Icon = MODULE_ICONS[mod.id];
+              const isActive = activeView === mod.id;
+              const modTitle = texts.moduleTitles[mod.id] ?? mod.title;
 
               if (isEditMode) {
                 return (
                   <div
-                    key={item.id}
+                    key={mod.id}
                     className={`w-full flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg text-sm font-medium ${
                       isActive ? 'bg-blue-50 text-blue-700' : 'text-slate-600'
                     }`}
                   >
-                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                    <div className="flex items-center gap-2 min-w-0 flex-1">
+                      <span className="text-[11px] font-mono text-slate-400 shrink-0">
+                        {mod.code}
+                      </span>
                       <Icon
                         className={`h-4 w-4 shrink-0 ${
                           isActive ? 'text-blue-600' : 'text-slate-400'
@@ -196,20 +142,20 @@ export function Sidebar({
                         aria-hidden="true"
                       />
                       <EditableText
-                        value={item.label}
-                        onChange={(v) => onUpdateText(item.textKey, v)}
+                        value={modTitle}
+                        onChange={(v) => onUpdateModuleTitle(mod.id, v)}
                         isEditing={true}
                         className="text-sm font-medium"
-                        ariaLabel={`Edit label menu ${item.label}`}
+                        ariaLabel={`Edit nama menu ${modTitle}`}
                       />
                     </div>
                     <button
                       type="button"
                       onClick={() => {
-                        onSelectKpiTab(item.id);
+                        onSelectModule(mod.id);
                         onCloseMobile();
                       }}
-                      aria-label={`Buka ${item.label}`}
+                      aria-label={`Buka ${modTitle}`}
                       className="p-1 rounded text-slate-500 hover:bg-blue-100 hover:text-blue-700 shrink-0"
                     >
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -220,26 +166,33 @@ export function Sidebar({
 
               return (
                 <button
-                  key={item.id}
+                  key={mod.id}
                   type="button"
                   onClick={() => {
-                    onSelectKpiTab(item.id);
+                    onSelectModule(mod.id);
                     onCloseMobile();
                   }}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
+                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
                     isActive
                       ? 'bg-blue-50 text-blue-700'
                       : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                   }`}
                 >
+                  <span
+                    className={`text-[11px] font-mono tabular-nums shrink-0 ${
+                      isActive ? 'text-blue-600 font-semibold' : 'text-slate-400'
+                    }`}
+                  >
+                    {mod.code}
+                  </span>
                   <Icon
                     className={`h-4 w-4 shrink-0 ${
                       isActive ? 'text-blue-600' : 'text-slate-400'
                     }`}
                     aria-hidden="true"
                   />
-                  <span>{item.label}</span>
+                  <span className="truncate">{modTitle}</span>
                 </button>
               );
             })}
@@ -259,6 +212,7 @@ export function Sidebar({
                 ariaLabel="Edit judul seksi 4 divisi"
               />
             </div>
+
             {DIVISIONS_CONFIG.map((division) => {
               const isHighlighted = activeDivisionId === division.id;
               const divName = texts.divisionNames[division.id] ?? division.name;
