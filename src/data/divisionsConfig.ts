@@ -16,6 +16,7 @@ export type SubmenuKind =
   | 'kpi-qad'
   | 'pnp-list'
   | 'sisa-cuti'
+  | 'kelengkapan-sdm'
   | 'kpi-division'
   | 'workspace';
 
@@ -55,7 +56,8 @@ export function isLiveBuiltInSubmenu(item: SubmenuItem): boolean {
     item.kind === 'kpi-support' ||
     item.kind === 'kpi-qad' ||
     item.kind === 'pnp-list' ||
-    item.kind === 'sisa-cuti'
+    item.kind === 'sisa-cuti' ||
+    item.kind === 'kelengkapan-sdm'
   );
 }
 
@@ -173,7 +175,7 @@ export const DIVISIONS_CONFIG: DivisionConfig[] = [
       { id: 'sup-rekap-absen', label: 'Rekap Absen QC2', kind: 'workspace', module: 'attendance', cadence: 'Monthly' },
       { id: 'sup-sisa-cuti', label: 'Rekap Sisa Cuti', kind: 'sisa-cuti', module: 'attendance', cadence: 'Live Cuti' },
       { id: 'sup-evidence-sdm', label: 'Evidence Report SDM', kind: 'workspace', module: 'divisions', cadence: 'SDM' },
-      { id: 'sup-kelengkapan-sdm', label: 'Kelengkapan data sdm qc2', kind: 'workspace', module: 'divisions', cadence: 'SDM' },
+      { id: 'sup-kelengkapan-sdm', label: 'Kelengkapan data sdm qc2', kind: 'kelengkapan-sdm', module: 'divisions', cadence: 'Live SDM' },
       { id: 'sup-performance-monthly', label: 'Performance Monthly', kind: 'workspace', module: 'performance', cadence: 'Monthly' },
       { id: 'sup-kpi-agent-overview', label: 'KPI Agent Overview', kind: 'kpi-agent', module: 'performance', cadence: 'Live KPI', parentGroup: 'support-kpi' },
       { id: 'sup-kpi-agent-detail', label: 'KPI Agent Detail', kind: 'agent-list', module: 'performance', cadence: 'Live Agent', parentGroup: 'support-kpi' },

@@ -6,6 +6,7 @@ import {
   SubmenuItem,
   getSubmenusByModule,
 } from '../../data/divisionsConfig';
+import { DIVISION_THEMES, MODULE_THEMES } from '../../data/moduleThemes';
 import { DashboardTextConfig } from '../../data/dashboardTextConfig';
 import { EditableText } from '../EditableText';
 import { SubmenuModuleGrid } from '../SubmenuModuleGrid';
@@ -57,42 +58,53 @@ export function ActivityDashboardPage({
   ];
   const maxCadence = Math.max(1, ...cadenceBars.map((b) => b.count));
 
+  const theme = MODULE_THEMES.activity;
+
   return (
     <div className="space-y-6">
       {/* Header */}
-      <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-1">
-        <p className="text-xs font-semibold text-blue-700">
-          02 · Activity Dashboard
-        </p>
-        <div>
-          <EditableText
-            as="h2"
-            value={texts.moduleTitles.activity}
-            onChange={onUpdateModuleTitle}
-            isEditing={isEditMode}
-            className="text-xl font-bold tracking-tight text-slate-900"
-            ariaLabel="Edit judul Activity Dashboard"
-          />
+      <section
+        className={`${theme.headerSurfaceClass} border ${theme.headerBorderClass} rounded-xl p-5 flex items-start gap-3.5 shadow-2xs`}
+      >
+        <div
+          className={`h-10 w-10 rounded-xl ${theme.iconBoxClass} flex items-center justify-center shrink-0 mt-0.5`}
+        >
+          <ClipboardList className="h-5 w-5" aria-hidden="true" />
         </div>
-        <div>
-          <EditableText
-            as="p"
-            multiline
-            value={texts.moduleSubtitles.activity}
-            onChange={onUpdateModuleSubtitle}
-            isEditing={isEditMode}
-            className="text-xs text-slate-500"
-            ariaLabel="Edit subjudul Activity Dashboard"
-          />
+        <div className="space-y-1 min-w-0 flex-1">
+          <p className={`text-xs font-semibold ${theme.eyebrowTextClass}`}>
+            02 · Activity Dashboard
+          </p>
+          <div>
+            <EditableText
+              as="h2"
+              value={texts.moduleTitles.activity}
+              onChange={onUpdateModuleTitle}
+              isEditing={isEditMode}
+              className="text-xl font-bold tracking-tight text-slate-900"
+              ariaLabel="Edit judul Activity Dashboard"
+            />
+          </div>
+          <div>
+            <EditableText
+              as="p"
+              multiline
+              value={texts.moduleSubtitles.activity}
+              onChange={onUpdateModuleSubtitle}
+              isEditing={isEditMode}
+              className="text-xs text-slate-600"
+              ariaLabel="Edit subjudul Activity Dashboard"
+            />
+          </div>
         </div>
       </section>
 
       {/* KPI Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white border border-slate-200 rounded-xl p-4">
+        <div className="bg-white border border-slate-200 rounded-xl p-4 hover:border-emerald-300 hover:shadow-sm transition-all">
           <div className="flex items-center justify-between text-xs text-slate-500">
             <span>Total Menu Activity</span>
-            <Layers className="h-4 w-4 text-blue-600" aria-hidden="true" />
+            <Layers className="h-4 w-4 text-emerald-600" aria-hidden="true" />
           </div>
           <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900">
             {filteredEntries.length}
@@ -102,10 +114,10 @@ export function ActivityDashboardPage({
           </p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-4">
+        <div className="bg-white border border-slate-200 rounded-xl p-4 hover:border-emerald-300 hover:shadow-sm transition-all">
           <div className="flex items-center justify-between text-xs text-slate-500">
             <span>Aktivitas Harian (Daily)</span>
-            <CalendarClock className="h-4 w-4 text-blue-600" aria-hidden="true" />
+            <CalendarClock className="h-4 w-4 text-emerald-600" aria-hidden="true" />
           </div>
           <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900">
             {dailyCount}
@@ -115,10 +127,10 @@ export function ActivityDashboardPage({
           </p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-4">
+        <div className="bg-white border border-slate-200 rounded-xl p-4 hover:border-emerald-300 hover:shadow-sm transition-all">
           <div className="flex items-center justify-between text-xs text-slate-500">
             <span>Weekly, Monthly &amp; Jobdesk</span>
-            <ClipboardList className="h-4 w-4 text-blue-600" aria-hidden="true" />
+            <ClipboardList className="h-4 w-4 text-teal-600" aria-hidden="true" />
           </div>
           <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900">
             {weeklyMonthlyCount + jobdeskCount}
@@ -128,7 +140,7 @@ export function ActivityDashboardPage({
           </p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-4">
+        <div className="bg-white border border-slate-200 rounded-xl p-4 hover:border-emerald-300 hover:shadow-sm transition-all">
           <div className="flex items-center justify-between text-xs text-slate-500">
             <span>Spreadsheet Terhubung</span>
             <FileSpreadsheet className="h-4 w-4 text-emerald-700" aria-hidden="true" />
@@ -140,6 +152,15 @@ export function ActivityDashboardPage({
             Siap ditempel link Google Sheets
           </p>
         </div>
+      </div>
+
+      {/* Section Divider */}
+      <div className="flex items-center gap-3 pt-1">
+        <span className={`h-1.5 w-6 rounded-full ${theme.dividerAccentClass} shrink-0`} />
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 whitespace-nowrap">
+          Distribusi Aktivitas &amp; Divisi
+        </h3>
+        <div className="h-px flex-1 bg-slate-200" />
       </div>
 
       {/* Activity Distribution Charts */}
@@ -159,7 +180,7 @@ export function ActivityDashboardPage({
                 </div>
                 <div className="h-2.5 w-full rounded bg-slate-100 overflow-hidden">
                   <div
-                    className="h-full bg-blue-600 rounded"
+                    className={`h-full ${theme.barFillClass} rounded transition-all`}
                     style={{ width: `${Math.round((bar.count / maxCadence) * 100)}%` }}
                   />
                 </div>
@@ -181,6 +202,7 @@ export function ActivityDashboardPage({
                 Boolean(savedLinks[item.id])
               ).length;
               const maxDiv = Math.max(1, allActivityEntries.length);
+              const divTheme = DIVISION_THEMES[division.id];
               return (
                 <div key={division.id} className="space-y-1">
                   <div className="flex justify-between text-xs">
@@ -193,7 +215,7 @@ export function ActivityDashboardPage({
                   </div>
                   <div className="h-2.5 w-full rounded bg-slate-100 overflow-hidden">
                     <div
-                      className="h-full bg-[#0f295c] rounded"
+                      className={`h-full ${divTheme.barFillClass} rounded transition-all`}
                       style={{
                         width: `${Math.max(4, Math.round((items.length / maxDiv) * 100))}%`,
                       }}
@@ -206,6 +228,15 @@ export function ActivityDashboardPage({
         </section>
       </div>
 
+      {/* Section Divider */}
+      <div className="flex items-center gap-3 pt-1">
+        <span className="h-1.5 w-6 rounded-full bg-teal-600 shrink-0" />
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 whitespace-nowrap">
+          Daftar Sub-Menu Activity ({filteredEntries.length})
+        </h3>
+        <div className="h-px flex-1 bg-slate-200" />
+      </div>
+
       {/* Interactive Submenu Google Sheets Connector Grid */}
       <SubmenuModuleGrid
         title="Daftar Sub-Menu Activity (Siap Koneksi Google Spreadsheets)"
@@ -216,6 +247,7 @@ export function ActivityDashboardPage({
         texts={texts}
         isEditMode={isEditMode}
         onUpdateSubmenuLabel={onUpdateSubmenuLabel}
+        moduleId="activity"
       />
     </div>
   );

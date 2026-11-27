@@ -17,6 +17,7 @@ test('createDefaultDashboardTextConfig covers all 4 divisions and 54 submenus', 
   assert.equal(defaults.kpiSupportBreadcrumbName, 'KPI Support');
   assert.equal(defaults.kpiQadBreadcrumbName, 'KPI QAD');
   assert.equal(defaults.cutiBreadcrumbName, 'Rekap Sisa Cuti');
+  assert.equal(defaults.sdmBreadcrumbName, 'Kelengkapan Data SDM QC2');
   assert.equal(Object.keys(defaults.submenuLabels).length, 54);
 });
 

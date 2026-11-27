@@ -6,6 +6,7 @@ import {
   SubmenuItem,
   getSubmenusByModule,
 } from '../../data/divisionsConfig';
+import { DIVISION_THEMES, MODULE_THEMES } from '../../data/moduleThemes';
 import { DashboardTextConfig } from '../../data/dashboardTextConfig';
 import { EditableText } from '../EditableText';
 import { SubmenuModuleGrid } from '../SubmenuModuleGrid';
@@ -91,34 +92,45 @@ export function ReportingDashboardPage({
     URL.revokeObjectURL(url);
   };
 
+  const theme = MODULE_THEMES.reporting;
+
   return (
     <div className="space-y-6">
       {/* Header */}
-      <section className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="space-y-1 min-w-0 flex-1">
-          <p className="text-xs font-semibold text-blue-700">
-            06 · Reporting &amp; Export
-          </p>
-          <div>
-            <EditableText
-              as="h2"
-              value={texts.moduleTitles.reporting}
-              onChange={onUpdateModuleTitle}
-              isEditing={isEditMode}
-              className="text-xl font-bold tracking-tight text-slate-900"
-              ariaLabel="Edit judul Reporting Dashboard"
-            />
+      <section
+        className={`${theme.headerSurfaceClass} border ${theme.headerBorderClass} rounded-xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-2xs`}
+      >
+        <div className="flex items-start gap-3.5 min-w-0 flex-1">
+          <div
+            className={`h-10 w-10 rounded-xl ${theme.iconBoxClass} flex items-center justify-center shrink-0 mt-0.5`}
+          >
+            <FileText className="h-5 w-5" aria-hidden="true" />
           </div>
-          <div>
-            <EditableText
-              as="p"
-              multiline
-              value={texts.moduleSubtitles.reporting}
-              onChange={onUpdateModuleSubtitle}
-              isEditing={isEditMode}
-              className="text-xs text-slate-500"
-              ariaLabel="Edit subjudul Reporting Dashboard"
-            />
+          <div className="space-y-1 min-w-0 flex-1">
+            <p className={`text-xs font-semibold ${theme.eyebrowTextClass}`}>
+              06 · Reporting &amp; Export
+            </p>
+            <div>
+              <EditableText
+                as="h2"
+                value={texts.moduleTitles.reporting}
+                onChange={onUpdateModuleTitle}
+                isEditing={isEditMode}
+                className="text-xl font-bold tracking-tight text-slate-900"
+                ariaLabel="Edit judul Reporting Dashboard"
+              />
+            </div>
+            <div>
+              <EditableText
+                as="p"
+                multiline
+                value={texts.moduleSubtitles.reporting}
+                onChange={onUpdateModuleSubtitle}
+                isEditing={isEditMode}
+                className="text-xs text-slate-600"
+                ariaLabel="Edit subjudul Reporting Dashboard"
+              />
+            </div>
           </div>
         </div>
 
@@ -126,7 +138,7 @@ export function ReportingDashboardPage({
           <button
             type="button"
             onClick={handleExportReportingIndexCsv}
-            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#0f295c] text-white text-xs font-semibold hover:bg-[#173a7d] whitespace-nowrap"
+            className={`inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg ${theme.primaryButtonClass} text-xs font-semibold whitespace-nowrap transition-colors`}
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Export Daftar CSV</span>
@@ -134,7 +146,7 @@ export function ReportingDashboardPage({
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-sky-200 bg-white text-xs font-medium text-sky-900 hover:bg-sky-50 whitespace-nowrap transition-colors"
           >
             <Printer className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Cetak / PDF</span>
@@ -144,10 +156,10 @@ export function ReportingDashboardPage({
 
       {/* Reporting Summary Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white border border-slate-200 rounded-xl p-4">
+        <div className="bg-white border border-slate-200 rounded-xl p-4 hover:border-sky-300 hover:shadow-sm transition-all">
           <div className="flex items-center justify-between text-xs text-slate-500">
             <span>Sub-Menu Laporan</span>
-            <FileText className="h-4 w-4 text-blue-600" aria-hidden="true" />
+            <FileText className="h-4 w-4 text-sky-600" aria-hidden="true" />
           </div>
           <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900">
             {filteredEntries.length}
@@ -157,7 +169,7 @@ export function ReportingDashboardPage({
           </p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-4">
+        <div className="bg-white border border-slate-200 rounded-xl p-4 hover:border-sky-300 hover:shadow-sm transition-all">
           <div className="flex items-center justify-between text-xs text-slate-500">
             <span>Laporan Terhubung Sheets</span>
             <FileSpreadsheet className="h-4 w-4 text-emerald-700" aria-hidden="true" />
@@ -170,10 +182,10 @@ export function ReportingDashboardPage({
           </p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-4">
+        <div className="bg-white border border-slate-200 rounded-xl p-4 hover:border-sky-300 hover:shadow-sm transition-all">
           <div className="flex items-center justify-between text-xs text-slate-500">
             <span>Link MonPros 2026</span>
-            <Download className="h-4 w-4 text-blue-600" aria-hidden="true" />
+            <Download className="h-4 w-4 text-sky-600" aria-hidden="true" />
           </div>
           <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900">
             {monProsCount} divisi
@@ -182,6 +194,15 @@ export function ReportingDashboardPage({
             Supervisor, Team Leader, Support, QAD
           </p>
         </div>
+      </div>
+
+      {/* Section Divider */}
+      <div className="flex items-center gap-3 pt-1">
+        <span className={`h-1.5 w-6 rounded-full ${theme.dividerAccentClass} shrink-0`} />
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 whitespace-nowrap">
+          Distribusi Laporan &amp; Daftar Sumber
+        </h3>
+        <div className="h-px flex-1 bg-slate-200" />
       </div>
 
       {/* Distribution Charts */}
@@ -201,7 +222,7 @@ export function ReportingDashboardPage({
                 </div>
                 <div className="h-2.5 w-full rounded bg-slate-100 overflow-hidden">
                   <div
-                    className="h-full bg-blue-600 rounded"
+                    className={`h-full ${theme.barFillClass} rounded transition-all`}
                     style={{
                       width: `${Math.max(4, Math.round((bar.count / maxBar) * 100))}%`,
                     }}
@@ -225,6 +246,7 @@ export function ReportingDashboardPage({
                 Boolean(savedLinks[item.id])
               ).length;
               const maxDiv = Math.max(1, allReportEntries.length);
+              const divTheme = DIVISION_THEMES[division.id];
               return (
                 <div key={division.id} className="space-y-1">
                   <div className="flex justify-between text-xs">
@@ -237,7 +259,7 @@ export function ReportingDashboardPage({
                   </div>
                   <div className="h-2.5 w-full rounded bg-slate-100 overflow-hidden">
                     <div
-                      className="h-full bg-[#0f295c] rounded"
+                      className={`h-full ${divTheme.barFillClass} rounded transition-all`}
                       style={{
                         width: `${Math.max(4, Math.round((items.length / maxDiv) * 100))}%`,
                       }}
@@ -276,7 +298,7 @@ export function ReportingDashboardPage({
                 const label = texts.submenuLabels[item.id] ?? item.label;
                 const isLinked = Boolean(savedLinks[item.id]);
                 return (
-                  <tr key={item.id} className="hover:bg-slate-50">
+                  <tr key={item.id} className="hover:bg-sky-50/40 transition-colors">
                     <td className="py-2.5 px-4 font-medium text-slate-600 whitespace-nowrap">
                       {divName}
                     </td>
@@ -303,6 +325,15 @@ export function ReportingDashboardPage({
         </div>
       </section>
 
+      {/* Section Divider */}
+      <div className="flex items-center gap-3 pt-1">
+        <span className="h-1.5 w-6 rounded-full bg-cyan-600 shrink-0" />
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 whitespace-nowrap">
+          Konektor Sub-Menu Laporan ({filteredEntries.length})
+        </h3>
+        <div className="h-px flex-1 bg-slate-200" />
+      </div>
+
       {/* Reporting Sub-menus */}
       <SubmenuModuleGrid
         title="Sub-Menu Laporan (Weekly, Monthly, QAD &amp; MonPros)"
@@ -313,6 +344,7 @@ export function ReportingDashboardPage({
         texts={texts}
         isEditMode={isEditMode}
         onUpdateSubmenuLabel={onUpdateSubmenuLabel}
+        moduleId="reporting"
       />
     </div>
   );

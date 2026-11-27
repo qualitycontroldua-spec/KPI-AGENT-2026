@@ -8,6 +8,7 @@ import {
   Pencil,
   RotateCcw,
   Search,
+  Settings,
   ShieldCheck,
   Trash2,
 } from 'lucide-react';
@@ -19,6 +20,7 @@ import {
   getSubmenusByModule,
   isLiveBuiltInSubmenu,
 } from '../../data/divisionsConfig';
+import { MODULE_THEMES } from '../../data/moduleThemes';
 import { DashboardTextConfig } from '../../data/dashboardTextConfig';
 import {
   OWNER_EMAIL_MASKED_HINT,
@@ -26,6 +28,7 @@ import {
 } from '../../services/ownerAuth';
 import { DEFAULT_PUBLIC_SHEET_URL } from '../../services/googleSheets';
 import { REKAP_CUTI_SHEET_URL } from '../../services/cutiSheetParser';
+import { KELENGKAPAN_SDM_SHEET_URL } from '../../services/sdmSheetParser';
 import { GlobalFilterState, SyncCadence } from '../../utils/globalFilterUtils';
 import { EditableText } from '../EditableText';
 
@@ -104,33 +107,44 @@ export function SettingsDashboardPage({
     }
   };
 
+  const theme = MODULE_THEMES.settings;
+
   return (
     <div className="space-y-6">
       {/* Header */}
-      <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-1">
-        <p className="text-xs font-semibold text-blue-700">
-          07 · Settings &amp; Data Sources
-        </p>
-        <div>
-          <EditableText
-            as="h2"
-            value={texts.moduleTitles.settings}
-            onChange={onUpdateModuleTitle}
-            isEditing={isEditMode}
-            className="text-xl font-bold tracking-tight text-slate-900"
-            ariaLabel="Edit judul Settings"
-          />
+      <section
+        className={`${theme.headerSurfaceClass} border ${theme.headerBorderClass} rounded-xl p-5 flex items-start gap-3.5 shadow-2xs`}
+      >
+        <div
+          className={`h-10 w-10 rounded-xl ${theme.iconBoxClass} flex items-center justify-center shrink-0 mt-0.5`}
+        >
+          <Settings className="h-5 w-5" aria-hidden="true" />
         </div>
-        <div>
-          <EditableText
-            as="p"
-            multiline
-            value={texts.moduleSubtitles.settings}
-            onChange={onUpdateModuleSubtitle}
-            isEditing={isEditMode}
-            className="text-xs text-slate-500"
-            ariaLabel="Edit subjudul Settings"
-          />
+        <div className="space-y-1 min-w-0 flex-1">
+          <p className={`text-xs font-semibold ${theme.eyebrowTextClass}`}>
+            07 · Settings &amp; Data Sources
+          </p>
+          <div>
+            <EditableText
+              as="h2"
+              value={texts.moduleTitles.settings}
+              onChange={onUpdateModuleTitle}
+              isEditing={isEditMode}
+              className="text-xl font-bold tracking-tight text-slate-900"
+              ariaLabel="Edit judul Settings"
+            />
+          </div>
+          <div>
+            <EditableText
+              as="p"
+              multiline
+              value={texts.moduleSubtitles.settings}
+              onChange={onUpdateModuleSubtitle}
+              isEditing={isEditMode}
+              className="text-xs text-slate-600"
+              ariaLabel="Edit subjudul Settings"
+            />
+          </div>
         </div>
       </section>
 
@@ -142,11 +156,11 @@ export function SettingsDashboardPage({
               Sumber Data Utama &amp; Jadwal Sinkronisasi
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
-              Terhubung read-only ke 5 sheet KPI &amp; PNP serta file Rekap Sisa Cuti (Resume ALL &amp; Detail Cuti Fresh 2026).
+              Terhubung read-only ke file KPI &amp; PNP, Rekap Sisa Cuti, serta Kelengkapan Data SDM QC2 / Create NIK.
             </p>
           </div>
 
-          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200/80 space-y-2 text-xs">
+          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200/80 space-y-1.5 text-xs">
             <div className="flex items-center justify-between gap-2">
               <span className="font-medium text-slate-700">
                 Google Sheet KPI &amp; PNP 2026
@@ -166,7 +180,7 @@ export function SettingsDashboardPage({
             </p>
           </div>
 
-          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200/80 space-y-2 text-xs">
+          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200/80 space-y-1.5 text-xs">
             <div className="flex items-center justify-between gap-2">
               <span className="font-medium text-slate-700">
                 Google Sheet Rekap Sisa Cuti 2026 (Resume ALL &amp; Detail Cuti)
@@ -175,7 +189,7 @@ export function SettingsDashboardPage({
                 href={REKAP_CUTI_SHEET_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-blue-700 font-medium hover:underline"
+                className="inline-flex items-center gap-1 text-indigo-700 font-medium hover:underline"
               >
                 <span>Buka Sheet</span>
                 <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -183,6 +197,26 @@ export function SettingsDashboardPage({
             </div>
             <p className="font-mono text-[11px] text-slate-500 truncate">
               {REKAP_CUTI_SHEET_URL}
+            </p>
+          </div>
+
+          <div className="p-3 rounded-lg bg-rose-50/50 border border-rose-200/80 space-y-1.5 text-xs">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-medium text-slate-800">
+                Google Sheet Kelengkapan Data SDM QC2 / Create NIK
+              </span>
+              <a
+                href={KELENGKAPAN_SDM_SHEET_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-rose-700 font-medium hover:underline"
+              >
+                <span>Buka Sheet</span>
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              </a>
+            </div>
+            <p className="font-mono text-[11px] text-slate-500 truncate">
+              {KELENGKAPAN_SDM_SHEET_URL}
             </p>
           </div>
 
@@ -386,6 +420,7 @@ export function SettingsDashboardPage({
               (m) => m.id !== 'overview' && m.id !== 'settings'
             ).map((mod) => {
               const modId = mod.id as Exclude<typeof mod.id, 'overview' | 'settings'>;
+              const modTheme = MODULE_THEMES[modId];
               const items = getSubmenusByModule(modId);
               const linked = items.filter(
                 ({ item }) =>
@@ -396,10 +431,17 @@ export function SettingsDashboardPage({
                   key={mod.id}
                   className="py-2.5 flex items-center justify-between gap-2"
                 >
-                  <span className="font-medium text-slate-800">
-                    {mod.code}. {texts.moduleTitles[mod.id] ?? mod.title}
+                  <span className="font-medium text-slate-800 flex items-center gap-2 min-w-0">
+                    <span
+                      className={`inline-flex items-center justify-center px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold ${modTheme.codeBadgeActiveClass} shrink-0`}
+                    >
+                      {mod.code}
+                    </span>
+                    <span className="truncate">
+                      {texts.moduleTitles[mod.id] ?? mod.title}
+                    </span>
                   </span>
-                  <span className="font-mono tabular-nums text-slate-600">
+                  <span className="font-mono tabular-nums text-slate-600 shrink-0">
                     {linked}/{items.length} menu terhubung
                   </span>
                 </div>
@@ -409,11 +451,20 @@ export function SettingsDashboardPage({
         </section>
       </div>
 
+      {/* Section Divider */}
+      <div className="flex items-center gap-3 pt-1">
+        <span className={`h-1.5 w-6 rounded-full ${theme.dividerAccentClass} shrink-0`} />
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 whitespace-nowrap">
+          Manajemen Link Google Sheets ({allSubmenus.length} Sub-Menu)
+        </h3>
+        <div className="h-px flex-1 bg-slate-200" />
+      </div>
+
       {/* Bulk Data Source Manager for all sub-menus */}
       <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
         <div className="px-5 py-4 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="flex items-start gap-2.5">
-            <Database className="h-4 w-4 text-blue-600 mt-0.5 shrink-0" aria-hidden="true" />
+            <Database className="h-4 w-4 text-slate-700 mt-0.5 shrink-0" aria-hidden="true" />
             <div>
               <h3 className="text-base font-semibold text-slate-900">
                 Pengelola Link Google Spreadsheets Tiap Sub-Menu ({allSubmenus.length} Menu)
@@ -483,7 +534,9 @@ export function SettingsDashboardPage({
                           ? 'Terhubung permanen ke Sheet "KPI_QAD"'
                           : item.kind === 'sisa-cuti'
                             ? 'Terhubung permanen ke Sheet "Resume ALL" & "Detail Cuti Fresh 2026"'
-                            : 'Terhubung permanen ke Sheet "PNP"';
+                            : item.kind === 'kelengkapan-sdm'
+                              ? 'Terhubung permanen ke Sheet "FORMAT CREATE NIK" & Tabel Referensi'
+                              : 'Terhubung permanen ke Sheet "PNP"';
 
                 return (
                   <tr key={item.id} className="hover:bg-slate-50/70">

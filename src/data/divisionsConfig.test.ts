@@ -102,6 +102,12 @@ test('Support Rekap Sisa Cuti routes to live sisa-cuti view and is marked live b
   assert.equal(cuti?.item.module, 'attendance');
 });
 
+test('Support Kelengkapan data sdm qc2 routes to live kelengkapan-sdm view', () => {
+  const sdm = findDivisionAndSubmenu('support', 'sup-kelengkapan-sdm');
+  assert.equal(sdm?.item.kind, 'kelengkapan-sdm');
+  assert.equal(sdm?.item.module, 'divisions');
+});
+
 test('All submenu IDs are unique across all divisions', () => {
   const ids = DIVISIONS_CONFIG.flatMap((d) => d.items.map((i) => i.id));
   assert.equal(new Set(ids).size, ids.length);

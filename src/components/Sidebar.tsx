@@ -22,6 +22,7 @@ import {
   getAllSubmenus,
   isLiveBuiltInSubmenu,
 } from '../data/divisionsConfig';
+import { DIVISION_THEMES, MODULE_THEMES } from '../data/moduleThemes';
 import { DashboardTextConfig } from '../data/dashboardTextConfig';
 import { PublicSheetSource } from '../types/kpi';
 import { EditableText } from './EditableText';
@@ -35,7 +36,8 @@ export type AppView =
   | 'kpi-support'
   | 'kpi-qad'
   | 'pnp-list'
-  | 'sisa-cuti';
+  | 'sisa-cuti'
+  | 'kelengkapan-sdm';
 
 interface SidebarProps {
   activeView: AppView;
@@ -120,7 +122,7 @@ export function Sidebar({
   const navContent = (
     <div className="flex h-full flex-col justify-between bg-white border-r border-slate-200 overflow-y-auto">
       <div>
-        <div className="flex min-h-16 items-center justify-between px-5 py-2.5 border-b border-slate-200 gap-2">
+        <div className="flex min-h-16 items-center justify-between px-5 py-3 bg-[#0f295c] text-white border-b border-[#193b7a] gap-2">
           <div className="min-w-0 flex-1 space-y-0.5">
             <div>
               <EditableText
@@ -128,7 +130,7 @@ export function Sidebar({
                 value={texts.brandTitle}
                 onChange={(v) => onUpdateText('brandTitle', v)}
                 isEditing={isEditMode}
-                className="text-base font-bold tracking-tight text-slate-900"
+                className="text-base font-bold tracking-tight text-white border-cyan-300/80 bg-white/10 hover:bg-white/20"
                 ariaLabel="Edit judul portal"
               />
             </div>
@@ -138,7 +140,7 @@ export function Sidebar({
                 value={texts.brandSubtitle}
                 onChange={(v) => onUpdateText('brandSubtitle', v)}
                 isEditing={isEditMode}
-                className="text-[11px] text-slate-500"
+                className="text-[11px] text-blue-200 border-cyan-300/80 bg-white/10 hover:bg-white/20"
                 ariaLabel="Edit subjudul portal"
               />
             </div>
@@ -147,16 +149,16 @@ export function Sidebar({
             type="button"
             onClick={onCloseMobile}
             aria-label="Tutup menu navigasi"
-            className="lg:hidden inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 shrink-0"
+            className="lg:hidden inline-flex h-9 w-9 items-center justify-center rounded-lg text-blue-100 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white shrink-0"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <nav aria-label="Navigasi utama" className="p-3 space-y-5">
+        <nav aria-label="Navigasi utama" className="p-3 space-y-4">
           {/* Looker Studio 01 - 07 Modules */}
           <div className="space-y-1">
-            <div className="px-3">
+            <div className="px-3 pb-1">
               <EditableText
                 as="p"
                 value={texts.sidebarKpiSectionTitle}
@@ -169,7 +171,14 @@ export function Sidebar({
 
             {ANALYTICS_MODULES.map((mod) => {
               const Icon = MODULE_ICONS[mod.id];
-              const isActive = activeView === mod.id;
+              const theme = MODULE_THEMES[mod.id];
+              const isActive =
+                activeView === mod.id ||
+                (mod.id === 'performance' && isKpiViewActive) ||
+                (mod.id === 'attendance' && activeView === 'sisa-cuti') ||
+                (mod.id === 'divisions' &&
+                  (activeView === 'kelengkapan-sdm' ||
+                    activeView === 'pnp-list'));
               const modTitle = texts.moduleTitles[mod.id] ?? mod.title;
               const isPerformance = mod.id === 'performance';
 
@@ -177,17 +186,23 @@ export function Sidebar({
                 <div key={mod.id} className="space-y-1">
                   {isEditMode ? (
                     <div
-                      className={`w-full flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg text-sm font-medium ${
-                        isActive ? 'bg-blue-50 text-blue-700' : 'text-slate-600'
+                      className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                        isActive ? theme.sidebarActiveClass : 'text-slate-600'
                       }`}
                     >
                       <div className="flex items-center gap-2 min-w-0 flex-1">
-                        <span className="text-[11px] font-mono text-slate-400 shrink-0">
+                        <span
+                          className={`inline-flex items-center justify-center w-6 h-5 rounded text-[10px] font-mono tabular-nums font-semibold shrink-0 ${
+                            isActive
+                              ? theme.codeBadgeActiveClass
+                              : 'bg-slate-100 text-slate-500'
+                          }`}
+                        >
                           {mod.code}
                         </span>
                         <Icon
                           className={`h-4 w-4 shrink-0 ${
-                            isActive ? 'text-blue-600' : 'text-slate-400'
+                            isActive ? theme.eyebrowTextClass : 'text-slate-400'
                           }`}
                           aria-hidden="true"
                         />
@@ -218,23 +233,25 @@ export function Sidebar({
                         onSelectModule(mod.id);
                         onCloseMobile();
                       }}
-                      aria-current={isActive ? 'page' : undefined}
-                      className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
+                      aria-current={activeView === mod.id ? 'page' : undefined}
+                      className={`w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
                         isActive
-                          ? 'bg-blue-50 text-blue-700'
-                          : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                          ? theme.sidebarActiveClass
+                          : `text-slate-700 ${theme.sidebarHoverClass}`
                       }`}
                     >
                       <span
-                        className={`text-[11px] font-mono tabular-nums shrink-0 ${
-                          isActive ? 'text-blue-600 font-semibold' : 'text-slate-400'
+                        className={`inline-flex items-center justify-center w-6 h-5 rounded text-[10px] font-mono tabular-nums font-semibold shrink-0 transition-colors ${
+                          isActive
+                            ? theme.codeBadgeActiveClass
+                            : 'bg-slate-100 text-slate-500'
                         }`}
                       >
                         {mod.code}
                       </span>
                       <Icon
                         className={`h-4 w-4 shrink-0 ${
-                          isActive ? 'text-blue-600' : 'text-slate-400'
+                          isActive ? theme.eyebrowTextClass : 'text-slate-400'
                         }`}
                         aria-hidden="true"
                       />
@@ -375,8 +392,8 @@ export function Sidebar({
           </div>
 
           {/* 4 Divisi Shortcut */}
-          <div className="space-y-1">
-            <div className="px-3">
+          <div className="pt-4 border-t border-slate-200 space-y-1">
+            <div className="px-3 pb-1">
               <EditableText
                 as="p"
                 value={texts.sidebarDivisionsSectionTitle}
@@ -392,20 +409,19 @@ export function Sidebar({
             {DIVISIONS_CONFIG.map((division) => {
               const isHighlighted = activeDivisionId === division.id;
               const divName = texts.divisionNames[division.id] ?? division.name;
+              const divTheme = DIVISION_THEMES[division.id];
 
               if (isEditMode) {
                 return (
                   <div
                     key={division.id}
                     className={`w-full flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg text-sm font-medium ${
-                      isHighlighted ? 'bg-slate-100 text-slate-900' : 'text-slate-600'
+                      isHighlighted ? divTheme.sidebarActiveClass : 'text-slate-600'
                     }`}
                   >
                     <span className="flex items-center gap-2.5 min-w-0 flex-1">
                       <FolderKanban
-                        className={`h-4 w-4 shrink-0 ${
-                          isHighlighted ? 'text-blue-600' : 'text-slate-400'
-                        }`}
+                        className={`h-4 w-4 shrink-0 ${divTheme.iconColorClass}`}
                         aria-hidden="true"
                       />
                       <EditableText
@@ -439,17 +455,15 @@ export function Sidebar({
                     onSelectDivision(division.id);
                     onCloseMobile();
                   }}
-                  className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
+                  className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
                     isHighlighted
-                      ? 'bg-slate-100 text-slate-900'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                      ? divTheme.sidebarActiveClass
+                      : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
                   }`}
                 >
                   <span className="flex items-center gap-2.5 min-w-0">
                     <FolderKanban
-                      className={`h-4 w-4 shrink-0 ${
-                        isHighlighted ? 'text-blue-600' : 'text-slate-400'
-                      }`}
+                      className={`h-4 w-4 shrink-0 ${divTheme.iconColorClass}`}
                       aria-hidden="true"
                     />
                     <span className="truncate">{divName}</span>

@@ -71,6 +71,11 @@ export interface DashboardTextConfig {
   cutiBreadcrumbName: string;
   cutiSectionTitle: string;
   cutiSectionSubtitle: string;
+
+  // Kelengkapan Data SDM QC2 / Create NIK Dashboard
+  sdmBreadcrumbName: string;
+  sdmSectionTitle: string;
+  sdmSectionSubtitle: string;
 }
 
 function buildDefaultSubmenuLabels(): Record<string, string> {
@@ -177,6 +182,11 @@ export function createDefaultDashboardTextConfig(): DashboardTextConfig {
     cutiSectionTitle: 'Rekap Sisa Cuti Quality Control 2 (2026)',
     cutiSectionSubtitle:
       'Monitoring jatah cuti tahunan, pemakaian cuti bulanan, CUDAK, dan sisa cuti Agent & Non Agent dari sheet "Resume ALL" & "Detail Cuti Fresh 2026".',
+
+    sdmBreadcrumbName: 'Kelengkapan Data SDM QC2',
+    sdmSectionTitle: 'Kelengkapan Data SDM QC2 & Create NIK',
+    sdmSectionSubtitle:
+      'Monitoring kelengkapan dokumen identitas (KTP, KK, NPWP), BPJS Kesehatan & Jamsostek, pendidikan, serta rekening payroll seluruh personel QC2 dari sheet "FORMAT CREATE NIK".',
   };
 }
 
@@ -379,6 +389,16 @@ export function mergeDashboardTextConfig(
     cutiSectionSubtitle: pickString(
       raw.cutiSectionSubtitle,
       defaults.cutiSectionSubtitle
+    ),
+
+    sdmBreadcrumbName: pickString(
+      raw.sdmBreadcrumbName,
+      defaults.sdmBreadcrumbName
+    ),
+    sdmSectionTitle: pickString(raw.sdmSectionTitle, defaults.sdmSectionTitle),
+    sdmSectionSubtitle: pickString(
+      raw.sdmSectionSubtitle,
+      defaults.sdmSectionSubtitle
     ),
   };
 }

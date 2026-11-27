@@ -16,6 +16,7 @@ import {
   isKpiSubmenu,
   isLiveBuiltInSubmenu,
 } from '../../data/divisionsConfig';
+import { DIVISION_THEMES, MODULE_THEMES } from '../../data/moduleThemes';
 import { DashboardTextConfig } from '../../data/dashboardTextConfig';
 import { EditableText } from '../EditableText';
 import { SubmenuModuleGrid } from '../SubmenuModuleGrid';
@@ -65,34 +66,44 @@ export function DivisionHrDashboardPage({
       : DIVISIONS_CONFIG.filter((d) => d.id === divisionFilter);
 
   const anyExpanded = Object.values(expandedDivisions).some(Boolean);
+  const theme = MODULE_THEMES.divisions;
 
   return (
     <div className="space-y-6">
       {/* Header */}
-      <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-1">
-        <p className="text-xs font-semibold text-blue-700">
-          05 · Division Analytics &amp; Human Resources
-        </p>
-        <div>
-          <EditableText
-            as="h2"
-            value={texts.moduleTitles.divisions}
-            onChange={onUpdateModuleTitle}
-            isEditing={isEditMode}
-            className="text-xl font-bold tracking-tight text-slate-900"
-            ariaLabel="Edit judul Division Analytics"
-          />
+      <section
+        className={`${theme.headerSurfaceClass} border ${theme.headerBorderClass} rounded-xl p-5 flex items-start gap-3.5 shadow-2xs`}
+      >
+        <div
+          className={`h-10 w-10 rounded-xl ${theme.iconBoxClass} flex items-center justify-center shrink-0 mt-0.5`}
+        >
+          <Users className="h-5 w-5" aria-hidden="true" />
         </div>
-        <div>
-          <EditableText
-            as="p"
-            multiline
-            value={texts.moduleSubtitles.divisions}
-            onChange={onUpdateModuleSubtitle}
-            isEditing={isEditMode}
-            className="text-xs text-slate-500"
-            ariaLabel="Edit subjudul Division Analytics"
-          />
+        <div className="space-y-1 min-w-0 flex-1">
+          <p className={`text-xs font-semibold ${theme.eyebrowTextClass}`}>
+            05 · Division Analytics &amp; Human Resources
+          </p>
+          <div>
+            <EditableText
+              as="h2"
+              value={texts.moduleTitles.divisions}
+              onChange={onUpdateModuleTitle}
+              isEditing={isEditMode}
+              className="text-xl font-bold tracking-tight text-slate-900"
+              ariaLabel="Edit judul Division Analytics"
+            />
+          </div>
+          <div>
+            <EditableText
+              as="p"
+              multiline
+              value={texts.moduleSubtitles.divisions}
+              onChange={onUpdateModuleSubtitle}
+              isEditing={isEditMode}
+              className="text-xs text-slate-600"
+              ariaLabel="Edit subjudul Division Analytics"
+            />
+          </div>
         </div>
       </section>
 
@@ -105,11 +116,12 @@ export function DivisionHrDashboardPage({
             (item) => isLiveBuiltInSubmenu(item) || Boolean(savedLinks[item.id])
           ).length;
           const pct = Math.round((connected / total) * 100);
+          const divTheme = DIVISION_THEMES[division.id];
 
           return (
             <div
               key={division.id}
-              className="bg-white border border-slate-200 rounded-xl p-4 space-y-2.5"
+              className="bg-white border border-slate-200 rounded-xl p-4 space-y-2.5 hover:border-rose-300 hover:shadow-sm transition-all"
             >
               <div className="flex items-center justify-between gap-2">
                 {isEditMode ? (
@@ -125,7 +137,7 @@ export function DivisionHrDashboardPage({
                     {divName}
                   </span>
                 )}
-                <Users className="h-4 w-4 text-blue-600 shrink-0" aria-hidden="true" />
+                <Users className={`h-4 w-4 ${divTheme.iconColorClass} shrink-0`} aria-hidden="true" />
               </div>
 
               <div className="flex items-baseline justify-between">
@@ -137,7 +149,7 @@ export function DivisionHrDashboardPage({
 
               <div className="h-1.5 w-full rounded bg-slate-100 overflow-hidden">
                 <div
-                  className="h-full bg-[#0f295c] rounded"
+                  className={`h-full ${divTheme.barFillClass} rounded transition-all`}
                   style={{ width: `${Math.max(4, pct)}%` }}
                 />
               </div>
@@ -150,10 +162,19 @@ export function DivisionHrDashboardPage({
         })}
       </div>
 
+      {/* Section Divider */}
+      <div className="flex items-center gap-3 pt-1">
+        <span className={`h-1.5 w-6 rounded-full ${theme.dividerAccentClass} shrink-0`} />
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 whitespace-nowrap">
+          Matriks Perbandingan 4 Divisi
+        </h3>
+        <div className="h-px flex-1 bg-slate-200" />
+      </div>
+
       {/* Division Comparison Matrix Table */}
       <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
         <div className="px-5 py-4 border-b border-slate-200 flex items-center gap-2">
-          <BarChart3 className="h-4 w-4 text-blue-600" aria-hidden="true" />
+          <BarChart3 className="h-4 w-4 text-rose-600" aria-hidden="true" />
           <h3 className="text-base font-semibold text-slate-900">
             Perbandingan Kesiapan Data 4 Divisi (Leader, QAD, Support, SPV)
           </h3>
@@ -181,9 +202,10 @@ export function DivisionHrDashboardPage({
                 const readinessPct = Math.round(
                   (linkedCount / division.items.length) * 100
                 );
+                const divTheme = DIVISION_THEMES[division.id];
 
                 return (
-                  <tr key={division.id} className="hover:bg-slate-50">
+                  <tr key={division.id} className="hover:bg-rose-50/40 transition-colors">
                     <td className="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">
                       {divName}
                     </td>
@@ -200,7 +222,7 @@ export function DivisionHrDashboardPage({
                       <div className="flex items-center gap-2">
                         <div className="flex-1 h-2 rounded bg-slate-100 overflow-hidden">
                           <div
-                            className="h-full bg-blue-600 rounded"
+                            className={`h-full ${divTheme.barFillClass} rounded transition-all`}
                             style={{ width: `${Math.max(4, readinessPct)}%` }}
                           />
                         </div>
@@ -217,6 +239,15 @@ export function DivisionHrDashboardPage({
         </div>
       </section>
 
+      {/* Section Divider */}
+      <div className="flex items-center gap-3 pt-1">
+        <span className="h-1.5 w-6 rounded-full bg-teal-600 shrink-0" />
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 whitespace-nowrap">
+          Struktur Menu 4 Divisi &amp; HR / SDM
+        </h3>
+        <div className="h-px flex-1 bg-slate-200" />
+      </div>
+
       {/* Expandable 4-Division Submenu Explorer */}
       <section className="space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -231,7 +262,7 @@ export function DivisionHrDashboardPage({
           <button
             type="button"
             onClick={anyExpanded ? onCollapseAll : onExpandAll}
-            className="h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap self-start sm:self-auto"
+            className="h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-rose-50 hover:border-rose-200 hover:text-rose-800 whitespace-nowrap self-start sm:self-auto transition-colors"
           >
             {anyExpanded ? 'Tutup Semua Divisi' : 'Buka Semua Divisi'}
           </button>
@@ -241,13 +272,16 @@ export function DivisionHrDashboardPage({
           {visibleDivisions.map((division) => {
             const isOpen = Boolean(expandedDivisions[division.id]);
             const divisionTitle = texts.divisionNames[division.id] ?? division.name;
+            const divTheme = DIVISION_THEMES[division.id];
 
             return (
               <div
                 key={division.id}
-                className="bg-white border border-slate-200 rounded-xl overflow-hidden"
+                className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-2xs"
               >
-                <div className="w-full min-h-[46px] px-4 py-2.5 bg-[#0f295c] text-white flex items-center justify-between gap-3">
+                <div
+                  className={`w-full min-h-[46px] px-4 py-2.5 ${divTheme.headerBgClass} text-white flex items-center justify-between gap-3`}
+                >
                   <div className="flex items-center gap-2 min-w-0 flex-1">
                     {isEditMode ? (
                       <EditableText
@@ -266,7 +300,7 @@ export function DivisionHrDashboardPage({
                         {divisionTitle}
                       </button>
                     )}
-                    <span className="text-xs text-slate-300 whitespace-nowrap">
+                    <span className="text-xs text-white/80 whitespace-nowrap font-mono tabular-nums">
                       · {division.items.length} menu
                     </span>
                   </div>
@@ -275,7 +309,7 @@ export function DivisionHrDashboardPage({
                     onClick={() => onToggleDivision(division.id)}
                     aria-expanded={isOpen}
                     aria-label={`Buka/tutup divisi ${divisionTitle}`}
-                    className="p-1.5 rounded hover:bg-white/15 text-slate-200 shrink-0"
+                    className="p-1.5 rounded hover:bg-white/15 text-white/90 shrink-0"
                   >
                     {isOpen ? (
                       <ChevronUp className="h-4 w-4" aria-hidden="true" />
@@ -332,7 +366,7 @@ export function DivisionHrDashboardPage({
                             </button>
 
                             {isGroupExpanded && (
-                              <div className="bg-blue-50/60 border-t border-blue-100 divide-y divide-blue-100/80">
+                              <div className="bg-amber-50/60 border-t border-amber-100 divide-y divide-amber-100/80">
                                 {groupItems.map((child) => {
                                   const childLabel =
                                     texts.submenuLabels[child.id] ?? child.label;
@@ -355,7 +389,7 @@ export function DivisionHrDashboardPage({
                                           onClick={() =>
                                             onSelectSubmenu(division, child)
                                           }
-                                          className="text-xs font-medium text-blue-700 hover:underline shrink-0"
+                                          className="text-xs font-medium text-amber-800 hover:underline shrink-0"
                                         >
                                           Buka
                                         </button>
@@ -370,15 +404,15 @@ export function DivisionHrDashboardPage({
                                       onClick={() =>
                                         onSelectSubmenu(division, child)
                                       }
-                                      className="w-full pl-7 pr-4 py-2.5 flex items-center justify-between gap-3 text-left text-sm font-semibold text-blue-900 hover:bg-blue-100/70 transition-colors"
+                                      className="w-full pl-7 pr-4 py-2.5 flex items-center justify-between gap-3 text-left text-sm font-semibold text-amber-950 hover:bg-amber-100/70 transition-colors"
                                     >
                                       <span className="truncate">{childLabel}</span>
                                       <span className="flex items-center gap-2 shrink-0 text-xs">
-                                        <span className="text-blue-700 font-medium">
+                                        <span className="text-amber-800 font-medium">
                                           Live Sheets
                                         </span>
                                         <ArrowRight
-                                          className="h-3.5 w-3.5 text-blue-700"
+                                          className="h-3.5 w-3.5 text-amber-700"
                                           aria-hidden="true"
                                         />
                                       </span>
@@ -406,7 +440,7 @@ export function DivisionHrDashboardPage({
                             <button
                               type="button"
                               onClick={() => onSelectSubmenu(division, item)}
-                              className="text-xs font-medium text-blue-700 hover:underline shrink-0"
+                              className="text-xs font-medium text-rose-700 hover:underline shrink-0"
                             >
                               Buka
                             </button>
@@ -421,14 +455,14 @@ export function DivisionHrDashboardPage({
                           onClick={() => onSelectSubmenu(division, item)}
                           className={`w-full px-4 py-2.5 flex items-center justify-between gap-3 text-left text-sm transition-colors ${
                             isLiveDirect
-                              ? 'font-medium text-blue-900 bg-blue-50/30 hover:bg-blue-50'
+                              ? 'font-medium text-rose-950 bg-rose-50/40 hover:bg-rose-50'
                               : 'text-slate-700 hover:bg-slate-50'
                           }`}
                         >
                           <span className="truncate">{itemLabel}</span>
                           <span className="flex items-center gap-2 shrink-0 text-xs">
                             {isLiveDirect ? (
-                              <span className="text-blue-700 font-medium">
+                              <span className="text-rose-700 font-medium">
                                 Live Sheets
                               </span>
                             ) : hasSavedLink ? (
@@ -436,7 +470,7 @@ export function DivisionHrDashboardPage({
                             ) : null}
                             <ArrowRight
                               className={`h-3.5 w-3.5 ${
-                                isLiveDirect ? 'text-blue-700' : 'text-slate-400'
+                                isLiveDirect ? 'text-rose-700' : 'text-slate-400'
                               }`}
                               aria-hidden="true"
                             />
@@ -455,13 +489,14 @@ export function DivisionHrDashboardPage({
       {/* HR & SDM Sub-menu Connectors */}
       <SubmenuModuleGrid
         title="Sub-Menu SDM, HR &amp; Regulasi (PnP / CCM)"
-        subtitle="Hubungkan link Google Sheets untuk Evidence Report SDM, Kelengkapan Data SDM QC2, CCM, dan PnP."
+        subtitle="Kelengkapan Data SDM QC2 sudah terhubung permanen ke Google Sheets; sub-menu lainnya siap ditempel link Google Sheets."
         entries={filteredHrEntries}
         savedLinks={savedLinks}
         onSelectSubmenu={onSelectSubmenu}
         texts={texts}
         isEditMode={isEditMode}
         onUpdateSubmenuLabel={onUpdateSubmenuLabel}
+        moduleId="divisions"
       />
     </div>
   );

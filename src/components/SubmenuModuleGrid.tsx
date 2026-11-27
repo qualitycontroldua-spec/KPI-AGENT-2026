@@ -9,9 +9,11 @@ import {
 import {
   DivisionConfig,
   FlattenedSubmenuItem,
+  ModuleId,
   SubmenuItem,
   isLiveBuiltInSubmenu,
 } from '../data/divisionsConfig';
+import { DIVISION_THEMES, MODULE_THEMES } from '../data/moduleThemes';
 import { DashboardTextConfig } from '../data/dashboardTextConfig';
 import { EditableText } from './EditableText';
 
@@ -24,6 +26,7 @@ interface SubmenuModuleGridProps {
   texts: DashboardTextConfig;
   isEditMode: boolean;
   onUpdateSubmenuLabel: (submenuId: string, label: string) => void;
+  moduleId?: ModuleId;
 }
 
 export function SubmenuModuleGrid({
@@ -35,7 +38,9 @@ export function SubmenuModuleGrid({
   texts,
   isEditMode,
   onUpdateSubmenuLabel,
+  moduleId = 'overview',
 }: SubmenuModuleGridProps) {
+  const theme = MODULE_THEMES[moduleId];
   const [search, setSearch] = useState('');
   const [cadenceFilter, setCadenceFilter] = useState<string>('ALL');
 
@@ -112,24 +117,29 @@ export function SubmenuModuleGrid({
           {filteredEntries.map(({ division, item }) => {
             const label = texts.submenuLabels[item.id] ?? item.label;
             const divName = texts.divisionNames[division.id] ?? division.name;
+            const divTheme = DIVISION_THEMES[division.id];
             const savedUrl = savedLinks[item.id];
             const isLiveBuiltIn = isLiveBuiltInSubmenu(item);
 
             return (
               <div
                 key={item.id}
-                className={`rounded-lg border p-3.5 flex flex-col justify-between gap-3 transition-colors ${
+                className={`rounded-xl border p-3.5 flex flex-col justify-between gap-3 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-sm ${
                   isLiveBuiltIn
-                    ? 'border-blue-200 bg-blue-50/40'
-                    : 'border-slate-200 bg-white hover:border-slate-300'
+                    ? 'border-blue-300 bg-gradient-to-br from-blue-50/75 via-white to-white hover:border-blue-400'
+                    : savedUrl
+                      ? 'border-emerald-200 bg-gradient-to-br from-emerald-50/60 via-white to-white hover:border-emerald-300'
+                      : `border-slate-200 bg-white ${theme.cardAccentHoverClass}`
                 }`}
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2 text-[11px]">
-                    <span className="font-medium text-slate-500 truncate">
+                    <span
+                      className={`font-semibold truncate ${divTheme.iconColorClass}`}
+                    >
                       {divName}
                     </span>
-                    <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-medium whitespace-nowrap">
+                    <span className="text-slate-500 font-medium whitespace-nowrap">
                       {item.cadence}
                     </span>
                   </div>
@@ -150,12 +160,12 @@ export function SubmenuModuleGrid({
 
                 <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
                   {isLiveBuiltIn ? (
-                    <span className="inline-flex items-center gap-1.5 text-blue-700 font-medium">
+                    <span className="inline-flex items-center gap-1.5 text-blue-700 font-semibold">
                       <FileSpreadsheet className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <span>Live Google Sheets</span>
                     </span>
                   ) : savedUrl ? (
-                    <span className="inline-flex items-center gap-1.5 text-emerald-700 font-medium">
+                    <span className="inline-flex items-center gap-1.5 text-emerald-700 font-semibold">
                       <Link2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <span>Spreadsheet Terhubung</span>
                     </span>
@@ -178,7 +188,18 @@ export function SubmenuModuleGrid({
                     <button
                       type="button"
                       onClick={() => onSelectSubmenu(division, item)}
-                      className="inline-flex items-center gap-1 font-medium text-blue-700 hover:text-blue-800 whitespace-nowrap"
+                      aria-label={
+                        isLiveBuiltIn || savedUrl
+                          ? `Buka ${label}`
+                          : `Hubungkan ${label}`
+                      }
+                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md font-semibold transition-colors whitespace-nowrap ${
+                        isLiveBuiltIn
+                          ? 'bg-blue-600 text-white hover:bg-blue-700'
+                          : savedUrl
+                            ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                            : 'bg-slate-100 text-slate-700 hover:bg-[#0f295c] hover:text-white'
+                      }`}
                     >
                       <span>{isLiveBuiltIn || savedUrl ? 'Buka' : 'Hubungkan'}</span>
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

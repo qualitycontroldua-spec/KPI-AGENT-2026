@@ -50,6 +50,11 @@ import {
   fetchRekapCutiSheets,
 } from './services/cutiSheetParser';
 import {
+  SdmSheetDataset,
+  fetchKelengkapanSdmSheets,
+} from './services/sdmSheetParser';
+import { MODULE_THEMES } from './data/moduleThemes';
+import {
   OwnerSession,
   clearOwnerSession,
   loadActiveOwnerSession,
@@ -58,6 +63,7 @@ import {
 } from './services/ownerAuth';
 import { AgentDashboardView } from './components/AgentDashboardView';
 import { DivisionKpiDashboardView } from './components/DivisionKpiDashboardView';
+import { KelengkapanSdmDashboardView } from './components/KelengkapanSdmDashboardView';
 import { PnpDashboardView } from './components/PnpDashboardView';
 import { RekapCutiDashboardView } from './components/RekapCutiDashboardView';
 import { GlobalFilterBar } from './components/GlobalFilterBar';
@@ -147,6 +153,11 @@ export default function App() {
   const [cutiSheetError, setCutiSheetError] = useState<string | null>(null);
   const [cutiLastSyncedAt, setCutiLastSyncedAt] = useState<string | null>(null);
 
+  const [sdmDataset, setSdmDataset] = useState<SdmSheetDataset | null>(null);
+  const [loadingSdmSheet, setLoadingSdmSheet] = useState(false);
+  const [sdmSheetError, setSdmSheetError] = useState<string | null>(null);
+  const [sdmLastSyncedAt, setSdmLastSyncedAt] = useState<string | null>(null);
+
   const [activeView, setActiveView] = useState<AppView>('overview');
   const [kpiAgentTab, setKpiAgentTab] = useState<NavTab>('overview');
   const [activeSubmenu, setActiveSubmenu] = useState<{
@@ -154,7 +165,7 @@ export default function App() {
     submenuId: string;
   } | null>(null);
   const [activeLiveOrigin, setActiveLiveOrigin] = useState<{
-    source: 'performance' | 'division' | 'attendance';
+    source: 'performance' | 'division' | 'divisions-module' | 'attendance';
     divisionId?: DivisionId;
     submenuId?: string;
   }>({ source: 'performance' });
@@ -607,6 +618,29 @@ export default function App() {
     }
   }, []);
 
+  const loadSdmSheets = useCallback(async () => {
+    setLoadingSdmSheet(true);
+    setSdmSheetError(null);
+    try {
+      const res = await fetchKelengkapanSdmSheets();
+      setSdmDataset(res.dataset);
+      setSdmLastSyncedAt(
+        new Date().toLocaleTimeString('id-ID', {
+          hour: '2-digit',
+          minute: '2-digit',
+        })
+      );
+    } catch (err) {
+      setSdmSheetError(
+        err instanceof Error
+          ? err.message
+          : 'Gagal memuat data Kelengkapan Data SDM QC2 dari Google Sheets.'
+      );
+    } finally {
+      setLoadingSdmSheet(false);
+    }
+  }, []);
+
   const refreshAllLiveSheets = useCallback(
     (showToast: boolean) => {
       const target = activeInputRef.current;
@@ -616,6 +650,7 @@ export default function App() {
       loadSupportKpiSheet(target);
       loadQadKpiSheet(target);
       loadCutiSheets();
+      loadSdmSheets();
     },
     [
       loadFromPublicSheet,
@@ -624,6 +659,7 @@ export default function App() {
       loadSupportKpiSheet,
       loadQadKpiSheet,
       loadCutiSheets,
+      loadSdmSheets,
     ]
   );
 
@@ -660,6 +696,10 @@ export default function App() {
       if (timer !== null) window.clearInterval(timer);
     };
   }, [refreshAllLiveSheets, filters.syncCadence]);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [activeView, activeSubmenu]);
 
   useEffect(() => {
     if (!toastMessage) return;
@@ -724,12 +764,18 @@ export default function App() {
 
   const handleSelectSubmenu = useCallback(
     (division: DivisionConfig, item: SubmenuItem) => {
-      const originSource: 'performance' | 'division' | 'attendance' =
+      const originSource:
+        | 'performance'
+        | 'division'
+        | 'divisions-module'
+        | 'attendance' =
         activeView === 'performance'
           ? 'performance'
           : activeView === 'attendance'
             ? 'attendance'
-            : 'division';
+            : activeView === 'divisions'
+              ? 'divisions-module'
+              : 'division';
       if (item.kind === 'kpi-agent') {
         setActiveLiveOrigin({
           source: originSource === 'attendance' ? 'division' : originSource,
@@ -785,6 +831,18 @@ export default function App() {
         setActiveView('sisa-cuti');
         return;
       }
+      if (item.kind === 'kelengkapan-sdm') {
+        setActiveLiveOrigin({
+          source:
+            originSource === 'divisions-module'
+              ? 'divisions-module'
+              : 'division',
+          divisionId: division.id,
+          submenuId: item.id,
+        });
+        setActiveView('kelengkapan-sdm');
+        return;
+      }
       setActiveSubmenu({ divisionId: division.id, submenuId: item.id });
       setActiveView('submenu');
     },
@@ -810,7 +868,10 @@ export default function App() {
     activeView === 'kpi-support' ||
     activeView === 'kpi-qad';
   const isLiveSheetView =
-    isKpiChildView || activeView === 'pnp-list' || activeView === 'sisa-cuti';
+    isKpiChildView ||
+    activeView === 'pnp-list' ||
+    activeView === 'sisa-cuti' ||
+    activeView === 'kelengkapan-sdm';
 
   const originDivisionName = activeLiveOrigin.divisionId
     ? texts.divisionNames[activeLiveOrigin.divisionId]
@@ -828,10 +889,19 @@ export default function App() {
               ? texts.kpiQadBreadcrumbName
               : activeView === 'sisa-cuti'
                 ? texts.cutiBreadcrumbName
-                : (activeLiveOrigin.submenuId &&
-                    texts.submenuLabels[activeLiveOrigin.submenuId]) ??
-                  texts.pnpBreadcrumbName;
+                : activeView === 'kelengkapan-sdm'
+                  ? texts.sdmBreadcrumbName
+                  : (activeLiveOrigin.submenuId &&
+                      texts.submenuLabels[activeLiveOrigin.submenuId]) ??
+                    texts.pnpBreadcrumbName;
 
+    if (activeView === 'kelengkapan-sdm') {
+      const prefix =
+        activeLiveOrigin.source === 'divisions-module'
+          ? `05. ${texts.moduleTitles.divisions}`
+          : originDivisionName ?? `05. ${texts.moduleTitles.divisions}`;
+      return `${prefix} · Sheet "FORMAT CREATE NIK" · ${viewName}`;
+    }
     if (activeView === 'sisa-cuti') {
       const prefix =
         activeLiveOrigin.source === 'attendance'
@@ -842,7 +912,11 @@ export default function App() {
     if (activeView === 'pnp-list') {
       return `${originDivisionName ?? texts.moduleTitles.divisions} · Sheet "PNP" · ${viewName}`;
     }
-    if (activeLiveOrigin.source === 'division' && originDivisionName) {
+    if (
+      (activeLiveOrigin.source === 'division' ||
+        activeLiveOrigin.source === 'divisions-module') &&
+      originDivisionName
+    ) {
       const groupName =
         activeLiveOrigin.divisionId === 'team-leader'
           ? texts.performanceKpiDropdownLabel
@@ -855,13 +929,19 @@ export default function App() {
   const liveBackLabel =
     activeLiveOrigin.source === 'attendance'
       ? `Kembali ke 04. ${texts.moduleTitles.attendance}`
-      : activeLiveOrigin.source === 'division' && originDivisionName
-        ? `Kembali ke ${originDivisionName}`
-        : `Kembali ke 03. ${texts.moduleTitles.performance}`;
+      : activeLiveOrigin.source === 'divisions-module'
+        ? `Kembali ke 05. ${texts.moduleTitles.divisions}`
+        : activeLiveOrigin.source === 'division' && originDivisionName
+          ? `Kembali ke ${originDivisionName}`
+          : `Kembali ke 03. ${texts.moduleTitles.performance}`;
 
   const handleLiveBack = useCallback(() => {
     if (activeLiveOrigin.source === 'attendance') {
       setActiveView('attendance');
+      return;
+    }
+    if (activeLiveOrigin.source === 'divisions-module') {
+      setActiveView('divisions');
       return;
     }
     if (activeLiveOrigin.source === 'division') {
@@ -878,23 +958,30 @@ export default function App() {
   }, [activeLiveOrigin]);
 
   const showDivisionKpisFromOrigin =
-    activeLiveOrigin.source !== 'division' ||
+    (activeLiveOrigin.source !== 'division' &&
+      activeLiveOrigin.source !== 'divisions-module') ||
     activeLiveOrigin.divisionId !== 'team-leader';
 
   const breadcrumbPrefix = isLiveSheetView
-    ? activeView === 'sisa-cuti'
-      ? activeLiveOrigin.source === 'attendance'
-        ? `04. ${texts.moduleTitles.attendance}`
-        : originDivisionName ?? `04. ${texts.moduleTitles.attendance}`
-      : activeView === 'pnp-list'
-        ? originDivisionName ?? `05. ${texts.moduleTitles.divisions}`
-        : activeLiveOrigin.source === 'division' && originDivisionName
-          ? `${originDivisionName} · ${
-              activeLiveOrigin.divisionId === 'team-leader'
-                ? texts.performanceKpiDropdownLabel
-                : 'KPI 2026'
-            }`
-          : `03. ${texts.moduleTitles.performance} · ${texts.performanceKpiDropdownLabel}`
+    ? activeView === 'kelengkapan-sdm'
+      ? activeLiveOrigin.source === 'divisions-module'
+        ? `05. ${texts.moduleTitles.divisions}`
+        : originDivisionName ?? `05. ${texts.moduleTitles.divisions}`
+      : activeView === 'sisa-cuti'
+        ? activeLiveOrigin.source === 'attendance'
+          ? `04. ${texts.moduleTitles.attendance}`
+          : originDivisionName ?? `04. ${texts.moduleTitles.attendance}`
+        : activeView === 'pnp-list'
+          ? originDivisionName ?? `05. ${texts.moduleTitles.divisions}`
+          : (activeLiveOrigin.source === 'division' ||
+                activeLiveOrigin.source === 'divisions-module') &&
+              originDivisionName
+            ? `${originDivisionName} · ${
+                activeLiveOrigin.divisionId === 'team-leader'
+                  ? texts.performanceKpiDropdownLabel
+                  : 'KPI 2026'
+              }`
+            : `03. ${texts.moduleTitles.performance} · ${texts.performanceKpiDropdownLabel}`
     : activeView === 'submenu' && resolvedSubmenu
       ? texts.divisionNames[resolvedSubmenu.division.id]
       : texts.brandTitle;
@@ -910,28 +997,49 @@ export default function App() {
             ? texts.kpiQadBreadcrumbName
             : activeView === 'sisa-cuti'
               ? texts.cutiBreadcrumbName
-              : activeView === 'pnp-list'
-                ? (activeLiveOrigin.submenuId &&
-                    texts.submenuLabels[activeLiveOrigin.submenuId]) ??
-                  texts.pnpBreadcrumbName
-                : activeView === 'submenu' && resolvedSubmenu
-                  ? texts.submenuLabels[resolvedSubmenu.item.id] ??
-                    resolvedSubmenu.item.label
-                  : activeModuleMeta
-                    ? `${activeModuleMeta.code}. ${
-                        texts.moduleTitles[activeModuleMeta.id] ??
-                        activeModuleMeta.title
-                      }`
-                    : texts.hubBreadcrumbTitle;
+              : activeView === 'kelengkapan-sdm'
+                ? texts.sdmBreadcrumbName
+                : activeView === 'pnp-list'
+                  ? (activeLiveOrigin.submenuId &&
+                      texts.submenuLabels[activeLiveOrigin.submenuId]) ??
+                    texts.pnpBreadcrumbName
+                  : activeView === 'submenu' && resolvedSubmenu
+                    ? texts.submenuLabels[resolvedSubmenu.item.id] ??
+                      resolvedSubmenu.item.label
+                    : activeModuleMeta
+                      ? `${activeModuleMeta.code}. ${
+                          texts.moduleTitles[activeModuleMeta.id] ??
+                          activeModuleMeta.title
+                        }`
+                      : texts.hubBreadcrumbTitle;
 
   const activeDivisionId: DivisionId | null =
-    isLiveSheetView && activeLiveOrigin.source === 'division'
+    isLiveSheetView &&
+    (activeLiveOrigin.source === 'division' ||
+      activeLiveOrigin.source === 'divisions-module')
       ? activeLiveOrigin.divisionId ?? null
       : activeView === 'submenu'
         ? activeSubmenu?.divisionId ?? null
         : filters.division !== 'ALL'
           ? filters.division
           : null;
+
+  const activeModuleForTheme: ModuleId =
+    activeView === 'kpi-agent' ||
+    activeView === 'agent-list' ||
+    activeView === 'kpi-support' ||
+    activeView === 'kpi-qad'
+      ? 'performance'
+      : activeView === 'sisa-cuti'
+        ? 'attendance'
+        : activeView === 'pnp-list' || activeView === 'kelengkapan-sdm'
+          ? 'divisions'
+          : activeView === 'submenu'
+            ? resolvedSubmenu?.item.module ?? 'divisions'
+            : activeView;
+  const activeTheme = MODULE_THEMES[activeModuleForTheme];
+  const activeModuleCode =
+    ANALYTICS_MODULES.find((m) => m.id === activeModuleForTheme)?.code ?? '01';
 
   const effectiveEditMode = Boolean(ownerSession && isEditMode);
   const anySheetSyncing =
@@ -940,10 +1048,11 @@ export default function App() {
     loadingPnpSheet ||
     loadingSupportKpi ||
     loadingQadKpi ||
-    loadingCutiSheet;
+    loadingCutiSheet ||
+    loadingSdmSheet;
 
   return (
-    <div className="min-h-screen flex bg-slate-50 text-slate-900">
+    <div className="min-h-screen flex bg-slate-100/75 text-slate-900">
       <Sidebar
         activeView={activeView}
         activeDivisionId={activeDivisionId}
@@ -982,7 +1091,9 @@ export default function App() {
 
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Top Bar Contract: Clean breadcrumb on left + Edit Teks, Overview & Refresh on right */}
-        <header className="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur-xs border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-3">
+        <header
+          className={`sticky top-0 z-30 h-16 bg-white/95 backdrop-blur-xs ${activeTheme.topBarBorderClass} px-4 sm:px-6 flex items-center justify-between gap-3 transition-colors`}
+        >
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -992,6 +1103,12 @@ export default function App() {
             >
               <Menu className="h-4 w-4" />
             </button>
+
+            <span
+              className={`hidden sm:inline-flex items-center justify-center px-2 py-0.5 rounded-md text-[11px] font-mono font-bold ${activeTheme.codeBadgeActiveClass} shrink-0`}
+            >
+              {activeModuleCode}
+            </span>
 
             <div className="flex items-center gap-2 text-sm min-w-0 truncate">
               <span className="text-slate-500 hidden sm:inline whitespace-nowrap">
@@ -1284,6 +1401,23 @@ export default function App() {
               isEditMode={effectiveEditMode}
               onUpdateText={handleUpdateText}
               lastSyncedAt={cutiLastSyncedAt}
+            />
+          )}
+
+          {activeView === 'kelengkapan-sdm' && (
+            <KelengkapanSdmDashboardView
+              dataset={sdmDataset}
+              loading={loadingSdmSheet}
+              error={sdmSheetError}
+              contextEyebrow={liveContextEyebrow}
+              backLabel={liveBackLabel}
+              onBack={handleLiveBack}
+              onOpenDivisions={() => setActiveView('divisions')}
+              onRefresh={loadSdmSheets}
+              texts={texts}
+              isEditMode={effectiveEditMode}
+              onUpdateText={handleUpdateText}
+              lastSyncedAt={sdmLastSyncedAt}
             />
           )}
 
