@@ -103,6 +103,7 @@ export function DivisionHrDashboardPage({
             (item) =>
               item.kind === 'kpi-agent' ||
               item.kind === 'agent-list' ||
+              item.kind === 'pnp-list' ||
               Boolean(savedLinks[item.id])
           ).length;
           const pct = Math.round((connected / total) * 100);
@@ -177,12 +178,14 @@ export function DivisionHrDashboardPage({
                   (i) =>
                     i.kind === 'kpi-agent' ||
                     i.kind === 'agent-list' ||
+                    i.kind === 'pnp-list' ||
                     i.kind === 'kpi-division'
                 ).length;
                 const linkedCount = division.items.filter(
                   (i) =>
                     i.kind === 'kpi-agent' ||
                     i.kind === 'agent-list' ||
+                    i.kind === 'pnp-list' ||
                     Boolean(savedLinks[i.id])
                 ).length;
                 const readinessPct = Math.round(

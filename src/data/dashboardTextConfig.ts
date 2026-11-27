@@ -51,6 +51,11 @@ export interface DashboardTextConfig {
   agentBreadcrumbName: string;
   agentSectionTitle: string;
   agentSectionSubtitle: string;
+
+  // PNP Sheet Dashboard
+  pnpBreadcrumbName: string;
+  pnpSectionTitle: string;
+  pnpSectionSubtitle: string;
 }
 
 function buildDefaultSubmenuLabels(): Record<string, string> {
@@ -137,6 +142,11 @@ export function createDefaultDashboardTextConfig(): DashboardTextConfig {
     agentSectionTitle: 'Performa Individual AGENT 2026',
     agentSectionSubtitle:
       'Data individual seluruh agent per Team Leader dari sheet "agent" (Kehadiran, Consume Order, QMS, PNP, dan Ranking YTD).',
+
+    pnpBreadcrumbName: 'PNP',
+    pnpSectionTitle: 'Monitoring Hasil PNP 2026',
+    pnpSectionSubtitle:
+      'Hasil tes Pengetahuan & Prosedur (PNP) seluruh personel QC2 dari sheet "PNP" (Supervisor, Team Leader, QAD, Support, dan Agent).',
   };
 }
 
@@ -287,6 +297,19 @@ export function mergeDashboardTextConfig(
     agentSectionSubtitle: pickString(
       raw.agentSectionSubtitle,
       defaults.agentSectionSubtitle
+    ),
+
+    pnpBreadcrumbName: pickString(
+      raw.pnpBreadcrumbName,
+      defaults.pnpBreadcrumbName
+    ),
+    pnpSectionTitle: pickString(
+      raw.pnpSectionTitle,
+      defaults.pnpSectionTitle
+    ),
+    pnpSectionSubtitle: pickString(
+      raw.pnpSectionSubtitle,
+      defaults.pnpSectionSubtitle
     ),
   };
 }

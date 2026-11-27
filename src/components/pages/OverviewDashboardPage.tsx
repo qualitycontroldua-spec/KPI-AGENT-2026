@@ -58,6 +58,7 @@ export function OverviewDashboardPage({
     ({ item }) =>
       item.kind === 'kpi-agent' ||
       item.kind === 'agent-list' ||
+      item.kind === 'pnp-list' ||
       Boolean(savedLinks[item.id])
   ).length;
   const readinessPct = Math.round((connectedCount / allSubmenus.length) * 100);
@@ -82,6 +83,7 @@ export function OverviewDashboardPage({
       ({ item }) =>
         item.kind === 'kpi-agent' ||
         item.kind === 'agent-list' ||
+        item.kind === 'pnp-list' ||
         Boolean(savedLinks[item.id])
     ).length;
     return {
@@ -271,6 +273,7 @@ export function OverviewDashboardPage({
                   (item) =>
                     item.kind === 'kpi-agent' ||
                     item.kind === 'agent-list' ||
+                    item.kind === 'pnp-list' ||
                     Boolean(savedLinks[item.id])
                 ).length;
                 const pct = Math.round((linked / division.items.length) * 100);

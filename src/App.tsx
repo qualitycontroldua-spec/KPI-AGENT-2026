@@ -37,7 +37,19 @@ import {
   AgentSheetDataset,
   fetchAgentSheetCsv,
 } from './services/agentSheetParser';
+import {
+  PnpSheetDataset,
+  fetchPnpSheetCsv,
+} from './services/pnpSheetParser';
+import {
+  OwnerSession,
+  clearOwnerSession,
+  loadActiveOwnerSession,
+  updateOwnerAccessCode,
+  verifyOwnerCredentials,
+} from './services/ownerAuth';
 import { AgentDashboardView } from './components/AgentDashboardView';
+import { PnpDashboardView } from './components/PnpDashboardView';
 import { GlobalFilterBar } from './components/GlobalFilterBar';
 import { KpiAgentDashboardView } from './components/KpiAgentDashboardView';
 import { AppView, NavTab, Sidebar } from './components/Sidebar';
@@ -100,6 +112,11 @@ export default function App() {
   const [agentSheetError, setAgentSheetError] = useState<string | null>(null);
   const [agentLastSyncedAt, setAgentLastSyncedAt] = useState<string | null>(null);
 
+  const [pnpDataset, setPnpDataset] = useState<PnpSheetDataset | null>(null);
+  const [loadingPnpSheet, setLoadingPnpSheet] = useState(false);
+  const [pnpSheetError, setPnpSheetError] = useState<string | null>(null);
+  const [pnpLastSyncedAt, setPnpLastSyncedAt] = useState<string | null>(null);
+
   const [activeView, setActiveView] = useState<AppView>('overview');
   const [kpiAgentTab, setKpiAgentTab] = useState<NavTab>('overview');
   const [activeSubmenu, setActiveSubmenu] = useState<{
@@ -118,6 +135,9 @@ export default function App() {
     loadSavedLinks()
   );
   const [texts, setTexts] = useState<DashboardTextConfig>(() => loadSavedTexts());
+  const [ownerSession, setOwnerSession] = useState<OwnerSession | null>(() =>
+    loadActiveOwnerSession()
+  );
   const [isEditMode, setIsEditMode] = useState(false);
   const [filters, setFilters] = useState<GlobalFilterState>(
     DEFAULT_GLOBAL_FILTERS
@@ -162,23 +182,66 @@ export default function App() {
     );
   }, [activeSubmenu]);
 
-  const persistTexts = useCallback((next: DashboardTextConfig) => {
-    setTexts(next);
-    try {
-      window.localStorage.setItem(
-        DASHBOARD_TEXTS_STORAGE_KEY,
-        JSON.stringify(next)
-      );
-    } catch {
-      // Ignore storage error
+  const handleToggleEditMode = useCallback(() => {
+    if (!ownerSession) {
+      setToastMessage('Edit Teks hanya dapat digunakan oleh pemilik email dashboard.');
+      return;
     }
+    setIsEditMode((prev) => !prev);
+  }, [ownerSession]);
+
+  const handleVerifyOwner = useCallback((email: string, code: string) => {
+    const res = verifyOwnerCredentials(email, code);
+    if (!res.ok) {
+      return { ok: false as const, error: res.error };
+    }
+    setOwnerSession(res.session);
+    setToastMessage(`Akses pemilik terbuka untuk ${res.session.email}.`);
+    return { ok: true as const };
   }, []);
+
+  const handleLockOwner = useCallback(() => {
+    clearOwnerSession();
+    setOwnerSession(null);
+    setIsEditMode(false);
+    setToastMessage('Mode pemilik dikunci. Tampilan kembali ke read-only.');
+  }, []);
+
+  const handleChangeOwnerCode = useCallback(
+    (newCode: string) => {
+      const res = updateOwnerAccessCode(ownerSession, newCode);
+      if (!res.ok) {
+        return { ok: false as const, error: res.error };
+      }
+      setOwnerSession(res.session);
+      setToastMessage('Kode verifikasi pemilik diperbarui.');
+      return { ok: true as const };
+    },
+    [ownerSession]
+  );
+
+  const persistTexts = useCallback(
+    (next: DashboardTextConfig) => {
+      if (!ownerSession) return;
+      setTexts(next);
+      try {
+        window.localStorage.setItem(
+          DASHBOARD_TEXTS_STORAGE_KEY,
+          JSON.stringify(next)
+        );
+      } catch {
+        // Ignore storage error
+      }
+    },
+    [ownerSession]
+  );
 
   const handleUpdateText = useCallback(
     <K extends keyof DashboardTextConfig>(
       key: K,
       value: DashboardTextConfig[K]
     ) => {
+      if (!ownerSession) return;
       setTexts((prev) => {
         const next = { ...prev, [key]: value };
         try {
@@ -192,11 +255,12 @@ export default function App() {
         return next;
       });
     },
-    []
+    [ownerSession]
   );
 
   const handleUpdateModuleTitle = useCallback(
     (moduleId: ModuleId, title: string) => {
+      if (!ownerSession) return;
       setTexts((prev) => {
         const next: DashboardTextConfig = {
           ...prev,
@@ -216,11 +280,12 @@ export default function App() {
         return next;
       });
     },
-    []
+    [ownerSession]
   );
 
   const handleUpdateModuleSubtitle = useCallback(
     (moduleId: ModuleId, subtitle: string) => {
+      if (!ownerSession) return;
       setTexts((prev) => {
         const next: DashboardTextConfig = {
           ...prev,
@@ -240,11 +305,12 @@ export default function App() {
         return next;
       });
     },
-    []
+    [ownerSession]
   );
 
   const handleUpdateDivisionName = useCallback(
     (divisionId: DivisionId, name: string) => {
+      if (!ownerSession) return;
       setTexts((prev) => {
         const next: DashboardTextConfig = {
           ...prev,
@@ -264,11 +330,12 @@ export default function App() {
         return next;
       });
     },
-    []
+    [ownerSession]
   );
 
   const handleUpdateSubmenuLabel = useCallback(
     (submenuId: string, label: string) => {
+      if (!ownerSession) return;
       setTexts((prev) => {
         const next: DashboardTextConfig = {
           ...prev,
@@ -288,11 +355,12 @@ export default function App() {
         return next;
       });
     },
-    []
+    [ownerSession]
   );
 
   const handleUpdateSubmenuDescription = useCallback(
     (submenuId: string, description: string) => {
+      if (!ownerSession) return;
       setTexts((prev) => {
         const next: DashboardTextConfig = {
           ...prev,
@@ -312,11 +380,12 @@ export default function App() {
         return next;
       });
     },
-    []
+    [ownerSession]
   );
 
   const handleUpdateParameterLabel = useCallback(
     (parameterKey: string, label: string) => {
+      if (!ownerSession) return;
       setTexts((prev) => {
         const next: DashboardTextConfig = {
           ...prev,
@@ -336,14 +405,15 @@ export default function App() {
         return next;
       });
     },
-    []
+    [ownerSession]
   );
 
   const handleResetAllTexts = useCallback(() => {
+    if (!ownerSession) return;
     const defaults = createDefaultDashboardTextConfig();
     persistTexts(defaults);
     setToastMessage('Semua teks dashboard dikembalikan ke pengaturan awal.');
-  }, [persistTexts]);
+  }, [ownerSession, persistTexts]);
 
   const loadFromPublicSheet = useCallback(
     async (input: string, showFeedbackToast: boolean) => {
@@ -410,11 +480,35 @@ export default function App() {
     }
   }, []);
 
-  // Initial load from Google Sheets (KPI Agent 2026 + sheet "agent")
+  const loadPnpSheet = useCallback(async (input: string) => {
+    setLoadingPnpSheet(true);
+    setPnpSheetError(null);
+    try {
+      const res = await fetchPnpSheetCsv(input);
+      setPnpDataset(res.dataset);
+      setPnpLastSyncedAt(
+        new Date().toLocaleTimeString('id-ID', {
+          hour: '2-digit',
+          minute: '2-digit',
+        })
+      );
+    } catch (err) {
+      setPnpSheetError(
+        err instanceof Error
+          ? err.message
+          : 'Gagal memuat data sheet "PNP" dari Google Sheets.'
+      );
+    } finally {
+      setLoadingPnpSheet(false);
+    }
+  }, []);
+
+  // Initial load from Google Sheets (KPI Agent 2026 + sheet "agent" + sheet "PNP")
   useEffect(() => {
     loadFromPublicSheet(activeInputRef.current, false);
     loadAgentSheet(activeInputRef.current);
-  }, [loadFromPublicSheet, loadAgentSheet]);
+    loadPnpSheet(activeInputRef.current);
+  }, [loadFromPublicSheet, loadAgentSheet, loadPnpSheet]);
 
   // Tab focus auto-refresh + scheduled interval (5m / 24h)
   useEffect(() => {
@@ -423,6 +517,7 @@ export default function App() {
       if (Date.now() - lastFetchedAtMsRef.current < 5000) return;
       loadFromPublicSheet(activeInputRef.current, false);
       loadAgentSheet(activeInputRef.current);
+      loadPnpSheet(activeInputRef.current);
     };
     document.addEventListener('visibilitychange', handleVisibility);
 
@@ -438,6 +533,7 @@ export default function App() {
         ? window.setInterval(() => {
             loadFromPublicSheet(activeInputRef.current, false);
             loadAgentSheet(activeInputRef.current);
+            loadPnpSheet(activeInputRef.current);
           }, intervalMs)
         : null;
 
@@ -445,7 +541,7 @@ export default function App() {
       document.removeEventListener('visibilitychange', handleVisibility);
       if (timer !== null) window.clearInterval(timer);
     };
-  }, [loadFromPublicSheet, loadAgentSheet, filters.syncCadence]);
+  }, [loadFromPublicSheet, loadAgentSheet, loadPnpSheet, filters.syncCadence]);
 
   useEffect(() => {
     if (!toastMessage) return;
@@ -519,6 +615,10 @@ export default function App() {
         setActiveView('agent-list');
         return;
       }
+      if (item.kind === 'pnp-list') {
+        setActiveView('pnp-list');
+        return;
+      }
       setActiveSubmenu({ divisionId: division.id, submenuId: item.id });
       setActiveView('submenu');
     },
@@ -538,9 +638,13 @@ export default function App() {
   );
 
   const activeModuleMeta = ANALYTICS_MODULES.find((m) => m.id === activeView);
+  const isPerfKpiChildView =
+    activeView === 'kpi-agent' ||
+    activeView === 'agent-list' ||
+    activeView === 'pnp-list';
 
   const breadcrumbPrefix =
-    activeView === 'kpi-agent' || activeView === 'agent-list'
+    isPerfKpiChildView
       ? `${texts.divisionNames['team-leader']} · ${texts.performanceKpiDropdownLabel}`
       : activeView === 'submenu' && resolvedSubmenu
         ? texts.divisionNames[resolvedSubmenu.division.id]
@@ -551,23 +655,27 @@ export default function App() {
       ? texts.submenuLabels['tl-kpi-agent-2026'] ?? texts.kpiBreadcrumbName
       : activeView === 'agent-list'
         ? texts.submenuLabels['tl-agent-2026'] ?? texts.agentBreadcrumbName
-        : activeView === 'submenu' && resolvedSubmenu
-          ? texts.submenuLabels[resolvedSubmenu.item.id] ??
-            resolvedSubmenu.item.label
-          : activeModuleMeta
-            ? `${activeModuleMeta.code}. ${
-                texts.moduleTitles[activeModuleMeta.id] ?? activeModuleMeta.title
-              }`
-            : texts.hubBreadcrumbTitle;
+        : activeView === 'pnp-list'
+          ? texts.submenuLabels['tl-pnp-2026'] ?? texts.pnpBreadcrumbName
+          : activeView === 'submenu' && resolvedSubmenu
+            ? texts.submenuLabels[resolvedSubmenu.item.id] ??
+              resolvedSubmenu.item.label
+            : activeModuleMeta
+              ? `${activeModuleMeta.code}. ${
+                  texts.moduleTitles[activeModuleMeta.id] ?? activeModuleMeta.title
+                }`
+              : texts.hubBreadcrumbTitle;
 
   const activeDivisionId: DivisionId | null =
-    activeView === 'kpi-agent' || activeView === 'agent-list'
+    isPerfKpiChildView
       ? 'team-leader'
       : activeView === 'submenu'
         ? activeSubmenu?.divisionId ?? null
         : filters.division !== 'ALL'
           ? filters.division
           : null;
+
+  const effectiveEditMode = Boolean(ownerSession && isEditMode);
 
   return (
     <div className="min-h-screen flex bg-slate-50 text-slate-900">
@@ -581,12 +689,13 @@ export default function App() {
           setKpiAgentTab('overview');
         }}
         onSelectAgentList={() => setActiveView('agent-list')}
+        onSelectPnpList={() => setActiveView('pnp-list')}
         savedLinks={savedLinks}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
         publicSource={publicSource}
         texts={texts}
-        isEditMode={isEditMode}
+        isEditMode={effectiveEditMode}
         onUpdateText={handleUpdateText}
         onUpdateModuleTitle={handleUpdateModuleTitle}
         onUpdateDivisionName={handleUpdateDivisionName}
@@ -634,48 +743,55 @@ export default function App() {
               </button>
             )}
 
-            <button
-              type="button"
-              aria-pressed={isEditMode}
-              onClick={() => setIsEditMode((prev) => !prev)}
-              className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border text-xs font-medium whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
-                isEditMode
-                  ? 'border-blue-600 bg-blue-600 text-white hover:bg-blue-700'
-                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-              }`}
-            >
-              {isEditMode ? (
-                <Check className="h-3.5 w-3.5" aria-hidden="true" />
-              ) : (
-                <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-              )}
-              <span>{isEditMode ? 'Selesai Edit' : 'Edit Teks'}</span>
-            </button>
+            {ownerSession && (
+              <button
+                type="button"
+                aria-pressed={effectiveEditMode}
+                onClick={handleToggleEditMode}
+                className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border text-xs font-medium whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
+                  effectiveEditMode
+                    ? 'border-blue-600 bg-blue-600 text-white hover:bg-blue-700'
+                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                {effectiveEditMode ? (
+                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                ) : (
+                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+                <span>{effectiveEditMode ? 'Selesai Edit' : 'Edit Teks'}</span>
+              </button>
+            )}
 
             <button
               type="button"
-              disabled={syncingSheet || loadingAgentSheet}
+              disabled={syncingSheet || loadingAgentSheet || loadingPnpSheet}
               onClick={() => {
                 loadFromPublicSheet(activeInputRef.current, true);
                 loadAgentSheet(activeInputRef.current);
+                loadPnpSheet(activeInputRef.current);
               }}
               className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${
-                  syncingSheet || loadingAgentSheet ? 'animate-spin' : ''
+                  syncingSheet || loadingAgentSheet || loadingPnpSheet
+                    ? 'animate-spin'
+                    : ''
                 }`}
                 aria-hidden="true"
               />
               <span className="hidden sm:inline">
-                {syncingSheet || loadingAgentSheet ? 'Memuat...' : 'Muat Ulang'}
+                {syncingSheet || loadingAgentSheet || loadingPnpSheet
+                  ? 'Memuat...'
+                  : 'Muat Ulang'}
               </span>
             </button>
           </div>
         </header>
 
         <main className="flex-1 p-4 sm:p-6 max-w-[1360px] w-full mx-auto space-y-5">
-          {isEditMode && (
+          {effectiveEditMode && (
             <div className="bg-blue-50 border border-blue-200 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="text-xs text-blue-950 space-y-0.5">
                 <p className="font-semibold">Mode Edit Teks Aktif</p>
@@ -723,7 +839,7 @@ export default function App() {
               onSelectSubmenu={handleSelectSubmenu}
               onNavigateModule={(modId) => setActiveView(modId)}
               texts={texts}
-              isEditMode={isEditMode}
+              isEditMode={effectiveEditMode}
               onUpdateText={handleUpdateText}
               onUpdateDivisionName={handleUpdateDivisionName}
               onUpdateSubmenuLabel={handleUpdateSubmenuLabel}
@@ -736,7 +852,7 @@ export default function App() {
               savedLinks={savedLinks}
               onSelectSubmenu={handleSelectSubmenu}
               texts={texts}
-              isEditMode={isEditMode}
+              isEditMode={effectiveEditMode}
               onUpdateModuleTitle={(v) => handleUpdateModuleTitle('activity', v)}
               onUpdateModuleSubtitle={(v) =>
                 handleUpdateModuleSubtitle('activity', v)
@@ -751,7 +867,7 @@ export default function App() {
               savedLinks={savedLinks}
               onSelectSubmenu={handleSelectSubmenu}
               texts={texts}
-              isEditMode={isEditMode}
+              isEditMode={effectiveEditMode}
               onUpdateModuleTitle={(v) =>
                 handleUpdateModuleTitle('performance', v)
               }
@@ -778,8 +894,9 @@ export default function App() {
               onSelectParameter={setActiveParameter}
               onBackToPerformance={() => setActiveView('performance')}
               onOpenAgentList={() => setActiveView('agent-list')}
+              onOpenPnpList={() => setActiveView('pnp-list')}
               texts={texts}
-              isEditMode={isEditMode}
+              isEditMode={effectiveEditMode}
               onUpdateText={handleUpdateText}
               onUpdateParameterLabel={handleUpdateParameterLabel}
               lastSyncedAt={publicSource?.lastSyncedAt ?? null}
@@ -797,11 +914,33 @@ export default function App() {
                 setActiveView('kpi-agent');
                 setKpiAgentTab('overview');
               }}
+              onOpenPnpList={() => setActiveView('pnp-list')}
               onRefresh={() => loadAgentSheet(activeInputRef.current)}
               texts={texts}
-              isEditMode={isEditMode}
+              isEditMode={effectiveEditMode}
               onUpdateText={handleUpdateText}
               lastSyncedAt={agentLastSyncedAt}
+            />
+          )}
+
+          {activeView === 'pnp-list' && (
+            <PnpDashboardView
+              dataset={pnpDataset}
+              loading={loadingPnpSheet}
+              error={pnpSheetError}
+              selectedPeriod={filters.period}
+              onSelectMonth={handleSelectMonthFromChart}
+              onBackToPerformance={() => setActiveView('performance')}
+              onOpenKpiAgent={() => {
+                setActiveView('kpi-agent');
+                setKpiAgentTab('overview');
+              }}
+              onOpenAgentList={() => setActiveView('agent-list')}
+              onRefresh={() => loadPnpSheet(activeInputRef.current)}
+              texts={texts}
+              isEditMode={effectiveEditMode}
+              onUpdateText={handleUpdateText}
+              lastSyncedAt={pnpLastSyncedAt}
             />
           )}
 
@@ -811,7 +950,7 @@ export default function App() {
               savedLinks={savedLinks}
               onSelectSubmenu={handleSelectSubmenu}
               texts={texts}
-              isEditMode={isEditMode}
+              isEditMode={effectiveEditMode}
               onUpdateModuleTitle={(v) =>
                 handleUpdateModuleTitle('attendance', v)
               }
@@ -832,7 +971,7 @@ export default function App() {
               onCollapseAll={handleCollapseAllDivisions}
               onSelectSubmenu={handleSelectSubmenu}
               texts={texts}
-              isEditMode={isEditMode}
+              isEditMode={effectiveEditMode}
               onUpdateModuleTitle={(v) =>
                 handleUpdateModuleTitle('divisions', v)
               }
@@ -850,7 +989,7 @@ export default function App() {
               savedLinks={savedLinks}
               onSelectSubmenu={handleSelectSubmenu}
               texts={texts}
-              isEditMode={isEditMode}
+              isEditMode={effectiveEditMode}
               onUpdateModuleTitle={(v) =>
                 handleUpdateModuleTitle('reporting', v)
               }
@@ -869,8 +1008,12 @@ export default function App() {
               filters={filters}
               onChangeFilters={setFilters}
               texts={texts}
-              isEditMode={isEditMode}
-              onToggleEditMode={() => setIsEditMode((prev) => !prev)}
+              ownerSession={ownerSession}
+              onVerifyOwner={handleVerifyOwner}
+              onLockOwner={handleLockOwner}
+              onChangeOwnerCode={handleChangeOwnerCode}
+              isEditMode={effectiveEditMode}
+              onToggleEditMode={handleToggleEditMode}
               onResetTexts={handleResetAllTexts}
               onUpdateModuleTitle={(v) => handleUpdateModuleTitle('settings', v)}
               onUpdateModuleSubtitle={(v) =>
@@ -889,7 +1032,7 @@ export default function App() {
               onBackToHub={() => setActiveView('overview')}
               onOpenKpiAgent={() => setActiveView('performance')}
               texts={texts}
-              isEditMode={isEditMode}
+              isEditMode={effectiveEditMode}
               onUpdateText={handleUpdateText}
               onUpdateDivisionName={handleUpdateDivisionName}
               onUpdateSubmenuLabel={handleUpdateSubmenuLabel}

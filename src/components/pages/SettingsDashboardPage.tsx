@@ -3,9 +3,12 @@ import {
   Check,
   Database,
   ExternalLink,
+  KeyRound,
+  Lock,
   Pencil,
   RotateCcw,
   Search,
+  ShieldCheck,
   Trash2,
 } from 'lucide-react';
 import {
@@ -16,6 +19,10 @@ import {
   getSubmenusByModule,
 } from '../../data/divisionsConfig';
 import { DashboardTextConfig } from '../../data/dashboardTextConfig';
+import {
+  OWNER_EMAIL_MASKED_HINT,
+  OwnerSession,
+} from '../../services/ownerAuth';
 import { DEFAULT_PUBLIC_SHEET_URL } from '../../services/googleSheets';
 import { GlobalFilterState, SyncCadence } from '../../utils/globalFilterUtils';
 import { EditableText } from '../EditableText';
@@ -27,6 +34,15 @@ interface SettingsDashboardPageProps {
   filters: GlobalFilterState;
   onChangeFilters: (next: GlobalFilterState) => void;
   texts: DashboardTextConfig;
+  ownerSession: OwnerSession | null;
+  onVerifyOwner: (
+    email: string,
+    code: string
+  ) => { ok: true } | { ok: false; error: string };
+  onLockOwner: () => void;
+  onChangeOwnerCode: (
+    newCode: string
+  ) => { ok: true } | { ok: false; error: string };
   isEditMode: boolean;
   onToggleEditMode: () => void;
   onResetTexts: () => void;
@@ -41,6 +57,10 @@ export function SettingsDashboardPage({
   filters,
   onChangeFilters,
   texts,
+  ownerSession,
+  onVerifyOwner,
+  onLockOwner,
+  onChangeOwnerCode,
   isEditMode,
   onToggleEditMode,
   onResetTexts,
@@ -50,6 +70,12 @@ export function SettingsDashboardPage({
   const [search, setSearch] = useState('');
   const [divFilter, setDivFilter] = useState<'ALL' | DivisionId>('ALL');
   const [draftUrls, setDraftUrls] = useState<Record<string, string>>({});
+  const [ownerEmailInput, setOwnerEmailInput] = useState('');
+  const [ownerCodeInput, setOwnerCodeInput] = useState('');
+  const [ownerAuthError, setOwnerAuthError] = useState<string | null>(null);
+  const [showChangeCode, setShowChangeCode] = useState(false);
+  const [newCodeInput, setNewCodeInput] = useState('');
+  const [changeCodeFeedback, setChangeCodeFeedback] = useState<string | null>(null);
 
   const allSubmenus = useMemo(() => getAllSubmenus(), []);
 
@@ -159,36 +185,167 @@ export function SettingsDashboardPage({
             </select>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
-            <span className="text-xs font-medium text-slate-700">
-              Kustomisasi Teks Seluruh Dashboard
-            </span>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={onToggleEditMode}
-                className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-medium ${
-                  isEditMode
-                    ? 'bg-blue-600 text-white'
-                    : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                }`}
-              >
-                {isEditMode ? (
-                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                ) : (
-                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                )}
-                <span>{isEditMode ? 'Selesai Edit' : 'Aktifkan Edit Teks'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={onResetTexts}
-                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50"
-              >
-                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Reset Teks</span>
-              </button>
+          <div className="pt-3 border-t border-slate-100 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="space-y-0.5">
+                <span className="text-xs font-semibold text-slate-800 flex items-center gap-1.5">
+                  {ownerSession ? (
+                    <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                  ) : (
+                    <Lock className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+                  )}
+                  <span>Kustomisasi Teks Seluruh Dashboard (Khusus Pemilik Email)</span>
+                </span>
+                <p className="text-[11px] text-slate-500">
+                  {ownerSession
+                    ? `Terverifikasi sebagai ${ownerSession.email}. Edit teks hanya aktif di perangkat pemilik ini.`
+                    : `Hanya pemilik email terdaftar (${OWNER_EMAIL_MASKED_HINT}) yang dapat membuka mode Edit Teks.`}
+                </p>
+              </div>
             </div>
+
+            {ownerSession ? (
+              <div className="space-y-2.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={onToggleEditMode}
+                    className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-medium ${
+                      isEditMode
+                        ? 'bg-blue-600 text-white'
+                        : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                    }`}
+                  >
+                    {isEditMode ? (
+                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                    ) : (
+                      <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                    <span>{isEditMode ? 'Selesai Edit' : 'Aktifkan Edit Teks'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onResetTexts}
+                    className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Reset Teks</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowChangeCode((prev) => !prev)}
+                    className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  >
+                    <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Ubah Kode</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onLockOwner}
+                    className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-red-700 hover:bg-red-50"
+                  >
+                    <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Kunci Akses</span>
+                  </button>
+                </div>
+
+                {showChangeCode && (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const res = onChangeOwnerCode(newCodeInput);
+                      if (!res.ok) {
+                        setChangeCodeFeedback(res.error);
+                      } else {
+                        setChangeCodeFeedback('Kode verifikasi pemilik berhasil diperbarui.');
+                        setNewCodeInput('');
+                        setShowChangeCode(false);
+                      }
+                    }}
+                    className="flex flex-wrap items-center gap-2 p-2.5 rounded-lg bg-slate-50 border border-slate-200"
+                  >
+                    <input
+                      type="password"
+                      value={newCodeInput}
+                      onChange={(e) => setNewCodeInput(e.target.value)}
+                      placeholder="Kode baru (min. 4 karakter)"
+                      aria-label="Kode verifikasi pemilik baru"
+                      className="h-8 px-2.5 text-xs bg-white border border-slate-200 rounded-md flex-1 min-w-[160px]"
+                    />
+                    <button
+                      type="submit"
+                      className="h-8 px-3 rounded-md bg-[#0f295c] text-white text-xs font-medium hover:bg-[#173a7d]"
+                    >
+                      Simpan Kode
+                    </button>
+                  </form>
+                )}
+
+                {changeCodeFeedback && (
+                  <p className="text-[11px] text-emerald-700 font-medium">
+                    {changeCodeFeedback}
+                  </p>
+                )}
+              </div>
+            ) : (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const res = onVerifyOwner(ownerEmailInput, ownerCodeInput);
+                  if (!res.ok) {
+                    setOwnerAuthError(res.error);
+                  } else {
+                    setOwnerAuthError(null);
+                    setOwnerEmailInput('');
+                    setOwnerCodeInput('');
+                  }
+                }}
+                className="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-2"
+              >
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <input
+                    type="email"
+                    value={ownerEmailInput}
+                    onChange={(e) => {
+                      setOwnerEmailInput(e.target.value);
+                      setOwnerAuthError(null);
+                    }}
+                    placeholder="Email pemilik dashboard"
+                    aria-label="Email pemilik dashboard"
+                    className="h-8 px-2.5 text-xs bg-white border border-slate-200 rounded-md text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600"
+                  />
+                  <input
+                    type="password"
+                    value={ownerCodeInput}
+                    onChange={(e) => {
+                      setOwnerCodeInput(e.target.value);
+                      setOwnerAuthError(null);
+                    }}
+                    placeholder="Kode verifikasi pemilik"
+                    aria-label="Kode verifikasi pemilik"
+                    className="h-8 px-2.5 text-xs bg-white border border-slate-200 rounded-md text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600"
+                  />
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  {ownerAuthError ? (
+                    <p className="text-[11px] text-red-700 font-medium">
+                      {ownerAuthError}
+                    </p>
+                  ) : (
+                    <span className="text-[11px] text-slate-500">
+                      Pemegang link lain hanya melihat tampilan read-only.
+                    </span>
+                  )}
+                  <button
+                    type="submit"
+                    className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-[#0f295c] text-white text-xs font-medium hover:bg-[#173a7d] shrink-0"
+                  >
+                    <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Verifikasi Pemilik</span>
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
         </section>
 
@@ -212,6 +369,7 @@ export function SettingsDashboardPage({
                 ({ item }) =>
                   item.kind === 'kpi-agent' ||
                   item.kind === 'agent-list' ||
+                  item.kind === 'pnp-list' ||
                   Boolean(savedLinks[item.id])
               ).length;
               return (
@@ -232,14 +390,14 @@ export function SettingsDashboardPage({
         </section>
       </div>
 
-      {/* Bulk Data Source Manager for all 46 sub-menus */}
+      {/* Bulk Data Source Manager for all sub-menus */}
       <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
         <div className="px-5 py-4 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="flex items-start gap-2.5">
             <Database className="h-4 w-4 text-blue-600 mt-0.5 shrink-0" aria-hidden="true" />
             <div>
               <h3 className="text-base font-semibold text-slate-900">
-                Pengelola Link Google Spreadsheets Tiap Sub-Menu (46 Menu)
+                Pengelola Link Google Spreadsheets Tiap Sub-Menu ({allSubmenus.length} Menu)
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
                 Tempelkan link Google Sheets di baris sub-menu mana saja lalu klik Simpan.
@@ -292,7 +450,9 @@ export function SettingsDashboardPage({
                 const divName = texts.divisionNames[division.id] ?? division.name;
                 const label = texts.submenuLabels[item.id] ?? item.label;
                 const isLiveBuiltIn =
-                  item.kind === 'kpi-agent' || item.kind === 'agent-list';
+                  item.kind === 'kpi-agent' ||
+                  item.kind === 'agent-list' ||
+                  item.kind === 'pnp-list';
                 const savedUrl = savedLinks[item.id] ?? '';
                 const inputVal = draftUrls[item.id] ?? savedUrl;
 
@@ -309,7 +469,9 @@ export function SettingsDashboardPage({
                         <span className="font-mono text-[11px] text-blue-700">
                           {item.kind === 'agent-list'
                             ? 'Terhubung permanen ke Sheet "agent" (KPI Agent 2026)'
-                            : 'Terhubung permanen ke KPI Agent 2026 Sheet'}
+                            : item.kind === 'pnp-list'
+                              ? 'Terhubung permanen ke Sheet "PNP" (KPI Agent 2026)'
+                              : 'Terhubung permanen ke KPI Agent 2026 Sheet'}
                         </span>
                       ) : (
                         <input

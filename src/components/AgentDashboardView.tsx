@@ -26,6 +26,7 @@ interface AgentDashboardViewProps {
   selectedPeriod: string;
   onBackToPerformance: () => void;
   onOpenKpiAgent: () => void;
+  onOpenPnpList: () => void;
   onRefresh: () => void;
   texts: DashboardTextConfig;
   isEditMode: boolean;
@@ -45,6 +46,7 @@ export function AgentDashboardView({
   selectedPeriod,
   onBackToPerformance,
   onOpenKpiAgent,
+  onOpenPnpList,
   onRefresh,
   texts,
   isEditMode,
@@ -304,6 +306,14 @@ export function AgentDashboardView({
           >
             <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{texts.kpiBreadcrumbName}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenPnpList}
+            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+          >
+            <span>{texts.submenuLabels['tl-pnp-2026'] ?? texts.pnpBreadcrumbName}</span>
           </button>
         </div>
       </section>

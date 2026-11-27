@@ -62,20 +62,23 @@ export function PerformanceDashboardPage({
 
   const kpiAgentMatch = findDivisionAndSubmenu('team-leader', 'tl-kpi-agent-2026');
   const agentListMatch = findDivisionAndSubmenu('team-leader', 'tl-agent-2026');
+  const pnpListMatch = findDivisionAndSubmenu('team-leader', 'tl-pnp-2026');
   const showPerfKpiDropdown =
-    Boolean(kpiAgentMatch || agentListMatch) &&
+    Boolean(kpiAgentMatch || agentListMatch || pnpListMatch) &&
     (divisionFilter === 'ALL' || divisionFilter === 'team-leader');
 
   const connectedCount = filteredAllPerf.filter(
     ({ item }) =>
       item.kind === 'kpi-agent' ||
       item.kind === 'agent-list' ||
+      item.kind === 'pnp-list' ||
       Boolean(savedLinks[item.id])
   ).length;
   const kpiEvalCount = filteredAllPerf.filter(
     ({ item }) =>
       item.kind === 'kpi-agent' ||
       item.kind === 'agent-list' ||
+      item.kind === 'pnp-list' ||
       item.kind === 'kpi-division' ||
       item.cadence === 'Monthly'
   ).length;
@@ -90,6 +93,7 @@ export function PerformanceDashboardPage({
         ({ item }) =>
           item.kind === 'kpi-agent' ||
           item.kind === 'agent-list' ||
+          item.kind === 'pnp-list' ||
           item.kind === 'kpi-division' ||
           item.cadence === 'Monthly'
       ).length,
@@ -223,9 +227,9 @@ export function PerformanceDashboardPage({
               </div>
               <p className="text-xs text-slate-500">
                 Klik sub-menu {texts.performanceKpiDropdownLabel} untuk membuka daftar dropdown yang berisi{' '}
-                {kpiAgentMatch ? texts.submenuLabels[kpiAgentMatch.item.id] ?? kpiAgentMatch.item.label : 'KPI Agent 2026'}{' '}
-                dan{' '}
-                {agentListMatch ? texts.submenuLabels[agentListMatch.item.id] ?? agentListMatch.item.label : 'AGENT'}.
+                {kpiAgentMatch ? texts.submenuLabels[kpiAgentMatch.item.id] ?? kpiAgentMatch.item.label : 'KPI Agent 2026'},{' '}
+                {agentListMatch ? texts.submenuLabels[agentListMatch.item.id] ?? agentListMatch.item.label : 'AGENT'}, dan{' '}
+                {pnpListMatch ? texts.submenuLabels[pnpListMatch.item.id] ?? pnpListMatch.item.label : 'PNP'}.
               </p>
             </div>
 
@@ -348,6 +352,56 @@ export function PerformanceDashboardPage({
                   </button>
                 </div>
               )}
+              {pnpListMatch && (
+                <div className="rounded-lg border border-slate-200 bg-white px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="space-y-0.5 min-w-0">
+                    <div className="flex items-center gap-2 text-xs text-emerald-700 font-medium">
+                      <FileSpreadsheet className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>
+                        {texts.divisionNames['team-leader']} · Sheet &ldquo;PNP&rdquo; · Live Google Sheets
+                      </span>
+                    </div>
+                    <div className="text-sm font-semibold text-slate-900">
+                      {isEditMode ? (
+                        <EditableText
+                          value={
+                            texts.submenuLabels[pnpListMatch.item.id] ??
+                            pnpListMatch.item.label
+                          }
+                          onChange={(v) =>
+                            onUpdateSubmenuLabel(pnpListMatch.item.id, v)
+                          }
+                          isEditing={true}
+                          ariaLabel="Edit nama PNP"
+                        />
+                      ) : (
+                        <span>
+                          {texts.submenuLabels[pnpListMatch.item.id] ??
+                            pnpListMatch.item.label}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-slate-500">
+                      Monitoring hasil tes PNP bulanan seluruh personel QC2 (Supervisor, Team Leader, QAD, Support, dan Agent).
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onSelectSubmenu(pnpListMatch.division, pnpListMatch.item)
+                    }
+                    className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[#0f295c] text-white text-xs font-semibold hover:bg-[#173a7d] whitespace-nowrap shrink-0"
+                  >
+                    <span>
+                      Buka{' '}
+                      {texts.submenuLabels[pnpListMatch.item.id] ??
+                        pnpListMatch.item.label}
+                    </span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </section>
@@ -394,6 +448,7 @@ export function PerformanceDashboardPage({
                 ({ item }) =>
                   item.kind === 'kpi-agent' ||
                   item.kind === 'agent-list' ||
+                  item.kind === 'pnp-list' ||
                   Boolean(savedLinks[item.id])
               ).length;
               const maxDiv = Math.max(1, allPerfEntries.length);

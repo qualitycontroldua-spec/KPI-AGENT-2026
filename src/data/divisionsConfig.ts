@@ -9,7 +9,12 @@ export type ModuleId =
   | 'reporting'
   | 'settings';
 
-export type SubmenuKind = 'kpi-agent' | 'agent-list' | 'kpi-division' | 'workspace';
+export type SubmenuKind =
+  | 'kpi-agent'
+  | 'agent-list'
+  | 'pnp-list'
+  | 'kpi-division'
+  | 'workspace';
 export type SubmenuParentGroup = 'performance-kpi';
 
 export interface SubmenuItem {
@@ -118,6 +123,7 @@ export const DIVISIONS_CONFIG: DivisionConfig[] = [
       { id: 'tl-performance-2026', label: 'Performance 2026', kind: 'workspace', module: 'performance', cadence: 'Monthly' },
       { id: 'tl-kpi-agent-2026', label: 'KPI Agent 2026', kind: 'kpi-agent', module: 'performance', cadence: 'Live KPI', parentGroup: 'performance-kpi' },
       { id: 'tl-agent-2026', label: 'AGENT', kind: 'agent-list', module: 'performance', cadence: 'Live Agent', parentGroup: 'performance-kpi' },
+      { id: 'tl-pnp-2026', label: 'PNP', kind: 'pnp-list', module: 'performance', cadence: 'Live PNP', parentGroup: 'performance-kpi' },
       { id: 'tl-pnp', label: 'PnP', kind: 'workspace', module: 'divisions', cadence: 'Regulasi' },
       { id: 'tl-qms', label: 'QMS', kind: 'workspace', module: 'performance', cadence: 'Quality' },
       { id: 'tl-training-leadership', label: 'Training Leadership', kind: 'workspace', module: 'activity', cadence: 'Weekly' },

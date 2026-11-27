@@ -18,6 +18,7 @@ interface KpiAgentDashboardViewProps {
   onSelectParameter: (param: string) => void;
   onBackToPerformance: () => void;
   onOpenAgentList: () => void;
+  onOpenPnpList: () => void;
   texts: DashboardTextConfig;
   isEditMode: boolean;
   onUpdateText: <K extends keyof DashboardTextConfig>(
@@ -39,6 +40,7 @@ export function KpiAgentDashboardView({
   onSelectParameter,
   onBackToPerformance,
   onOpenAgentList,
+  onOpenPnpList,
   texts,
   isEditMode,
   onUpdateText,
@@ -111,6 +113,14 @@ export function KpiAgentDashboardView({
             className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-[#0f295c] text-white text-xs font-medium hover:bg-[#173a7d] whitespace-nowrap"
           >
             <span>{texts.submenuLabels['tl-agent-2026'] ?? texts.agentBreadcrumbName}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenPnpList}
+            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+          >
+            <span>{texts.submenuLabels['tl-pnp-2026'] ?? texts.pnpBreadcrumbName}</span>
           </button>
 
           <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg w-fit">
