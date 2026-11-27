@@ -5,6 +5,7 @@ import {
   DivisionId,
   SubmenuItem,
   getSubmenusByModule,
+  isLiveBuiltInSubmenu,
 } from '../../data/divisionsConfig';
 import { DashboardTextConfig } from '../../data/dashboardTextConfig';
 import { EditableText } from '../EditableText';
@@ -37,14 +38,17 @@ export function AttendanceDashboardPage({
       ? allAttendanceEntries
       : allAttendanceEntries.filter((e) => e.division.id === divisionFilter);
 
-  const connectedCount = filteredEntries.filter(({ item }) =>
-    Boolean(savedLinks[item.id])
+  const connectedCount = filteredEntries.filter(
+    ({ item }) => isLiveBuiltInSubmenu(item) || Boolean(savedLinks[item.id])
   ).length;
   const dailyShiftCount = filteredEntries.filter(
     ({ item }) => item.cadence === 'Daily' || item.cadence === 'Shift'
   ).length;
   const monthlyCutiCount = filteredEntries.filter(
-    ({ item }) => item.cadence === 'Monthly' || item.cadence === 'Cuti'
+    ({ item }) =>
+      item.cadence === 'Monthly' ||
+      item.cadence === 'Cuti' ||
+      item.kind === 'sisa-cuti'
   ).length;
 
   const cadenceBars = [
@@ -62,7 +66,9 @@ export function AttendanceDashboardPage({
     },
     {
       label: 'Rekap Sisa Cuti',
-      count: filteredEntries.filter(({ item }) => item.cadence === 'Cuti').length,
+      count: filteredEntries.filter(
+        ({ item }) => item.cadence === 'Cuti' || item.kind === 'sisa-cuti'
+      ).length,
     },
   ];
   const maxBar = Math.max(1, ...cadenceBars.map((b) => b.count));
@@ -193,8 +199,9 @@ export function AttendanceDashboardPage({
               const items = allAttendanceEntries.filter(
                 (e) => e.division.id === division.id
               );
-              const linked = items.filter(({ item }) =>
-                Boolean(savedLinks[item.id])
+              const linked = items.filter(
+                ({ item }) =>
+                  isLiveBuiltInSubmenu(item) || Boolean(savedLinks[item.id])
               ).length;
               const pct = Math.round((linked / Math.max(1, items.length)) * 100);
               return (

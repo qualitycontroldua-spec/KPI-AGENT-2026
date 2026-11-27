@@ -16,6 +16,7 @@ test('createDefaultDashboardTextConfig covers all 4 divisions and 54 submenus', 
   assert.equal(defaults.agentBreadcrumbName, 'KPI Agent Detail');
   assert.equal(defaults.kpiSupportBreadcrumbName, 'KPI Support');
   assert.equal(defaults.kpiQadBreadcrumbName, 'KPI QAD');
+  assert.equal(defaults.cutiBreadcrumbName, 'Rekap Sisa Cuti');
   assert.equal(Object.keys(defaults.submenuLabels).length, 54);
 });
 

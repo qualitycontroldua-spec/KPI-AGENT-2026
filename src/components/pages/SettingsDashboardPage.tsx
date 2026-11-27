@@ -25,6 +25,7 @@ import {
   OwnerSession,
 } from '../../services/ownerAuth';
 import { DEFAULT_PUBLIC_SHEET_URL } from '../../services/googleSheets';
+import { REKAP_CUTI_SHEET_URL } from '../../services/cutiSheetParser';
 import { GlobalFilterState, SyncCadence } from '../../utils/globalFilterUtils';
 import { EditableText } from '../EditableText';
 
@@ -141,14 +142,14 @@ export function SettingsDashboardPage({
               Sumber Data Utama &amp; Jadwal Sinkronisasi
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
-              5 sheet utama (KPI_AGENT_OVERVIEW, KPI_AGENT_DETAIL, KPI_SUPPORT, KPI_QAD, dan PNP) terhubung langsung secara read-only ke Google Spreadsheet Anda.
+              Terhubung read-only ke 5 sheet KPI &amp; PNP serta file Rekap Sisa Cuti (Resume ALL &amp; Detail Cuti Fresh 2026).
             </p>
           </div>
 
           <div className="p-3 rounded-lg bg-slate-50 border border-slate-200/80 space-y-2 text-xs">
             <div className="flex items-center justify-between gap-2">
               <span className="font-medium text-slate-700">
-                Google Sheet KPI Agent 2026
+                Google Sheet KPI &amp; PNP 2026
               </span>
               <a
                 href={DEFAULT_PUBLIC_SHEET_URL}
@@ -162,6 +163,26 @@ export function SettingsDashboardPage({
             </div>
             <p className="font-mono text-[11px] text-slate-500 truncate">
               {DEFAULT_PUBLIC_SHEET_URL}
+            </p>
+          </div>
+
+          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200/80 space-y-2 text-xs">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-medium text-slate-700">
+                Google Sheet Rekap Sisa Cuti 2026 (Resume ALL &amp; Detail Cuti)
+              </span>
+              <a
+                href={REKAP_CUTI_SHEET_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-blue-700 font-medium hover:underline"
+              >
+                <span>Buka Sheet</span>
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              </a>
+            </div>
+            <p className="font-mono text-[11px] text-slate-500 truncate">
+              {REKAP_CUTI_SHEET_URL}
             </p>
           </div>
 
@@ -460,7 +481,9 @@ export function SettingsDashboardPage({
                         ? 'Terhubung permanen ke Sheet "KPI_SUPPORT"'
                         : item.kind === 'kpi-qad'
                           ? 'Terhubung permanen ke Sheet "KPI_QAD"'
-                          : 'Terhubung permanen ke Sheet "PNP"';
+                          : item.kind === 'sisa-cuti'
+                            ? 'Terhubung permanen ke Sheet "Resume ALL" & "Detail Cuti Fresh 2026"'
+                            : 'Terhubung permanen ke Sheet "PNP"';
 
                 return (
                   <tr key={item.id} className="hover:bg-slate-50/70">

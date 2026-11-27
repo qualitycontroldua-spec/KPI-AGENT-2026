@@ -46,6 +46,10 @@ import {
   fetchPnpSheetCsv,
 } from './services/pnpSheetParser';
 import {
+  RekapCutiDataset,
+  fetchRekapCutiSheets,
+} from './services/cutiSheetParser';
+import {
   OwnerSession,
   clearOwnerSession,
   loadActiveOwnerSession,
@@ -55,6 +59,7 @@ import {
 import { AgentDashboardView } from './components/AgentDashboardView';
 import { DivisionKpiDashboardView } from './components/DivisionKpiDashboardView';
 import { PnpDashboardView } from './components/PnpDashboardView';
+import { RekapCutiDashboardView } from './components/RekapCutiDashboardView';
 import { GlobalFilterBar } from './components/GlobalFilterBar';
 import { KpiAgentDashboardView } from './components/KpiAgentDashboardView';
 import { AppView, NavTab, Sidebar } from './components/Sidebar';
@@ -137,6 +142,11 @@ export default function App() {
   const [qadKpiError, setQadKpiError] = useState<string | null>(null);
   const [qadLastSyncedAt, setQadLastSyncedAt] = useState<string | null>(null);
 
+  const [cutiDataset, setCutiDataset] = useState<RekapCutiDataset | null>(null);
+  const [loadingCutiSheet, setLoadingCutiSheet] = useState(false);
+  const [cutiSheetError, setCutiSheetError] = useState<string | null>(null);
+  const [cutiLastSyncedAt, setCutiLastSyncedAt] = useState<string | null>(null);
+
   const [activeView, setActiveView] = useState<AppView>('overview');
   const [kpiAgentTab, setKpiAgentTab] = useState<NavTab>('overview');
   const [activeSubmenu, setActiveSubmenu] = useState<{
@@ -144,7 +154,7 @@ export default function App() {
     submenuId: string;
   } | null>(null);
   const [activeLiveOrigin, setActiveLiveOrigin] = useState<{
-    source: 'performance' | 'division';
+    source: 'performance' | 'division' | 'attendance';
     divisionId?: DivisionId;
     submenuId?: string;
   }>({ source: 'performance' });
@@ -574,6 +584,29 @@ export default function App() {
     }
   }, []);
 
+  const loadCutiSheets = useCallback(async () => {
+    setLoadingCutiSheet(true);
+    setCutiSheetError(null);
+    try {
+      const res = await fetchRekapCutiSheets();
+      setCutiDataset(res.dataset);
+      setCutiLastSyncedAt(
+        new Date().toLocaleTimeString('id-ID', {
+          hour: '2-digit',
+          minute: '2-digit',
+        })
+      );
+    } catch (err) {
+      setCutiSheetError(
+        err instanceof Error
+          ? err.message
+          : 'Gagal memuat data Rekap Sisa Cuti dari Google Sheets.'
+      );
+    } finally {
+      setLoadingCutiSheet(false);
+    }
+  }, []);
+
   const refreshAllLiveSheets = useCallback(
     (showToast: boolean) => {
       const target = activeInputRef.current;
@@ -582,6 +615,7 @@ export default function App() {
       loadPnpSheet(target);
       loadSupportKpiSheet(target);
       loadQadKpiSheet(target);
+      loadCutiSheets();
     },
     [
       loadFromPublicSheet,
@@ -589,10 +623,11 @@ export default function App() {
       loadPnpSheet,
       loadSupportKpiSheet,
       loadQadKpiSheet,
+      loadCutiSheets,
     ]
   );
 
-  // Initial load from Google Sheets (KPI_AGENT_OVERVIEW, KPI_AGENT_DETAIL, KPI_SUPPORT, KPI_QAD, PNP)
+  // Initial load from Google Sheets (KPI_AGENT_OVERVIEW, KPI_AGENT_DETAIL, KPI_SUPPORT, KPI_QAD, PNP, Rekap Sisa Cuti)
   useEffect(() => {
     refreshAllLiveSheets(false);
   }, [refreshAllLiveSheets]);
@@ -689,11 +724,15 @@ export default function App() {
 
   const handleSelectSubmenu = useCallback(
     (division: DivisionConfig, item: SubmenuItem) => {
-      const originSource =
-        activeView === 'performance' ? 'performance' : 'division';
+      const originSource: 'performance' | 'division' | 'attendance' =
+        activeView === 'performance'
+          ? 'performance'
+          : activeView === 'attendance'
+            ? 'attendance'
+            : 'division';
       if (item.kind === 'kpi-agent') {
         setActiveLiveOrigin({
-          source: originSource,
+          source: originSource === 'attendance' ? 'division' : originSource,
           divisionId: division.id,
           submenuId: item.id,
         });
@@ -703,7 +742,7 @@ export default function App() {
       }
       if (item.kind === 'agent-list') {
         setActiveLiveOrigin({
-          source: originSource,
+          source: originSource === 'attendance' ? 'division' : originSource,
           divisionId: division.id,
           submenuId: item.id,
         });
@@ -712,7 +751,7 @@ export default function App() {
       }
       if (item.kind === 'kpi-support') {
         setActiveLiveOrigin({
-          source: originSource,
+          source: originSource === 'attendance' ? 'division' : originSource,
           divisionId: division.id,
           submenuId: item.id,
         });
@@ -721,7 +760,7 @@ export default function App() {
       }
       if (item.kind === 'kpi-qad') {
         setActiveLiveOrigin({
-          source: originSource,
+          source: originSource === 'attendance' ? 'division' : originSource,
           divisionId: division.id,
           submenuId: item.id,
         });
@@ -730,11 +769,20 @@ export default function App() {
       }
       if (item.kind === 'pnp-list') {
         setActiveLiveOrigin({
-          source: originSource,
+          source: originSource === 'attendance' ? 'division' : originSource,
           divisionId: division.id,
           submenuId: item.id,
         });
         setActiveView('pnp-list');
+        return;
+      }
+      if (item.kind === 'sisa-cuti') {
+        setActiveLiveOrigin({
+          source: originSource === 'attendance' ? 'attendance' : 'division',
+          divisionId: division.id,
+          submenuId: item.id,
+        });
+        setActiveView('sisa-cuti');
         return;
       }
       setActiveSubmenu({ divisionId: division.id, submenuId: item.id });
@@ -761,7 +809,8 @@ export default function App() {
     activeView === 'agent-list' ||
     activeView === 'kpi-support' ||
     activeView === 'kpi-qad';
-  const isLiveSheetView = isKpiChildView || activeView === 'pnp-list';
+  const isLiveSheetView =
+    isKpiChildView || activeView === 'pnp-list' || activeView === 'sisa-cuti';
 
   const originDivisionName = activeLiveOrigin.divisionId
     ? texts.divisionNames[activeLiveOrigin.divisionId]
@@ -777,10 +826,19 @@ export default function App() {
             ? texts.kpiSupportBreadcrumbName
             : activeView === 'kpi-qad'
               ? texts.kpiQadBreadcrumbName
-              : (activeLiveOrigin.submenuId &&
-                  texts.submenuLabels[activeLiveOrigin.submenuId]) ??
-                texts.pnpBreadcrumbName;
+              : activeView === 'sisa-cuti'
+                ? texts.cutiBreadcrumbName
+                : (activeLiveOrigin.submenuId &&
+                    texts.submenuLabels[activeLiveOrigin.submenuId]) ??
+                  texts.pnpBreadcrumbName;
 
+    if (activeView === 'sisa-cuti') {
+      const prefix =
+        activeLiveOrigin.source === 'attendance'
+          ? `04. ${texts.moduleTitles.attendance}`
+          : originDivisionName ?? `04. ${texts.moduleTitles.attendance}`;
+      return `${prefix} · Sheet "Resume ALL & Detail Cuti" · ${viewName}`;
+    }
     if (activeView === 'pnp-list') {
       return `${originDivisionName ?? texts.moduleTitles.divisions} · Sheet "PNP" · ${viewName}`;
     }
@@ -795,11 +853,17 @@ export default function App() {
   })();
 
   const liveBackLabel =
-    activeLiveOrigin.source === 'division' && originDivisionName
-      ? `Kembali ke ${originDivisionName}`
-      : `Kembali ke 03. ${texts.moduleTitles.performance}`;
+    activeLiveOrigin.source === 'attendance'
+      ? `Kembali ke 04. ${texts.moduleTitles.attendance}`
+      : activeLiveOrigin.source === 'division' && originDivisionName
+        ? `Kembali ke ${originDivisionName}`
+        : `Kembali ke 03. ${texts.moduleTitles.performance}`;
 
   const handleLiveBack = useCallback(() => {
+    if (activeLiveOrigin.source === 'attendance') {
+      setActiveView('attendance');
+      return;
+    }
     if (activeLiveOrigin.source === 'division') {
       if (activeLiveOrigin.divisionId) {
         setFilters((prev) => ({
@@ -818,15 +882,19 @@ export default function App() {
     activeLiveOrigin.divisionId !== 'team-leader';
 
   const breadcrumbPrefix = isLiveSheetView
-    ? activeView === 'pnp-list'
-      ? originDivisionName ?? `05. ${texts.moduleTitles.divisions}`
-      : activeLiveOrigin.source === 'division' && originDivisionName
-        ? `${originDivisionName} · ${
-            activeLiveOrigin.divisionId === 'team-leader'
-              ? texts.performanceKpiDropdownLabel
-              : 'KPI 2026'
-          }`
-        : `03. ${texts.moduleTitles.performance} · ${texts.performanceKpiDropdownLabel}`
+    ? activeView === 'sisa-cuti'
+      ? activeLiveOrigin.source === 'attendance'
+        ? `04. ${texts.moduleTitles.attendance}`
+        : originDivisionName ?? `04. ${texts.moduleTitles.attendance}`
+      : activeView === 'pnp-list'
+        ? originDivisionName ?? `05. ${texts.moduleTitles.divisions}`
+        : activeLiveOrigin.source === 'division' && originDivisionName
+          ? `${originDivisionName} · ${
+              activeLiveOrigin.divisionId === 'team-leader'
+                ? texts.performanceKpiDropdownLabel
+                : 'KPI 2026'
+            }`
+          : `03. ${texts.moduleTitles.performance} · ${texts.performanceKpiDropdownLabel}`
     : activeView === 'submenu' && resolvedSubmenu
       ? texts.divisionNames[resolvedSubmenu.division.id]
       : texts.brandTitle;
@@ -840,19 +908,21 @@ export default function App() {
           ? texts.kpiSupportBreadcrumbName
           : activeView === 'kpi-qad'
             ? texts.kpiQadBreadcrumbName
-            : activeView === 'pnp-list'
-              ? (activeLiveOrigin.submenuId &&
-                  texts.submenuLabels[activeLiveOrigin.submenuId]) ??
-                texts.pnpBreadcrumbName
-              : activeView === 'submenu' && resolvedSubmenu
-                ? texts.submenuLabels[resolvedSubmenu.item.id] ??
-                  resolvedSubmenu.item.label
-                : activeModuleMeta
-                  ? `${activeModuleMeta.code}. ${
-                      texts.moduleTitles[activeModuleMeta.id] ??
-                      activeModuleMeta.title
-                    }`
-                  : texts.hubBreadcrumbTitle;
+            : activeView === 'sisa-cuti'
+              ? texts.cutiBreadcrumbName
+              : activeView === 'pnp-list'
+                ? (activeLiveOrigin.submenuId &&
+                    texts.submenuLabels[activeLiveOrigin.submenuId]) ??
+                  texts.pnpBreadcrumbName
+                : activeView === 'submenu' && resolvedSubmenu
+                  ? texts.submenuLabels[resolvedSubmenu.item.id] ??
+                    resolvedSubmenu.item.label
+                  : activeModuleMeta
+                    ? `${activeModuleMeta.code}. ${
+                        texts.moduleTitles[activeModuleMeta.id] ??
+                        activeModuleMeta.title
+                      }`
+                    : texts.hubBreadcrumbTitle;
 
   const activeDivisionId: DivisionId | null =
     isLiveSheetView && activeLiveOrigin.source === 'division'
@@ -869,7 +939,8 @@ export default function App() {
     loadingAgentSheet ||
     loadingPnpSheet ||
     loadingSupportKpi ||
-    loadingQadKpi;
+    loadingQadKpi ||
+    loadingCutiSheet;
 
   return (
     <div className="min-h-screen flex bg-slate-50 text-slate-900">
@@ -1194,6 +1265,25 @@ export default function App() {
               isEditMode={effectiveEditMode}
               onUpdateText={handleUpdateText}
               lastSyncedAt={pnpLastSyncedAt}
+            />
+          )}
+
+          {activeView === 'sisa-cuti' && (
+            <RekapCutiDashboardView
+              dataset={cutiDataset}
+              loading={loadingCutiSheet}
+              error={cutiSheetError}
+              selectedPeriod={filters.period}
+              onSelectMonth={handleSelectMonthFromChart}
+              contextEyebrow={liveContextEyebrow}
+              backLabel={liveBackLabel}
+              onBack={handleLiveBack}
+              onOpenAttendance={() => setActiveView('attendance')}
+              onRefresh={loadCutiSheets}
+              texts={texts}
+              isEditMode={effectiveEditMode}
+              onUpdateText={handleUpdateText}
+              lastSyncedAt={cutiLastSyncedAt}
             />
           )}
 

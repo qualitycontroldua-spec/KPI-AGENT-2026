@@ -96,6 +96,12 @@ test('PNP never appears inside any KPI dropdown and QAD QMS & PnP routes to live
   assert.equal(qadPnp?.item.kind, 'pnp-list');
 });
 
+test('Support Rekap Sisa Cuti routes to live sisa-cuti view and is marked live built-in', () => {
+  const cuti = findDivisionAndSubmenu('support', 'sup-sisa-cuti');
+  assert.equal(cuti?.item.kind, 'sisa-cuti');
+  assert.equal(cuti?.item.module, 'attendance');
+});
+
 test('All submenu IDs are unique across all divisions', () => {
   const ids = DIVISIONS_CONFIG.flatMap((d) => d.items.map((i) => i.id));
   assert.equal(new Set(ids).size, ids.length);

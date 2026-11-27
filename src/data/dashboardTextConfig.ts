@@ -66,6 +66,11 @@ export interface DashboardTextConfig {
   pnpBreadcrumbName: string;
   pnpSectionTitle: string;
   pnpSectionSubtitle: string;
+
+  // Rekap Sisa Cuti Dashboard
+  cutiBreadcrumbName: string;
+  cutiSectionTitle: string;
+  cutiSectionSubtitle: string;
 }
 
 function buildDefaultSubmenuLabels(): Record<string, string> {
@@ -167,6 +172,11 @@ export function createDefaultDashboardTextConfig(): DashboardTextConfig {
     pnpSectionTitle: 'Monitoring Hasil PNP 2026',
     pnpSectionSubtitle:
       'Hasil tes Pengetahuan & Prosedur (PNP) seluruh personel QC2 dari sheet "PNP" (Supervisor, Team Leader, QAD, Support, dan Agent).',
+
+    cutiBreadcrumbName: 'Rekap Sisa Cuti',
+    cutiSectionTitle: 'Rekap Sisa Cuti Quality Control 2 (2026)',
+    cutiSectionSubtitle:
+      'Monitoring jatah cuti tahunan, pemakaian cuti bulanan, CUDAK, dan sisa cuti Agent & Non Agent dari sheet "Resume ALL" & "Detail Cuti Fresh 2026".',
   };
 }
 
@@ -356,6 +366,19 @@ export function mergeDashboardTextConfig(
     pnpSectionSubtitle: pickString(
       raw.pnpSectionSubtitle,
       defaults.pnpSectionSubtitle
+    ),
+
+    cutiBreadcrumbName: pickString(
+      raw.cutiBreadcrumbName,
+      defaults.cutiBreadcrumbName
+    ),
+    cutiSectionTitle: pickString(
+      raw.cutiSectionTitle,
+      defaults.cutiSectionTitle
+    ),
+    cutiSectionSubtitle: pickString(
+      raw.cutiSectionSubtitle,
+      defaults.cutiSectionSubtitle
     ),
   };
 }

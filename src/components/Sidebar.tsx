@@ -34,7 +34,8 @@ export type AppView =
   | 'agent-list'
   | 'kpi-support'
   | 'kpi-qad'
-  | 'pnp-list';
+  | 'pnp-list'
+  | 'sisa-cuti';
 
 interface SidebarProps {
   activeView: AppView;
