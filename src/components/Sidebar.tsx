@@ -20,13 +20,21 @@ import {
   DivisionId,
   ModuleId,
   getAllSubmenus,
+  isLiveBuiltInSubmenu,
 } from '../data/divisionsConfig';
 import { DashboardTextConfig } from '../data/dashboardTextConfig';
 import { PublicSheetSource } from '../types/kpi';
 import { EditableText } from './EditableText';
 
 export type NavTab = 'overview' | 'parameters';
-export type AppView = ModuleId | 'submenu' | 'kpi-agent' | 'agent-list' | 'pnp-list';
+export type AppView =
+  | ModuleId
+  | 'submenu'
+  | 'kpi-agent'
+  | 'agent-list'
+  | 'kpi-support'
+  | 'kpi-qad'
+  | 'pnp-list';
 
 interface SidebarProps {
   activeView: AppView;
@@ -35,7 +43,8 @@ interface SidebarProps {
   onSelectDivision: (divisionId: DivisionId) => void;
   onSelectKpiAgent: () => void;
   onSelectAgentList: () => void;
-  onSelectPnpList: () => void;
+  onSelectKpiSupport: () => void;
+  onSelectKpiQad: () => void;
   savedLinks: Record<string, string>;
   mobileOpen: boolean;
   onCloseMobile: () => void;
@@ -68,7 +77,8 @@ export function Sidebar({
   onSelectDivision,
   onSelectKpiAgent,
   onSelectAgentList,
-  onSelectPnpList,
+  onSelectKpiSupport,
+  onSelectKpiQad,
   savedLinks,
   mobileOpen,
   onCloseMobile,
@@ -80,19 +90,17 @@ export function Sidebar({
   onUpdateDivisionName,
   onUpdatePerformanceKpiLabel,
 }: SidebarProps) {
-  const [perfKpiDropdownOpen, setPerfKpiDropdownOpen] = useState(
+  const isKpiViewActive =
     activeView === 'kpi-agent' ||
-      activeView === 'agent-list' ||
-      activeView === 'pnp-list'
-  );
+    activeView === 'agent-list' ||
+    activeView === 'kpi-support' ||
+    activeView === 'kpi-qad';
+
+  const [perfKpiDropdownOpen, setPerfKpiDropdownOpen] = useState(isKpiViewActive);
 
   const allSubmenus = getAllSubmenus();
   const connectedCount = allSubmenus.filter(
-    ({ item }) =>
-      item.kind === 'kpi-agent' ||
-      item.kind === 'agent-list' ||
-      item.kind === 'pnp-list' ||
-      Boolean(savedLinks[item.id])
+    ({ item }) => isLiveBuiltInSubmenu(item) || Boolean(savedLinks[item.id])
   ).length;
   const connectedPct =
     allSubmenus.length > 0
@@ -103,8 +111,10 @@ export function Sidebar({
     texts.submenuLabels['tl-kpi-agent-2026'] ?? texts.kpiBreadcrumbName;
   const agentListLabel =
     texts.submenuLabels['tl-agent-2026'] ?? texts.agentBreadcrumbName;
-  const pnpListLabel =
-    texts.submenuLabels['tl-pnp-2026'] ?? texts.pnpBreadcrumbName;
+  const kpiSupportLabel =
+    texts.submenuLabels['sup-kpi-support'] ?? texts.kpiSupportBreadcrumbName;
+  const kpiQadLabel =
+    texts.submenuLabels['sup-kpi-qad'] ?? texts.kpiQadBreadcrumbName;
 
   const navContent = (
     <div className="flex h-full flex-col justify-between bg-white border-r border-slate-200 overflow-y-auto">
@@ -265,9 +275,7 @@ export function Sidebar({
                           onClick={() => setPerfKpiDropdownOpen((prev) => !prev)}
                           aria-expanded={perfKpiDropdownOpen}
                           className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
-                            activeView === 'kpi-agent' ||
-                            activeView === 'agent-list' ||
-                            activeView === 'pnp-list'
+                            isKpiViewActive
                               ? 'text-blue-700 bg-blue-50/70'
                               : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                           }`}
@@ -324,19 +332,37 @@ export function Sidebar({
                           <button
                             type="button"
                             onClick={() => {
-                              onSelectPnpList();
+                              onSelectKpiSupport();
                               onCloseMobile();
                             }}
                             aria-current={
-                              activeView === 'pnp-list' ? 'page' : undefined
+                              activeView === 'kpi-support' ? 'page' : undefined
                             }
                             className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
-                              activeView === 'pnp-list'
+                              activeView === 'kpi-support'
                                 ? 'bg-[#0f295c] text-white'
                                 : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
                             }`}
                           >
-                            <span className="truncate">{pnpListLabel}</span>
+                            <span className="truncate">{kpiSupportLabel}</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onSelectKpiQad();
+                              onCloseMobile();
+                            }}
+                            aria-current={
+                              activeView === 'kpi-qad' ? 'page' : undefined
+                            }
+                            className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
+                              activeView === 'kpi-qad'
+                                ? 'bg-[#0f295c] text-white'
+                                : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
+                            }`}
+                          >
+                            <span className="truncate">{kpiQadLabel}</span>
                           </button>
                         </div>
                       )}

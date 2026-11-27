@@ -2,7 +2,7 @@ import { MONTHS_ORDER } from '../types/kpi';
 import { parseCsvLine } from '../utils/kpiParser';
 import { DEFAULT_PUBLIC_SHEET_URL, extractSpreadsheetId } from './googleSheets';
 
-export const AGENT_SHEET_NAME = 'agent';
+export const AGENT_SHEET_NAME = 'KPI_AGENT_DETAIL';
 
 export function buildAgentSheetCsvUrl(
   spreadsheetUrlOrId: string = DEFAULT_PUBLIC_SHEET_URL,
@@ -18,7 +18,7 @@ export function buildAgentSheetCsvUrl(
 
 export const DEFAULT_AGENT_SHEET_CSV_URL =
   buildAgentSheetCsvUrl(DEFAULT_PUBLIC_SHEET_URL, AGENT_SHEET_NAME) ??
-  'https://docs.google.com/spreadsheets/d/1qtnMvVCgYUBPmG95Z_SaoH6zBesub4FqHbcNOIqwdGM/gviz/tq?tqx=out:csv&sheet=agent';
+  'https://docs.google.com/spreadsheets/d/1qtnMvVCgYUBPmG95Z_SaoH6zBesub4FqHbcNOIqwdGM/gviz/tq?tqx=out:csv&sheet=KPI_AGENT_DETAIL';
 
 export interface AgentMonthlyMetric {
   bulan: string;
@@ -95,7 +95,7 @@ export function parseAgentSheetCsv(csvText: string): AgentSheetDataset {
     .filter((l) => l.trim().length > 0);
 
   if (lines.length < 2) {
-    throw new Error('Sheet "agent" kosong atau tidak memiliki baris data.');
+    throw new Error('Sheet "KPI_AGENT_DETAIL" kosong atau tidak memiliki baris data.');
   }
 
   const headers = parseCsvLine(lines[0]).map((h) => h.toUpperCase().trim());
@@ -105,7 +105,13 @@ export function parseAgentSheetCsv(csvText: string): AgentSheetDataset {
 
   if (noIdx === -1 || namaIdx === -1 || tlIdx === -1) {
     throw new Error(
-      'Format header sheet "agent" tidak sesuai (harus memiliki kolom NO, NAMA, TL).'
+      'Format header sheet "KPI_AGENT_DETAIL" tidak sesuai (harus memiliki kolom NO, NAMA, TL).'
+    );
+  }
+
+  if (headers.some((h) => h === 'PERNER' || h === 'POSISI')) {
+    throw new Error(
+      'Sheet yang terbaca bukan "KPI_AGENT_DETAIL" melainkan sheet Support/QAD/PNP.'
     );
   }
 

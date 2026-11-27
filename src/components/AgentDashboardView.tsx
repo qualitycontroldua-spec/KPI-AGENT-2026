@@ -24,9 +24,13 @@ interface AgentDashboardViewProps {
   loading: boolean;
   error: string | null;
   selectedPeriod: string;
-  onBackToPerformance: () => void;
+  contextEyebrow: string;
+  backLabel: string;
+  onBack: () => void;
   onOpenKpiAgent: () => void;
-  onOpenPnpList: () => void;
+  showDivisionKpis: boolean;
+  onOpenKpiSupport: () => void;
+  onOpenKpiQad: () => void;
   onRefresh: () => void;
   texts: DashboardTextConfig;
   isEditMode: boolean;
@@ -44,9 +48,13 @@ export function AgentDashboardView({
   loading,
   error,
   selectedPeriod,
-  onBackToPerformance,
+  contextEyebrow,
+  backLabel,
+  onBack,
   onOpenKpiAgent,
-  onOpenPnpList,
+  showDivisionKpis,
+  onOpenKpiSupport,
+  onOpenKpiQad,
   onRefresh,
   texts,
   isEditMode,
@@ -255,10 +263,7 @@ export function AgentDashboardView({
       {/* Header Card */}
       <section className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="space-y-1 min-w-0 flex-1">
-          <p className="text-xs font-semibold text-blue-700">
-            {texts.divisionNames['team-leader']} ·{' '}
-            {texts.performanceKpiDropdownLabel} · {texts.agentBreadcrumbName}
-          </p>
+          <p className="text-xs font-semibold text-blue-700">{contextEyebrow}</p>
           <div>
             <EditableText
               as="h2"
@@ -266,7 +271,7 @@ export function AgentDashboardView({
               onChange={(v) => onUpdateText('agentSectionTitle', v)}
               isEditing={isEditMode}
               className="text-xl font-bold tracking-tight text-slate-900"
-              ariaLabel="Edit judul halaman AGENT"
+              ariaLabel="Edit judul halaman KPI Agent Detail"
             />
           </div>
           <div>
@@ -277,7 +282,7 @@ export function AgentDashboardView({
               onChange={(v) => onUpdateText('agentSectionSubtitle', v)}
               isEditing={isEditMode}
               className="text-xs text-slate-500"
-              ariaLabel="Edit subjudul halaman AGENT"
+              ariaLabel="Edit subjudul halaman KPI Agent Detail"
             />
           </div>
           {dataset && (
@@ -292,11 +297,11 @@ export function AgentDashboardView({
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"
-            onClick={onBackToPerformance}
+            onClick={onBack}
             className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Kembali ke {texts.performanceKpiDropdownLabel}</span>
+            <span>{backLabel}</span>
           </button>
 
           <button
@@ -308,13 +313,24 @@ export function AgentDashboardView({
             <span>{texts.kpiBreadcrumbName}</span>
           </button>
 
-          <button
-            type="button"
-            onClick={onOpenPnpList}
-            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap"
-          >
-            <span>{texts.submenuLabels['tl-pnp-2026'] ?? texts.pnpBreadcrumbName}</span>
-          </button>
+          {showDivisionKpis && (
+            <>
+              <button
+                type="button"
+                onClick={onOpenKpiSupport}
+                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+              >
+                <span>{texts.kpiSupportBreadcrumbName}</span>
+              </button>
+              <button
+                type="button"
+                onClick={onOpenKpiQad}
+                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+              >
+                <span>{texts.kpiQadBreadcrumbName}</span>
+              </button>
+            </>
+          )}
         </div>
       </section>
 
@@ -322,7 +338,7 @@ export function AgentDashboardView({
         <div className="bg-white border border-red-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-1">
             <p className="text-sm font-semibold text-red-700">
-              Gagal memuat sheet &ldquo;agent&rdquo;
+              Gagal memuat sheet &ldquo;KPI_AGENT_DETAIL&rdquo;
             </p>
             <p className="text-xs text-slate-600">{error}</p>
           </div>

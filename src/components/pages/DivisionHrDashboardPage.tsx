@@ -13,6 +13,8 @@ import {
   DivisionId,
   SubmenuItem,
   getSubmenusByModule,
+  isKpiSubmenu,
+  isLiveBuiltInSubmenu,
 } from '../../data/divisionsConfig';
 import { DashboardTextConfig } from '../../data/dashboardTextConfig';
 import { EditableText } from '../EditableText';
@@ -49,7 +51,7 @@ export function DivisionHrDashboardPage({
   onUpdateDivisionName,
   onUpdateSubmenuLabel,
 }: DivisionHrDashboardPageProps) {
-  const [perfKpiExpanded, setPerfKpiExpanded] = useState(false);
+  const [kpiDropdownOpen, setKpiDropdownOpen] = useState<Record<string, boolean>>({});
 
   const hrEntries = getSubmenusByModule('divisions');
   const filteredHrEntries =
@@ -100,11 +102,7 @@ export function DivisionHrDashboardPage({
           const divName = texts.divisionNames[division.id] ?? division.name;
           const total = division.items.length;
           const connected = division.items.filter(
-            (item) =>
-              item.kind === 'kpi-agent' ||
-              item.kind === 'agent-list' ||
-              item.kind === 'pnp-list' ||
-              Boolean(savedLinks[item.id])
+            (item) => isLiveBuiltInSubmenu(item) || Boolean(savedLinks[item.id])
           ).length;
           const pct = Math.round((connected / total) * 100);
 
@@ -174,19 +172,11 @@ export function DivisionHrDashboardPage({
             <tbody className="divide-y divide-slate-100 text-sm">
               {visibleDivisions.map((division) => {
                 const divName = texts.divisionNames[division.id] ?? division.name;
-                const kpiCount = division.items.filter(
-                  (i) =>
-                    i.kind === 'kpi-agent' ||
-                    i.kind === 'agent-list' ||
-                    i.kind === 'pnp-list' ||
-                    i.kind === 'kpi-division'
+                const kpiCount = division.items.filter((i) =>
+                  isKpiSubmenu(i)
                 ).length;
                 const linkedCount = division.items.filter(
-                  (i) =>
-                    i.kind === 'kpi-agent' ||
-                    i.kind === 'agent-list' ||
-                    i.kind === 'pnp-list' ||
-                    Boolean(savedLinks[i.id])
+                  (i) => isLiveBuiltInSubmenu(i) || Boolean(savedLinks[i.id])
                 ).length;
                 const readinessPct = Math.round(
                   (linkedCount / division.items.length) * 100
@@ -299,31 +289,41 @@ export function DivisionHrDashboardPage({
                   <div className="divide-y divide-slate-100">
                     {division.items.map((item) => {
                       const itemLabel = texts.submenuLabels[item.id] ?? item.label;
-                      const isPerfKpiChild = item.parentGroup === 'performance-kpi';
+                      const groupKey = item.parentGroup;
+                      const isLiveDirect = isLiveBuiltInSubmenu(item);
                       const hasSavedLink = Boolean(savedLinks[item.id]);
 
-                      if (isPerfKpiChild) {
+                      if (groupKey) {
                         const groupItems = division.items.filter(
-                          (i) => i.parentGroup === 'performance-kpi'
+                          (i) => i.parentGroup === groupKey
                         );
                         if (groupItems[0]?.id !== item.id) {
                           return null;
                         }
 
+                        const groupLabel =
+                          groupKey === 'performance-kpi'
+                            ? texts.performanceKpiDropdownLabel
+                            : 'KPI 2026';
+                        const isGroupExpanded = Boolean(kpiDropdownOpen[groupKey]);
+
                         return (
-                          <div key="performance-kpi-group" className="bg-slate-50/50">
+                          <div key={groupKey} className="bg-slate-50/50">
                             <button
                               type="button"
-                              onClick={() => setPerfKpiExpanded((prev) => !prev)}
-                              aria-expanded={perfKpiExpanded}
+                              onClick={() =>
+                                setKpiDropdownOpen((prev) => ({
+                                  ...prev,
+                                  [groupKey]: !prev[groupKey],
+                                }))
+                              }
+                              aria-expanded={isGroupExpanded}
                               className="w-full px-4 py-2.5 flex items-center justify-between gap-3 text-left text-sm font-medium text-slate-800 hover:bg-slate-100/80 transition-colors"
                             >
-                              <span className="truncate">
-                                {texts.performanceKpiDropdownLabel}
-                              </span>
+                              <span className="truncate">{groupLabel}</span>
                               <span className="flex items-center gap-1.5 shrink-0 text-xs text-slate-500">
                                 <span>{groupItems.length} menu</span>
-                                {perfKpiExpanded ? (
+                                {isGroupExpanded ? (
                                   <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
                                 ) : (
                                   <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -331,7 +331,7 @@ export function DivisionHrDashboardPage({
                               </span>
                             </button>
 
-                            {perfKpiExpanded && (
+                            {isGroupExpanded && (
                               <div className="bg-blue-50/60 border-t border-blue-100 divide-y divide-blue-100/80">
                                 {groupItems.map((child) => {
                                   const childLabel =
@@ -419,15 +419,25 @@ export function DivisionHrDashboardPage({
                           key={item.id}
                           type="button"
                           onClick={() => onSelectSubmenu(division, item)}
-                          className="w-full px-4 py-2.5 flex items-center justify-between gap-3 text-left text-sm text-slate-700 hover:bg-slate-50 transition-colors"
+                          className={`w-full px-4 py-2.5 flex items-center justify-between gap-3 text-left text-sm transition-colors ${
+                            isLiveDirect
+                              ? 'font-medium text-blue-900 bg-blue-50/30 hover:bg-blue-50'
+                              : 'text-slate-700 hover:bg-slate-50'
+                          }`}
                         >
                           <span className="truncate">{itemLabel}</span>
                           <span className="flex items-center gap-2 shrink-0 text-xs">
-                            {hasSavedLink && (
+                            {isLiveDirect ? (
+                              <span className="text-blue-700 font-medium">
+                                Live Sheets
+                              </span>
+                            ) : hasSavedLink ? (
                               <span className="text-emerald-700">Terhubung</span>
-                            )}
+                            ) : null}
                             <ArrowRight
-                              className="h-3.5 w-3.5 text-slate-400"
+                              className={`h-3.5 w-3.5 ${
+                                isLiveDirect ? 'text-blue-700' : 'text-slate-400'
+                              }`}
                               aria-hidden="true"
                             />
                           </span>

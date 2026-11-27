@@ -38,6 +38,10 @@ import {
   fetchAgentSheetCsv,
 } from './services/agentSheetParser';
 import {
+  DivisionKpiDataset,
+  fetchDivisionKpiCsv,
+} from './services/divisionKpiParser';
+import {
   PnpSheetDataset,
   fetchPnpSheetCsv,
 } from './services/pnpSheetParser';
@@ -49,6 +53,7 @@ import {
   verifyOwnerCredentials,
 } from './services/ownerAuth';
 import { AgentDashboardView } from './components/AgentDashboardView';
+import { DivisionKpiDashboardView } from './components/DivisionKpiDashboardView';
 import { PnpDashboardView } from './components/PnpDashboardView';
 import { GlobalFilterBar } from './components/GlobalFilterBar';
 import { KpiAgentDashboardView } from './components/KpiAgentDashboardView';
@@ -117,12 +122,32 @@ export default function App() {
   const [pnpSheetError, setPnpSheetError] = useState<string | null>(null);
   const [pnpLastSyncedAt, setPnpLastSyncedAt] = useState<string | null>(null);
 
+  const [supportKpiDataset, setSupportKpiDataset] =
+    useState<DivisionKpiDataset | null>(null);
+  const [loadingSupportKpi, setLoadingSupportKpi] = useState(false);
+  const [supportKpiError, setSupportKpiError] = useState<string | null>(null);
+  const [supportLastSyncedAt, setSupportLastSyncedAt] = useState<string | null>(
+    null
+  );
+
+  const [qadKpiDataset, setQadKpiDataset] = useState<DivisionKpiDataset | null>(
+    null
+  );
+  const [loadingQadKpi, setLoadingQadKpi] = useState(false);
+  const [qadKpiError, setQadKpiError] = useState<string | null>(null);
+  const [qadLastSyncedAt, setQadLastSyncedAt] = useState<string | null>(null);
+
   const [activeView, setActiveView] = useState<AppView>('overview');
   const [kpiAgentTab, setKpiAgentTab] = useState<NavTab>('overview');
   const [activeSubmenu, setActiveSubmenu] = useState<{
     divisionId: DivisionId;
     submenuId: string;
   } | null>(null);
+  const [activeLiveOrigin, setActiveLiveOrigin] = useState<{
+    source: 'performance' | 'division';
+    divisionId?: DivisionId;
+    submenuId?: string;
+  }>({ source: 'performance' });
   const [expandedDivisions, setExpandedDivisions] = useState<
     Record<DivisionId, boolean>
   >({
@@ -473,7 +498,7 @@ export default function App() {
       setAgentSheetError(
         err instanceof Error
           ? err.message
-          : 'Gagal memuat data sheet "agent" dari Google Sheets.'
+          : 'Gagal memuat data sheet "KPI_AGENT_DETAIL" dari Google Sheets.'
       );
     } finally {
       setLoadingAgentSheet(false);
@@ -503,21 +528,81 @@ export default function App() {
     }
   }, []);
 
-  // Initial load from Google Sheets (KPI Agent 2026 + sheet "agent" + sheet "PNP")
+  const loadSupportKpiSheet = useCallback(async (input: string) => {
+    setLoadingSupportKpi(true);
+    setSupportKpiError(null);
+    try {
+      const res = await fetchDivisionKpiCsv('support', input);
+      setSupportKpiDataset(res.dataset);
+      setSupportLastSyncedAt(
+        new Date().toLocaleTimeString('id-ID', {
+          hour: '2-digit',
+          minute: '2-digit',
+        })
+      );
+    } catch (err) {
+      setSupportKpiError(
+        err instanceof Error
+          ? err.message
+          : 'Gagal memuat data sheet "KPI_SUPPORT" dari Google Sheets.'
+      );
+    } finally {
+      setLoadingSupportKpi(false);
+    }
+  }, []);
+
+  const loadQadKpiSheet = useCallback(async (input: string) => {
+    setLoadingQadKpi(true);
+    setQadKpiError(null);
+    try {
+      const res = await fetchDivisionKpiCsv('qad', input);
+      setQadKpiDataset(res.dataset);
+      setQadLastSyncedAt(
+        new Date().toLocaleTimeString('id-ID', {
+          hour: '2-digit',
+          minute: '2-digit',
+        })
+      );
+    } catch (err) {
+      setQadKpiError(
+        err instanceof Error
+          ? err.message
+          : 'Gagal memuat data sheet "KPI_QAD" dari Google Sheets.'
+      );
+    } finally {
+      setLoadingQadKpi(false);
+    }
+  }, []);
+
+  const refreshAllLiveSheets = useCallback(
+    (showToast: boolean) => {
+      const target = activeInputRef.current;
+      loadFromPublicSheet(target, showToast);
+      loadAgentSheet(target);
+      loadPnpSheet(target);
+      loadSupportKpiSheet(target);
+      loadQadKpiSheet(target);
+    },
+    [
+      loadFromPublicSheet,
+      loadAgentSheet,
+      loadPnpSheet,
+      loadSupportKpiSheet,
+      loadQadKpiSheet,
+    ]
+  );
+
+  // Initial load from Google Sheets (KPI_AGENT_OVERVIEW, KPI_AGENT_DETAIL, KPI_SUPPORT, KPI_QAD, PNP)
   useEffect(() => {
-    loadFromPublicSheet(activeInputRef.current, false);
-    loadAgentSheet(activeInputRef.current);
-    loadPnpSheet(activeInputRef.current);
-  }, [loadFromPublicSheet, loadAgentSheet, loadPnpSheet]);
+    refreshAllLiveSheets(false);
+  }, [refreshAllLiveSheets]);
 
   // Tab focus auto-refresh + scheduled interval (5m / 24h)
   useEffect(() => {
     const handleVisibility = () => {
       if (document.visibilityState !== 'visible') return;
       if (Date.now() - lastFetchedAtMsRef.current < 5000) return;
-      loadFromPublicSheet(activeInputRef.current, false);
-      loadAgentSheet(activeInputRef.current);
-      loadPnpSheet(activeInputRef.current);
+      refreshAllLiveSheets(false);
     };
     document.addEventListener('visibilitychange', handleVisibility);
 
@@ -531,9 +616,7 @@ export default function App() {
     const timer =
       intervalMs !== null
         ? window.setInterval(() => {
-            loadFromPublicSheet(activeInputRef.current, false);
-            loadAgentSheet(activeInputRef.current);
-            loadPnpSheet(activeInputRef.current);
+            refreshAllLiveSheets(false);
           }, intervalMs)
         : null;
 
@@ -541,7 +624,7 @@ export default function App() {
       document.removeEventListener('visibilitychange', handleVisibility);
       if (timer !== null) window.clearInterval(timer);
     };
-  }, [loadFromPublicSheet, loadAgentSheet, loadPnpSheet, filters.syncCadence]);
+  }, [refreshAllLiveSheets, filters.syncCadence]);
 
   useEffect(() => {
     if (!toastMessage) return;
@@ -606,23 +689,58 @@ export default function App() {
 
   const handleSelectSubmenu = useCallback(
     (division: DivisionConfig, item: SubmenuItem) => {
+      const originSource =
+        activeView === 'performance' ? 'performance' : 'division';
       if (item.kind === 'kpi-agent') {
+        setActiveLiveOrigin({
+          source: originSource,
+          divisionId: division.id,
+          submenuId: item.id,
+        });
         setActiveView('kpi-agent');
         setKpiAgentTab('overview');
         return;
       }
       if (item.kind === 'agent-list') {
+        setActiveLiveOrigin({
+          source: originSource,
+          divisionId: division.id,
+          submenuId: item.id,
+        });
         setActiveView('agent-list');
         return;
       }
+      if (item.kind === 'kpi-support') {
+        setActiveLiveOrigin({
+          source: originSource,
+          divisionId: division.id,
+          submenuId: item.id,
+        });
+        setActiveView('kpi-support');
+        return;
+      }
+      if (item.kind === 'kpi-qad') {
+        setActiveLiveOrigin({
+          source: originSource,
+          divisionId: division.id,
+          submenuId: item.id,
+        });
+        setActiveView('kpi-qad');
+        return;
+      }
       if (item.kind === 'pnp-list') {
+        setActiveLiveOrigin({
+          source: originSource,
+          divisionId: division.id,
+          submenuId: item.id,
+        });
         setActiveView('pnp-list');
         return;
       }
       setActiveSubmenu({ divisionId: division.id, submenuId: item.id });
       setActiveView('submenu');
     },
-    []
+    [activeView]
   );
 
   const handleSelectDivisionFromSidebar = useCallback(
@@ -638,37 +756,107 @@ export default function App() {
   );
 
   const activeModuleMeta = ANALYTICS_MODULES.find((m) => m.id === activeView);
-  const isPerfKpiChildView =
+  const isKpiChildView =
     activeView === 'kpi-agent' ||
     activeView === 'agent-list' ||
-    activeView === 'pnp-list';
+    activeView === 'kpi-support' ||
+    activeView === 'kpi-qad';
+  const isLiveSheetView = isKpiChildView || activeView === 'pnp-list';
 
-  const breadcrumbPrefix =
-    isPerfKpiChildView
-      ? `${texts.divisionNames['team-leader']} · ${texts.performanceKpiDropdownLabel}`
-      : activeView === 'submenu' && resolvedSubmenu
-        ? texts.divisionNames[resolvedSubmenu.division.id]
-        : texts.brandTitle;
+  const originDivisionName = activeLiveOrigin.divisionId
+    ? texts.divisionNames[activeLiveOrigin.divisionId]
+    : null;
+
+  const liveContextEyebrow = (() => {
+    const viewName =
+      activeView === 'kpi-agent'
+        ? texts.kpiBreadcrumbName
+        : activeView === 'agent-list'
+          ? texts.agentBreadcrumbName
+          : activeView === 'kpi-support'
+            ? texts.kpiSupportBreadcrumbName
+            : activeView === 'kpi-qad'
+              ? texts.kpiQadBreadcrumbName
+              : (activeLiveOrigin.submenuId &&
+                  texts.submenuLabels[activeLiveOrigin.submenuId]) ??
+                texts.pnpBreadcrumbName;
+
+    if (activeView === 'pnp-list') {
+      return `${originDivisionName ?? texts.moduleTitles.divisions} · Sheet "PNP" · ${viewName}`;
+    }
+    if (activeLiveOrigin.source === 'division' && originDivisionName) {
+      const groupName =
+        activeLiveOrigin.divisionId === 'team-leader'
+          ? texts.performanceKpiDropdownLabel
+          : 'KPI 2026';
+      return `${originDivisionName} · ${groupName} · ${viewName}`;
+    }
+    return `03. ${texts.moduleTitles.performance} · ${texts.performanceKpiDropdownLabel} · ${viewName}`;
+  })();
+
+  const liveBackLabel =
+    activeLiveOrigin.source === 'division' && originDivisionName
+      ? `Kembali ke ${originDivisionName}`
+      : `Kembali ke 03. ${texts.moduleTitles.performance}`;
+
+  const handleLiveBack = useCallback(() => {
+    if (activeLiveOrigin.source === 'division') {
+      if (activeLiveOrigin.divisionId) {
+        setFilters((prev) => ({
+          ...prev,
+          division: activeLiveOrigin.divisionId!,
+        }));
+      }
+      setActiveView('divisions');
+      return;
+    }
+    setActiveView('performance');
+  }, [activeLiveOrigin]);
+
+  const showDivisionKpisFromOrigin =
+    activeLiveOrigin.source !== 'division' ||
+    activeLiveOrigin.divisionId !== 'team-leader';
+
+  const breadcrumbPrefix = isLiveSheetView
+    ? activeView === 'pnp-list'
+      ? originDivisionName ?? `05. ${texts.moduleTitles.divisions}`
+      : activeLiveOrigin.source === 'division' && originDivisionName
+        ? `${originDivisionName} · ${
+            activeLiveOrigin.divisionId === 'team-leader'
+              ? texts.performanceKpiDropdownLabel
+              : 'KPI 2026'
+          }`
+        : `03. ${texts.moduleTitles.performance} · ${texts.performanceKpiDropdownLabel}`
+    : activeView === 'submenu' && resolvedSubmenu
+      ? texts.divisionNames[resolvedSubmenu.division.id]
+      : texts.brandTitle;
 
   const breadcrumbTitle =
     activeView === 'kpi-agent'
-      ? texts.submenuLabels['tl-kpi-agent-2026'] ?? texts.kpiBreadcrumbName
+      ? texts.kpiBreadcrumbName
       : activeView === 'agent-list'
-        ? texts.submenuLabels['tl-agent-2026'] ?? texts.agentBreadcrumbName
-        : activeView === 'pnp-list'
-          ? texts.submenuLabels['tl-pnp-2026'] ?? texts.pnpBreadcrumbName
-          : activeView === 'submenu' && resolvedSubmenu
-            ? texts.submenuLabels[resolvedSubmenu.item.id] ??
-              resolvedSubmenu.item.label
-            : activeModuleMeta
-              ? `${activeModuleMeta.code}. ${
-                  texts.moduleTitles[activeModuleMeta.id] ?? activeModuleMeta.title
-                }`
-              : texts.hubBreadcrumbTitle;
+        ? texts.agentBreadcrumbName
+        : activeView === 'kpi-support'
+          ? texts.kpiSupportBreadcrumbName
+          : activeView === 'kpi-qad'
+            ? texts.kpiQadBreadcrumbName
+            : activeView === 'pnp-list'
+              ? (activeLiveOrigin.submenuId &&
+                  texts.submenuLabels[activeLiveOrigin.submenuId]) ??
+                texts.pnpBreadcrumbName
+              : activeView === 'submenu' && resolvedSubmenu
+                ? texts.submenuLabels[resolvedSubmenu.item.id] ??
+                  resolvedSubmenu.item.label
+                : activeModuleMeta
+                  ? `${activeModuleMeta.code}. ${
+                      texts.moduleTitles[activeModuleMeta.id] ??
+                      activeModuleMeta.title
+                    }`
+                  : texts.hubBreadcrumbTitle;
 
   const activeDivisionId: DivisionId | null =
-    isPerfKpiChildView
-      ? 'team-leader'
+    isLiveSheetView && activeLiveOrigin.source === 'division'
+      ? activeLiveOrigin.divisionId ?? null
       : activeView === 'submenu'
         ? activeSubmenu?.divisionId ?? null
         : filters.division !== 'ALL'
@@ -676,6 +864,12 @@ export default function App() {
           : null;
 
   const effectiveEditMode = Boolean(ownerSession && isEditMode);
+  const anySheetSyncing =
+    syncingSheet ||
+    loadingAgentSheet ||
+    loadingPnpSheet ||
+    loadingSupportKpi ||
+    loadingQadKpi;
 
   return (
     <div className="min-h-screen flex bg-slate-50 text-slate-900">
@@ -685,11 +879,22 @@ export default function App() {
         onSelectModule={(modId) => setActiveView(modId)}
         onSelectDivision={handleSelectDivisionFromSidebar}
         onSelectKpiAgent={() => {
+          setActiveLiveOrigin({ source: 'performance' });
           setActiveView('kpi-agent');
           setKpiAgentTab('overview');
         }}
-        onSelectAgentList={() => setActiveView('agent-list')}
-        onSelectPnpList={() => setActiveView('pnp-list')}
+        onSelectAgentList={() => {
+          setActiveLiveOrigin({ source: 'performance' });
+          setActiveView('agent-list');
+        }}
+        onSelectKpiSupport={() => {
+          setActiveLiveOrigin({ source: 'performance' });
+          setActiveView('kpi-support');
+        }}
+        onSelectKpiQad={() => {
+          setActiveLiveOrigin({ source: 'performance' });
+          setActiveView('kpi-qad');
+        }}
         savedLinks={savedLinks}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
@@ -765,26 +970,16 @@ export default function App() {
 
             <button
               type="button"
-              disabled={syncingSheet || loadingAgentSheet || loadingPnpSheet}
-              onClick={() => {
-                loadFromPublicSheet(activeInputRef.current, true);
-                loadAgentSheet(activeInputRef.current);
-                loadPnpSheet(activeInputRef.current);
-              }}
+              disabled={anySheetSyncing}
+              onClick={() => refreshAllLiveSheets(true)}
               className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
             >
               <RefreshCw
-                className={`h-3.5 w-3.5 ${
-                  syncingSheet || loadingAgentSheet || loadingPnpSheet
-                    ? 'animate-spin'
-                    : ''
-                }`}
+                className={`h-3.5 w-3.5 ${anySheetSyncing ? 'animate-spin' : ''}`}
                 aria-hidden="true"
               />
               <span className="hidden sm:inline">
-                {syncingSheet || loadingAgentSheet || loadingPnpSheet
-                  ? 'Memuat...'
-                  : 'Muat Ulang'}
+                {anySheetSyncing ? 'Memuat...' : 'Muat Ulang'}
               </span>
             </button>
           </div>
@@ -892,9 +1087,13 @@ export default function App() {
               onSelectMonth={handleSelectMonthFromChart}
               activeParameter={activeParameter}
               onSelectParameter={setActiveParameter}
-              onBackToPerformance={() => setActiveView('performance')}
+              contextEyebrow={liveContextEyebrow}
+              backLabel={liveBackLabel}
+              onBack={handleLiveBack}
               onOpenAgentList={() => setActiveView('agent-list')}
-              onOpenPnpList={() => setActiveView('pnp-list')}
+              showDivisionKpis={showDivisionKpisFromOrigin}
+              onOpenKpiSupport={() => setActiveView('kpi-support')}
+              onOpenKpiQad={() => setActiveView('kpi-qad')}
               texts={texts}
               isEditMode={effectiveEditMode}
               onUpdateText={handleUpdateText}
@@ -909,17 +1108,73 @@ export default function App() {
               loading={loadingAgentSheet}
               error={agentSheetError}
               selectedPeriod={filters.period}
-              onBackToPerformance={() => setActiveView('performance')}
+              contextEyebrow={liveContextEyebrow}
+              backLabel={liveBackLabel}
+              onBack={handleLiveBack}
               onOpenKpiAgent={() => {
                 setActiveView('kpi-agent');
                 setKpiAgentTab('overview');
               }}
-              onOpenPnpList={() => setActiveView('pnp-list')}
+              showDivisionKpis={showDivisionKpisFromOrigin}
+              onOpenKpiSupport={() => setActiveView('kpi-support')}
+              onOpenKpiQad={() => setActiveView('kpi-qad')}
               onRefresh={() => loadAgentSheet(activeInputRef.current)}
               texts={texts}
               isEditMode={effectiveEditMode}
               onUpdateText={handleUpdateText}
               lastSyncedAt={agentLastSyncedAt}
+            />
+          )}
+
+          {activeView === 'kpi-support' && (
+            <DivisionKpiDashboardView
+              dataset={supportKpiDataset}
+              type="support"
+              loading={loadingSupportKpi}
+              error={supportKpiError}
+              selectedPeriod={filters.period}
+              onSelectMonth={handleSelectMonthFromChart}
+              contextEyebrow={liveContextEyebrow}
+              backLabel={liveBackLabel}
+              onBack={handleLiveBack}
+              onOpenKpiOverview={() => {
+                setActiveView('kpi-agent');
+                setKpiAgentTab('overview');
+              }}
+              onOpenKpiDetail={() => setActiveView('agent-list')}
+              onOpenOtherDivisionKpi={() => setActiveView('kpi-qad')}
+              otherDivisionKpiLabel={texts.kpiQadBreadcrumbName}
+              onRefresh={() => loadSupportKpiSheet(activeInputRef.current)}
+              texts={texts}
+              isEditMode={effectiveEditMode}
+              onUpdateText={handleUpdateText}
+              lastSyncedAt={supportLastSyncedAt}
+            />
+          )}
+
+          {activeView === 'kpi-qad' && (
+            <DivisionKpiDashboardView
+              dataset={qadKpiDataset}
+              type="qad"
+              loading={loadingQadKpi}
+              error={qadKpiError}
+              selectedPeriod={filters.period}
+              onSelectMonth={handleSelectMonthFromChart}
+              contextEyebrow={liveContextEyebrow}
+              backLabel={liveBackLabel}
+              onBack={handleLiveBack}
+              onOpenKpiOverview={() => {
+                setActiveView('kpi-agent');
+                setKpiAgentTab('overview');
+              }}
+              onOpenKpiDetail={() => setActiveView('agent-list')}
+              onOpenOtherDivisionKpi={() => setActiveView('kpi-support')}
+              otherDivisionKpiLabel={texts.kpiSupportBreadcrumbName}
+              onRefresh={() => loadQadKpiSheet(activeInputRef.current)}
+              texts={texts}
+              isEditMode={effectiveEditMode}
+              onUpdateText={handleUpdateText}
+              lastSyncedAt={qadLastSyncedAt}
             />
           )}
 
@@ -930,12 +1185,10 @@ export default function App() {
               error={pnpSheetError}
               selectedPeriod={filters.period}
               onSelectMonth={handleSelectMonthFromChart}
-              onBackToPerformance={() => setActiveView('performance')}
-              onOpenKpiAgent={() => {
-                setActiveView('kpi-agent');
-                setKpiAgentTab('overview');
-              }}
-              onOpenAgentList={() => setActiveView('agent-list')}
+              contextEyebrow={liveContextEyebrow}
+              backLabel={liveBackLabel}
+              onBack={handleLiveBack}
+              onOpenDivisions={() => setActiveView('divisions')}
               onRefresh={() => loadPnpSheet(activeInputRef.current)}
               texts={texts}
               isEditMode={effectiveEditMode}

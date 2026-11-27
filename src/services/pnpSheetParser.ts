@@ -95,6 +95,12 @@ export function parsePnpSheetCsv(csvText: string): PnpSheetDataset {
     );
   }
 
+  if (headers.some((h) => h.includes('KEHADIRAN') || h === 'TL' || h === 'PERNER')) {
+    throw new Error(
+      'Sheet yang terbaca bukan sheet "PNP" melainkan sheet KPI.'
+    );
+  }
+
   // Dynamically locate each month's score column & paired Nilai column
   const monthColumnMap: Record<
     string,

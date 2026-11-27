@@ -31,16 +31,16 @@ test('DIVISIONS_CONFIG has 4 divisions with exact submenu counts matching Activi
     DIVISIONS_CONFIG.map((division) => [division.id, division.items.length])
   );
   assert.deepEqual(counts, {
-    supervisor: 8,
-    'team-leader': 16,
-    support: 12,
+    supervisor: 12,
+    'team-leader': 15,
+    support: 15,
     qad: 12,
   });
 });
 
-test('All 48 submenus are distributed across analytics modules 02-06', () => {
+test('All 54 submenus are distributed across analytics modules 02-06', () => {
   const total = getAllSubmenus().length;
-  assert.equal(total, 48);
+  assert.equal(total, 54);
   const moduleSum =
     getSubmenusByModule('activity').length +
     getSubmenusByModule('performance').length +
@@ -50,37 +50,50 @@ test('All 48 submenus are distributed across analytics modules 02-06', () => {
   assert.equal(moduleSum, total);
 });
 
-test('Team Leader KPI Agent 2026, AGENT, and PNP route inside performance-kpi dropdown', () => {
-  const match = findDivisionAndSubmenu('team-leader', 'tl-kpi-agent-2026');
-  assert.ok(match);
-  assert.equal(match.division.name, 'Team Leader');
-  assert.equal(match.item.label, 'KPI Agent 2026');
-  assert.equal(match.item.kind, 'kpi-agent');
-  assert.equal(match.item.module, 'performance');
-  assert.equal(match.item.parentGroup, 'performance-kpi');
+test('Team Leader KPI dropdown ONLY contains KPI Agent Overview and KPI Agent Detail (no Support/QAD/PNP)', () => {
+  const tl = DIVISIONS_CONFIG.find((d) => d.id === 'team-leader');
+  assert.ok(tl);
+  const tlDropdownItems = tl.items.filter(
+    (i) => i.parentGroup === 'performance-kpi'
+  );
+  assert.deepEqual(
+    tlDropdownItems.map((i) => `${i.id}:${i.kind}`),
+    ['tl-kpi-agent-2026:kpi-agent', 'tl-agent-2026:agent-list']
+  );
 
-  const agentMatch = findDivisionAndSubmenu('team-leader', 'tl-agent-2026');
-  assert.ok(agentMatch);
-  assert.equal(agentMatch.division.name, 'Team Leader');
-  assert.equal(agentMatch.item.label, 'AGENT');
-  assert.equal(agentMatch.item.kind, 'agent-list');
-  assert.equal(agentMatch.item.module, 'performance');
-  assert.equal(agentMatch.item.parentGroup, 'performance-kpi');
-
-  const pnpMatch = findDivisionAndSubmenu('team-leader', 'tl-pnp-2026');
-  assert.ok(pnpMatch);
-  assert.equal(pnpMatch.division.name, 'Team Leader');
-  assert.equal(pnpMatch.item.label, 'PNP');
-  assert.equal(pnpMatch.item.kind, 'pnp-list');
-  assert.equal(pnpMatch.item.module, 'performance');
-  assert.equal(pnpMatch.item.parentGroup, 'performance-kpi');
+  const tlPnp = findDivisionAndSubmenu('team-leader', 'tl-pnp');
+  assert.equal(tlPnp?.item.kind, 'pnp-list');
+  assert.equal(tlPnp?.item.parentGroup, undefined);
 });
 
-test('Supervisor and Support KPI 2026 submenus are marked kpi-division', () => {
-  const supKpi = findDivisionAndSubmenu('supervisor', 'sup-kpi-2026');
-  const supportKpi = findDivisionAndSubmenu('support', 'sup-support-kpi-2026');
-  assert.equal(supKpi?.item.kind, 'kpi-division');
-  assert.equal(supportKpi?.item.kind, 'kpi-division');
+test('Supervisor and Support KPI 2026 dropdowns include all 4 separated KPIs and division PnP menus', () => {
+  for (const [divId, group] of [
+    ['supervisor', 'supervisor-kpi'],
+    ['support', 'support-kpi'],
+  ] as const) {
+    const div = DIVISIONS_CONFIG.find((d) => d.id === divId);
+    assert.ok(div);
+    const kpis = div.items.filter((i) => i.parentGroup === group);
+    assert.deepEqual(
+      kpis.map((i) => i.kind),
+      ['kpi-agent', 'agent-list', 'kpi-support', 'kpi-qad']
+    );
+    const pnp = div.items.find((i) => i.kind === 'pnp-list');
+    assert.ok(pnp);
+    assert.equal(pnp.label, 'PnP');
+    assert.equal(pnp.parentGroup, undefined);
+  }
+});
+
+test('PNP never appears inside any KPI dropdown and QAD QMS & PnP routes to live PNP', () => {
+  const all = getAllSubmenus();
+  const pnpInsideDropdown = all.filter(
+    ({ item }) => item.kind === 'pnp-list' && item.parentGroup !== undefined
+  );
+  assert.equal(pnpInsideDropdown.length, 0);
+
+  const qadPnp = findDivisionAndSubmenu('qad', 'qad-qms-pnp');
+  assert.equal(qadPnp?.item.kind, 'pnp-list');
 });
 
 test('All submenu IDs are unique across all divisions', () => {

@@ -47,10 +47,20 @@ export interface DashboardTextConfig {
   kpiParameterComparisonPrefix: string;
   parameterLabels: Record<string, string>;
 
-  // AGENT Sheet Dashboard
+  // KPI_AGENT_DETAIL Sheet Dashboard
   agentBreadcrumbName: string;
   agentSectionTitle: string;
   agentSectionSubtitle: string;
+
+  // KPI_SUPPORT Sheet Dashboard
+  kpiSupportBreadcrumbName: string;
+  kpiSupportSectionTitle: string;
+  kpiSupportSectionSubtitle: string;
+
+  // KPI_QAD Sheet Dashboard
+  kpiQadBreadcrumbName: string;
+  kpiQadSectionTitle: string;
+  kpiQadSectionSubtitle: string;
 
   // PNP Sheet Dashboard
   pnpBreadcrumbName: string;
@@ -116,10 +126,10 @@ export function createDefaultDashboardTextConfig(): DashboardTextConfig {
     submenuLabels: buildDefaultSubmenuLabels(),
     submenuDescriptions: {},
 
-    kpiBreadcrumbName: 'KPI Agent 2026',
+    kpiBreadcrumbName: 'KPI Agent Overview',
     kpiOverviewTabLabel: 'Ringkasan',
     kpiParametersTabLabel: 'Analisis Parameter',
-    kpiSectionTitle: 'Performa KPI Agent 2026 (Januari – Desember)',
+    kpiSectionTitle: 'KPI Agent Overview 2026 (Januari – Desember)',
     kpiMonthTitlePrefix: 'Rincian KPI Bulan',
     kpiTrendTitlePrefix: 'Tren Bulanan',
     kpiMatrixTitle: 'Matriks Pencapaian Bulanan 2026',
@@ -138,12 +148,22 @@ export function createDefaultDashboardTextConfig(): DashboardTextConfig {
       PNP: 'PNP',
     },
 
-    agentBreadcrumbName: 'AGENT',
-    agentSectionTitle: 'Performa Individual AGENT 2026',
+    agentBreadcrumbName: 'KPI Agent Detail',
+    agentSectionTitle: 'KPI Agent Detail 2026',
     agentSectionSubtitle:
-      'Data individual seluruh agent per Team Leader dari sheet "agent" (Kehadiran, Consume Order, QMS, PNP, dan Ranking YTD).',
+      'Data individual seluruh agent per Team Leader dari sheet "KPI_AGENT_DETAIL" (Kehadiran, Consume Order, QMS, PNP, dan Ranking YTD).',
 
-    pnpBreadcrumbName: 'PNP',
+    kpiSupportBreadcrumbName: 'KPI Support',
+    kpiSupportSectionTitle: 'KPI Support 2026',
+    kpiSupportSectionSubtitle:
+      'Pencapaian KPI individual tim Support dari sheet "KPI_SUPPORT" (Kehadiran, SLA Rekap, Akurasi Data, CCM, Respon Time, Layanan, & Laporan).',
+
+    kpiQadBreadcrumbName: 'KPI QAD',
+    kpiQadSectionTitle: 'KPI QAD 2026',
+    kpiQadSectionSubtitle:
+      'Pencapaian KPI individual tim QAD dari sheet "KPI_QAD" (Kehadiran, Tapping, Improvement Buddy, Quality Layanan, Akurasi, QCO, & Kalibrasi).',
+
+    pnpBreadcrumbName: 'PnP',
     pnpSectionTitle: 'Monitoring Hasil PNP 2026',
     pnpSectionSubtitle:
       'Hasil tes Pengetahuan & Prosedur (PNP) seluruh personel QC2 dari sheet "PNP" (Supervisor, Team Leader, QAD, Support, dan Agent).',
@@ -297,6 +317,32 @@ export function mergeDashboardTextConfig(
     agentSectionSubtitle: pickString(
       raw.agentSectionSubtitle,
       defaults.agentSectionSubtitle
+    ),
+
+    kpiSupportBreadcrumbName: pickString(
+      raw.kpiSupportBreadcrumbName,
+      defaults.kpiSupportBreadcrumbName
+    ),
+    kpiSupportSectionTitle: pickString(
+      raw.kpiSupportSectionTitle,
+      defaults.kpiSupportSectionTitle
+    ),
+    kpiSupportSectionSubtitle: pickString(
+      raw.kpiSupportSectionSubtitle,
+      defaults.kpiSupportSectionSubtitle
+    ),
+
+    kpiQadBreadcrumbName: pickString(
+      raw.kpiQadBreadcrumbName,
+      defaults.kpiQadBreadcrumbName
+    ),
+    kpiQadSectionTitle: pickString(
+      raw.kpiQadSectionTitle,
+      defaults.kpiQadSectionTitle
+    ),
+    kpiQadSectionSubtitle: pickString(
+      raw.kpiQadSectionSubtitle,
+      defaults.kpiQadSectionSubtitle
     ),
 
     pnpBreadcrumbName: pickString(

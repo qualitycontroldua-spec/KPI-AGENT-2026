@@ -16,6 +16,8 @@ import {
   SubmenuItem,
   findDivisionAndSubmenu,
   getSubmenusByModule,
+  isKpiSubmenu,
+  isLiveBuiltInSubmenu,
 } from '../../data/divisionsConfig';
 import { DashboardTextConfig } from '../../data/dashboardTextConfig';
 import { EditableText } from '../EditableText';
@@ -54,33 +56,86 @@ export function PerformanceDashboardPage({
       ? allPerfEntries
       : allPerfEntries.filter((e) => e.division.id === divisionFilter);
 
-  // Exclude items belonging to the Performance KPI dropdown from the flat grid
-  // so KPI Agent 2026 is revealed specifically inside the Performance KPI dropdown.
+  // Exclude items inside KPI dropdowns (performance-kpi / supervisor-kpi / support-kpi)
   const gridEntries = filteredAllPerf.filter(
-    ({ item }) => item.parentGroup !== 'performance-kpi'
+    ({ item }) => item.parentGroup === undefined
   );
 
-  const kpiAgentMatch = findDivisionAndSubmenu('team-leader', 'tl-kpi-agent-2026');
-  const agentListMatch = findDivisionAndSubmenu('team-leader', 'tl-agent-2026');
-  const pnpListMatch = findDivisionAndSubmenu('team-leader', 'tl-pnp-2026');
+  // Choose canonical KPI dropdown entries according to divisionFilter (NEVER includes PNP!)
+  const kpiAgentOverviewMatch =
+    divisionFilter === 'supervisor'
+      ? findDivisionAndSubmenu('supervisor', 'spv-kpi-agent-overview')
+      : divisionFilter === 'support'
+        ? findDivisionAndSubmenu('support', 'sup-kpi-agent-overview')
+        : findDivisionAndSubmenu('team-leader', 'tl-kpi-agent-2026');
+
+  const kpiAgentDetailMatch =
+    divisionFilter === 'supervisor'
+      ? findDivisionAndSubmenu('supervisor', 'spv-kpi-agent-detail')
+      : divisionFilter === 'support'
+        ? findDivisionAndSubmenu('support', 'sup-kpi-agent-detail')
+        : findDivisionAndSubmenu('team-leader', 'tl-agent-2026');
+
+  const kpiSupportMatch =
+    divisionFilter === 'supervisor'
+      ? findDivisionAndSubmenu('supervisor', 'spv-kpi-support')
+      : findDivisionAndSubmenu('support', 'sup-kpi-support');
+
+  const kpiQadMatch =
+    divisionFilter === 'supervisor'
+      ? findDivisionAndSubmenu('supervisor', 'spv-kpi-qad')
+      : findDivisionAndSubmenu('support', 'sup-kpi-qad');
+
+  // Team Leader ONLY gets KPI Agent Overview + KPI Agent Detail
+  // Supervisor, Support, and ALL get all 4 separated KPIs (never PNP!)
+  const showDivisionKpis =
+    divisionFilter === 'ALL' ||
+    divisionFilter === 'supervisor' ||
+    divisionFilter === 'support';
+
+  const dropdownKpiItems = [
+    kpiAgentOverviewMatch
+      ? {
+          match: kpiAgentOverviewMatch,
+          sheetTag: 'KPI_AGENT_OVERVIEW',
+          desc: 'Ringkasan & Analisis Parameter bulanan KPI Agent Overview 2026.',
+          primary: true,
+        }
+      : null,
+    kpiAgentDetailMatch
+      ? {
+          match: kpiAgentDetailMatch,
+          sheetTag: 'KPI_AGENT_DETAIL',
+          desc: 'Data performa individual per Agent, Ranking YTD, Team Leader, dan rincian 12 bulan.',
+          primary: false,
+        }
+      : null,
+    showDivisionKpis && kpiSupportMatch
+      ? {
+          match: kpiSupportMatch,
+          sheetTag: 'KPI_SUPPORT',
+          desc: 'Pencapaian KPI individual tim Support (Kehadiran, SLA Rekap, Akurasi Data, CCM, Respon Time, & Laporan).',
+          primary: false,
+        }
+      : null,
+    showDivisionKpis && kpiQadMatch
+      ? {
+          match: kpiQadMatch,
+          sheetTag: 'KPI_QAD',
+          desc: 'Pencapaian KPI individual tim QAD (Kehadiran, Tapping, Improvement Buddy, Quality Layanan, Akurasi, QCO, & Kalibrasi).',
+          primary: false,
+        }
+      : null,
+  ].filter((entry): entry is NonNullable<typeof entry> => entry !== null);
+
   const showPerfKpiDropdown =
-    Boolean(kpiAgentMatch || agentListMatch || pnpListMatch) &&
-    (divisionFilter === 'ALL' || divisionFilter === 'team-leader');
+    dropdownKpiItems.length > 0 && divisionFilter !== 'qad';
 
   const connectedCount = filteredAllPerf.filter(
-    ({ item }) =>
-      item.kind === 'kpi-agent' ||
-      item.kind === 'agent-list' ||
-      item.kind === 'pnp-list' ||
-      Boolean(savedLinks[item.id])
+    ({ item }) => isLiveBuiltInSubmenu(item) || Boolean(savedLinks[item.id])
   ).length;
   const kpiEvalCount = filteredAllPerf.filter(
-    ({ item }) =>
-      item.kind === 'kpi-agent' ||
-      item.kind === 'agent-list' ||
-      item.kind === 'pnp-list' ||
-      item.kind === 'kpi-division' ||
-      item.cadence === 'Monthly'
+    ({ item }) => isKpiSubmenu(item) || item.cadence === 'Monthly'
   ).length;
   const qualityCount = filteredAllPerf.filter(
     ({ item }) => item.cadence === 'Quality' || item.cadence === 'Coaching'
@@ -90,17 +145,14 @@ export function PerformanceDashboardPage({
     {
       label: 'KPI & Evaluasi Bulanan',
       count: filteredAllPerf.filter(
-        ({ item }) =>
-          item.kind === 'kpi-agent' ||
-          item.kind === 'agent-list' ||
-          item.kind === 'pnp-list' ||
-          item.kind === 'kpi-division' ||
-          item.cadence === 'Monthly'
+        ({ item }) => isKpiSubmenu(item) || item.cadence === 'Monthly'
       ).length,
     },
     {
       label: 'Quality, Tapping, QMS & SOP',
-      count: filteredAllPerf.filter(({ item }) => item.cadence === 'Quality').length,
+      count: filteredAllPerf.filter(
+        ({ item }) => item.cadence === 'Quality' || item.kind === 'pnp-list'
+      ).length,
     },
     {
       label: 'Strategy, Coaching & Proker',
@@ -170,7 +222,7 @@ export function PerformanceDashboardPage({
             {kpiEvalCount}
           </p>
           <p className="mt-1 text-xs text-slate-500">
-            Termasuk dropdown Performance KPI
+            Termasuk dropdown {texts.performanceKpiDropdownLabel}
           </p>
         </div>
 
@@ -201,13 +253,17 @@ export function PerformanceDashboardPage({
         </div>
       </div>
 
-      {/* Expandable Performance KPI Sub-Menu Dropdown -> reveals KPI Agent 2026 */}
-      {showPerfKpiDropdown && kpiAgentMatch && (
+      {/* Expandable Performance KPI Dropdown -> separated KPI sheets (no PNP) */}
+      {showPerfKpiDropdown && (
         <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
           <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-0.5 min-w-0 flex-1">
               <p className="text-xs font-medium text-slate-500">
-                {texts.divisionNames['team-leader']} · Sub-Menu Dropdown
+                {divisionFilter === 'team-leader'
+                  ? `${texts.divisionNames['team-leader']} · Khusus KPI Agent (2 Sheet)`
+                  : divisionFilter === 'ALL'
+                    ? 'Seluruh Divisi · 4 Sheet KPI Terpisah'
+                    : `${texts.divisionNames[divisionFilter]} · 4 Sheet KPI Terpisah`}
               </p>
               <div className="flex items-center gap-2">
                 {isEditMode ? (
@@ -226,10 +282,14 @@ export function PerformanceDashboardPage({
                 )}
               </div>
               <p className="text-xs text-slate-500">
-                Klik sub-menu {texts.performanceKpiDropdownLabel} untuk membuka daftar dropdown yang berisi{' '}
-                {kpiAgentMatch ? texts.submenuLabels[kpiAgentMatch.item.id] ?? kpiAgentMatch.item.label : 'KPI Agent 2026'},{' '}
-                {agentListMatch ? texts.submenuLabels[agentListMatch.item.id] ?? agentListMatch.item.label : 'AGENT'}, dan{' '}
-                {pnpListMatch ? texts.submenuLabels[pnpListMatch.item.id] ?? pnpListMatch.item.label : 'PNP'}.
+                Klik sub-menu {texts.performanceKpiDropdownLabel} untuk membuka{' '}
+                {dropdownKpiItems
+                  .map(
+                    ({ match }) =>
+                      texts.submenuLabels[match.item.id] ?? match.item.label
+                  )
+                  .join(', ')}
+                . Menu PnP tersedia langsung pada masing-masing divisi.
               </p>
             </div>
 
@@ -239,7 +299,9 @@ export function PerformanceDashboardPage({
               aria-expanded={perfKpiDropdownOpen}
               className="inline-flex items-center justify-between gap-2 h-10 px-4 rounded-lg bg-[#0f295c] text-white text-xs font-semibold hover:bg-[#173a7d] transition-colors whitespace-nowrap shrink-0"
             >
-              <span>{texts.performanceKpiDropdownLabel}</span>
+              <span>
+                {texts.performanceKpiDropdownLabel} ({dropdownKpiItems.length})
+              </span>
               {perfKpiDropdownOpen ? (
                 <ChevronDown className="h-4 w-4" aria-hidden="true" />
               ) : (
@@ -250,158 +312,64 @@ export function PerformanceDashboardPage({
 
           {perfKpiDropdownOpen && (
             <div className="border-t border-slate-200 bg-slate-50/70 px-5 py-3 space-y-2.5">
-              {kpiAgentMatch && (
-                <div className="rounded-lg border border-blue-200 bg-white px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="space-y-0.5 min-w-0">
-                    <div className="flex items-center gap-2 text-xs text-blue-700 font-medium">
-                      <BarChart3 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      <span>
-                        {texts.divisionNames['team-leader']} · Live Google Sheets
-                        {lastSyncedAt ? ` · ${lastSyncedAt}` : ''}
-                      </span>
-                    </div>
-                    <div className="text-sm font-semibold text-slate-900">
-                      {isEditMode ? (
-                        <EditableText
-                          value={
-                            texts.submenuLabels[kpiAgentMatch.item.id] ??
-                            kpiAgentMatch.item.label
-                          }
-                          onChange={(v) =>
-                            onUpdateSubmenuLabel(kpiAgentMatch.item.id, v)
-                          }
-                          isEditing={true}
-                          ariaLabel="Edit nama KPI Agent 2026"
-                        />
-                      ) : (
-                        <span>
-                          {texts.submenuLabels[kpiAgentMatch.item.id] ??
-                            kpiAgentMatch.item.label}
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-xs text-slate-500">
-                      Dashboard lengkap KPI Agent 2026 (Ringkasan &amp; Analisis Parameter Bulanan).
-                    </p>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onSelectSubmenu(kpiAgentMatch.division, kpiAgentMatch.item)
-                    }
-                    className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 whitespace-nowrap shrink-0"
+              {dropdownKpiItems.map(({ match, sheetTag, desc, primary }) => {
+                const itemLabel =
+                  texts.submenuLabels[match.item.id] ?? match.item.label;
+                return (
+                  <div
+                    key={match.item.id}
+                    className={`rounded-lg border bg-white px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                      primary ? 'border-blue-200' : 'border-slate-200'
+                    }`}
                   >
-                    <span>
-                      Buka{' '}
-                      {texts.submenuLabels[kpiAgentMatch.item.id] ??
-                        kpiAgentMatch.item.label}
-                    </span>
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
-                </div>
-              )}
-
-              {agentListMatch && (
-                <div className="rounded-lg border border-slate-200 bg-white px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="space-y-0.5 min-w-0">
-                    <div className="flex items-center gap-2 text-xs text-emerald-700 font-medium">
-                      <FileSpreadsheet className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      <span>
-                        {texts.divisionNames['team-leader']} · Sheet &ldquo;agent&rdquo; · Live Google Sheets
-                      </span>
-                    </div>
-                    <div className="text-sm font-semibold text-slate-900">
-                      {isEditMode ? (
-                        <EditableText
-                          value={
-                            texts.submenuLabels[agentListMatch.item.id] ??
-                            agentListMatch.item.label
-                          }
-                          onChange={(v) =>
-                            onUpdateSubmenuLabel(agentListMatch.item.id, v)
-                          }
-                          isEditing={true}
-                          ariaLabel="Edit nama AGENT"
-                        />
-                      ) : (
+                    <div className="space-y-0.5 min-w-0">
+                      <div
+                        className={`flex items-center gap-2 text-xs font-medium ${
+                          primary ? 'text-blue-700' : 'text-emerald-700'
+                        }`}
+                      >
+                        {primary ? (
+                          <BarChart3 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        ) : (
+                          <FileSpreadsheet className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        )}
                         <span>
-                          {texts.submenuLabels[agentListMatch.item.id] ??
-                            agentListMatch.item.label}
+                          Sheet &ldquo;{sheetTag}&rdquo; · Live Google Sheets
+                          {primary && lastSyncedAt ? ` · ${lastSyncedAt}` : ''}
                         </span>
-                      )}
+                      </div>
+                      <div className="text-sm font-semibold text-slate-900">
+                        {isEditMode ? (
+                          <EditableText
+                            value={itemLabel}
+                            onChange={(v) =>
+                              onUpdateSubmenuLabel(match.item.id, v)
+                            }
+                            isEditing={true}
+                            ariaLabel={`Edit nama ${itemLabel}`}
+                          />
+                        ) : (
+                          <span>{itemLabel}</span>
+                        )}
+                      </div>
+                      <p className="text-xs text-slate-500">{desc}</p>
                     </div>
-                    <p className="text-xs text-slate-500">
-                      Data performa individual per Agent, Ranking YTD, Team Leader, dan rincian 12 bulan.
-                    </p>
-                  </div>
 
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onSelectSubmenu(agentListMatch.division, agentListMatch.item)
-                    }
-                    className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[#0f295c] text-white text-xs font-semibold hover:bg-[#173a7d] whitespace-nowrap shrink-0"
-                  >
-                    <span>
-                      Buka{' '}
-                      {texts.submenuLabels[agentListMatch.item.id] ??
-                        agentListMatch.item.label}
-                    </span>
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
-                </div>
-              )}
-              {pnpListMatch && (
-                <div className="rounded-lg border border-slate-200 bg-white px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="space-y-0.5 min-w-0">
-                    <div className="flex items-center gap-2 text-xs text-emerald-700 font-medium">
-                      <FileSpreadsheet className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      <span>
-                        {texts.divisionNames['team-leader']} · Sheet &ldquo;PNP&rdquo; · Live Google Sheets
-                      </span>
-                    </div>
-                    <div className="text-sm font-semibold text-slate-900">
-                      {isEditMode ? (
-                        <EditableText
-                          value={
-                            texts.submenuLabels[pnpListMatch.item.id] ??
-                            pnpListMatch.item.label
-                          }
-                          onChange={(v) =>
-                            onUpdateSubmenuLabel(pnpListMatch.item.id, v)
-                          }
-                          isEditing={true}
-                          ariaLabel="Edit nama PNP"
-                        />
-                      ) : (
-                        <span>
-                          {texts.submenuLabels[pnpListMatch.item.id] ??
-                            pnpListMatch.item.label}
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-xs text-slate-500">
-                      Monitoring hasil tes PNP bulanan seluruh personel QC2 (Supervisor, Team Leader, QAD, Support, dan Agent).
-                    </p>
+                    <button
+                      type="button"
+                      onClick={() => onSelectSubmenu(match.division, match.item)}
+                      className={`inline-flex items-center gap-1.5 h-9 px-4 rounded-lg text-white text-xs font-semibold whitespace-nowrap shrink-0 ${
+                        primary
+                          ? 'bg-blue-600 hover:bg-blue-700'
+                          : 'bg-[#0f295c] hover:bg-[#173a7d]'
+                      }`}
+                    >
+                      <span>Buka {itemLabel}</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
                   </div>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onSelectSubmenu(pnpListMatch.division, pnpListMatch.item)
-                    }
-                    className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[#0f295c] text-white text-xs font-semibold hover:bg-[#173a7d] whitespace-nowrap shrink-0"
-                  >
-                    <span>
-                      Buka{' '}
-                      {texts.submenuLabels[pnpListMatch.item.id] ??
-                        pnpListMatch.item.label}
-                    </span>
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
-                </div>
-              )}
+                );
+              })}
             </div>
           )}
         </section>
@@ -446,10 +414,7 @@ export function PerformanceDashboardPage({
               );
               const linked = items.filter(
                 ({ item }) =>
-                  item.kind === 'kpi-agent' ||
-                  item.kind === 'agent-list' ||
-                  item.kind === 'pnp-list' ||
-                  Boolean(savedLinks[item.id])
+                  isLiveBuiltInSubmenu(item) || Boolean(savedLinks[item.id])
               ).length;
               const maxDiv = Math.max(1, allPerfEntries.length);
               return (
@@ -479,8 +444,8 @@ export function PerformanceDashboardPage({
 
       {/* Other Performance & Quality Sub-menus across 4 divisions */}
       <SubmenuModuleGrid
-        title="Sub-Menu Performance, KPI Divisi &amp; Quality Lainnya"
-        subtitle="Hubungkan KPI 2026 Supervisor/Support, Performance 2026, Hasil Tapping, QMS, SOP, dan Improvement dari Google Spreadsheets."
+        title="Sub-Menu Performance, Quality &amp; QMS/PnP Lainnya"
+        subtitle="Akses Performance 2026, QMS & PnP (QAD), Hasil Tapping, SOP, dan Improvement dari Google Spreadsheets."
         entries={gridEntries}
         savedLinks={savedLinks}
         onSelectSubmenu={onSelectSubmenu}

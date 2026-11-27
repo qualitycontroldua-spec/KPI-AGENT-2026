@@ -5,14 +5,18 @@ import {
   mergeDashboardTextConfig,
 } from './dashboardTextConfig';
 
-test('createDefaultDashboardTextConfig covers all 4 divisions and 48 submenus', () => {
+test('createDefaultDashboardTextConfig covers all 4 divisions and 54 submenus', () => {
   const defaults = createDefaultDashboardTextConfig();
   assert.equal(defaults.brandTitle, 'Activity QC2');
   assert.equal(defaults.divisionNames.supervisor, 'Supervisor');
   assert.equal(defaults.divisionNames['team-leader'], 'Team Leader');
   assert.equal(defaults.divisionNames.support, 'Support');
   assert.equal(defaults.divisionNames.qad, 'QAD');
-  assert.equal(Object.keys(defaults.submenuLabels).length, 48);
+  assert.equal(defaults.kpiBreadcrumbName, 'KPI Agent Overview');
+  assert.equal(defaults.agentBreadcrumbName, 'KPI Agent Detail');
+  assert.equal(defaults.kpiSupportBreadcrumbName, 'KPI Support');
+  assert.equal(defaults.kpiQadBreadcrumbName, 'KPI QAD');
+  assert.equal(Object.keys(defaults.submenuLabels).length, 54);
 });
 
 test('mergeDashboardTextConfig preserves valid overrides and rejects empty values', () => {

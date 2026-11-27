@@ -16,9 +16,13 @@ interface KpiAgentDashboardViewProps {
   onSelectMonth: (month: string) => void;
   activeParameter: string;
   onSelectParameter: (param: string) => void;
-  onBackToPerformance: () => void;
+  contextEyebrow: string;
+  backLabel: string;
+  onBack: () => void;
   onOpenAgentList: () => void;
-  onOpenPnpList: () => void;
+  showDivisionKpis: boolean;
+  onOpenKpiSupport: () => void;
+  onOpenKpiQad: () => void;
   texts: DashboardTextConfig;
   isEditMode: boolean;
   onUpdateText: <K extends keyof DashboardTextConfig>(
@@ -38,9 +42,13 @@ export function KpiAgentDashboardView({
   onSelectMonth,
   activeParameter,
   onSelectParameter,
-  onBackToPerformance,
+  contextEyebrow,
+  backLabel,
+  onBack,
   onOpenAgentList,
-  onOpenPnpList,
+  showDivisionKpis,
+  onOpenKpiSupport,
+  onOpenKpiQad,
   texts,
   isEditMode,
   onUpdateText,
@@ -59,13 +67,10 @@ export function KpiAgentDashboardView({
 
   return (
     <div className="space-y-6">
-      {/* Unified KPI Agent 2026 Header + Ringkasan / Analisis Parameter Switcher */}
+      {/* Unified KPI Agent Overview Header + Ringkasan / Analisis Parameter Switcher */}
       <section className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="space-y-1 min-w-0 flex-1">
-          <p className="text-xs font-semibold text-blue-700">
-            {texts.divisionNames['team-leader']} · {texts.performanceKpiDropdownLabel} ·{' '}
-            {texts.kpiBreadcrumbName}
-          </p>
+          <p className="text-xs font-semibold text-blue-700">{contextEyebrow}</p>
           <div>
             {selectedMonth === 'ALL' ? (
               <EditableText
@@ -74,7 +79,7 @@ export function KpiAgentDashboardView({
                 onChange={(v) => onUpdateText('kpiSectionTitle', v)}
                 isEditing={isEditMode}
                 className="text-xl font-bold tracking-tight text-slate-900"
-                ariaLabel="Edit judul performa KPI Agent 2026"
+                ariaLabel="Edit judul KPI Agent Overview"
               />
             ) : (
               <h2 className="text-xl font-bold tracking-tight text-slate-900 flex flex-wrap items-center gap-1.5">
@@ -100,11 +105,11 @@ export function KpiAgentDashboardView({
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"
-            onClick={onBackToPerformance}
+            onClick={onBack}
             className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Kembali ke {texts.performanceKpiDropdownLabel}</span>
+            <span>{backLabel}</span>
           </button>
 
           <button
@@ -112,16 +117,27 @@ export function KpiAgentDashboardView({
             onClick={onOpenAgentList}
             className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-[#0f295c] text-white text-xs font-medium hover:bg-[#173a7d] whitespace-nowrap"
           >
-            <span>{texts.submenuLabels['tl-agent-2026'] ?? texts.agentBreadcrumbName}</span>
+            <span>{texts.agentBreadcrumbName}</span>
           </button>
 
-          <button
-            type="button"
-            onClick={onOpenPnpList}
-            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap"
-          >
-            <span>{texts.submenuLabels['tl-pnp-2026'] ?? texts.pnpBreadcrumbName}</span>
-          </button>
+          {showDivisionKpis && (
+            <>
+              <button
+                type="button"
+                onClick={onOpenKpiSupport}
+                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+              >
+                <span>{texts.kpiSupportBreadcrumbName}</span>
+              </button>
+              <button
+                type="button"
+                onClick={onOpenKpiQad}
+                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+              >
+                <span>{texts.kpiQadBreadcrumbName}</span>
+              </button>
+            </>
+          )}
 
           <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg w-fit">
             {isEditMode ? (

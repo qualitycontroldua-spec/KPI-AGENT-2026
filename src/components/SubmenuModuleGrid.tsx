@@ -10,6 +10,7 @@ import {
   DivisionConfig,
   FlattenedSubmenuItem,
   SubmenuItem,
+  isLiveBuiltInSubmenu,
 } from '../data/divisionsConfig';
 import { DashboardTextConfig } from '../data/dashboardTextConfig';
 import { EditableText } from './EditableText';
@@ -112,13 +113,13 @@ export function SubmenuModuleGrid({
             const label = texts.submenuLabels[item.id] ?? item.label;
             const divName = texts.divisionNames[division.id] ?? division.name;
             const savedUrl = savedLinks[item.id];
-            const isLiveAgent = item.kind === 'kpi-agent';
+            const isLiveBuiltIn = isLiveBuiltInSubmenu(item);
 
             return (
               <div
                 key={item.id}
                 className={`rounded-lg border p-3.5 flex flex-col justify-between gap-3 transition-colors ${
-                  isLiveAgent
+                  isLiveBuiltIn
                     ? 'border-blue-200 bg-blue-50/40'
                     : 'border-slate-200 bg-white hover:border-slate-300'
                 }`}
@@ -148,7 +149,7 @@ export function SubmenuModuleGrid({
                 </div>
 
                 <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
-                  {isLiveAgent ? (
+                  {isLiveBuiltIn ? (
                     <span className="inline-flex items-center gap-1.5 text-blue-700 font-medium">
                       <FileSpreadsheet className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <span>Live Google Sheets</span>
@@ -179,7 +180,7 @@ export function SubmenuModuleGrid({
                       onClick={() => onSelectSubmenu(division, item)}
                       className="inline-flex items-center gap-1 font-medium text-blue-700 hover:text-blue-800 whitespace-nowrap"
                     >
-                      <span>{isLiveAgent || savedUrl ? 'Buka' : 'Hubungkan'}</span>
+                      <span>{isLiveBuiltIn || savedUrl ? 'Buka' : 'Hubungkan'}</span>
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                   </div>

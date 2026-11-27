@@ -5,14 +5,13 @@ import {
   parseAgentSheetCsv,
 } from './agentSheetParser';
 
-test('buildAgentSheetCsvUrl targets gviz CSV endpoint for the agent tab', () => {
+test('buildAgentSheetCsvUrl targets gviz CSV endpoint for the KPI_AGENT_DETAIL tab', () => {
   const url = buildAgentSheetCsvUrl(
-    'https://docs.google.com/spreadsheets/d/1qtnMvVCgYUBPmG95Z_SaoH6zBesub4FqHbcNOIqwdGM/edit?gid=0#gid=0',
-    'agent'
+    'https://docs.google.com/spreadsheets/d/1qtnMvVCgYUBPmG95Z_SaoH6zBesub4FqHbcNOIqwdGM/edit?gid=0#gid=0'
   );
   assert.equal(
     url,
-    'https://docs.google.com/spreadsheets/d/1qtnMvVCgYUBPmG95Z_SaoH6zBesub4FqHbcNOIqwdGM/gviz/tq?tqx=out%3Acsv&sheet=agent'
+    'https://docs.google.com/spreadsheets/d/1qtnMvVCgYUBPmG95Z_SaoH6zBesub4FqHbcNOIqwdGM/gviz/tq?tqx=out%3Acsv&sheet=KPI_AGENT_DETAIL'
   );
 });
 

@@ -17,6 +17,7 @@ import {
   DivisionId,
   getAllSubmenus,
   getSubmenusByModule,
+  isLiveBuiltInSubmenu,
 } from '../../data/divisionsConfig';
 import { DashboardTextConfig } from '../../data/dashboardTextConfig';
 import {
@@ -140,7 +141,7 @@ export function SettingsDashboardPage({
               Sumber Data Utama &amp; Jadwal Sinkronisasi
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
-              KPI Agent 2026 (di menu Performance KPI) terhubung langsung secara read-only ke Google Spreadsheet Anda tanpa login.
+              5 sheet utama (KPI_AGENT_OVERVIEW, KPI_AGENT_DETAIL, KPI_SUPPORT, KPI_QAD, dan PNP) terhubung langsung secara read-only ke Google Spreadsheet Anda.
             </p>
           </div>
 
@@ -367,10 +368,7 @@ export function SettingsDashboardPage({
               const items = getSubmenusByModule(modId);
               const linked = items.filter(
                 ({ item }) =>
-                  item.kind === 'kpi-agent' ||
-                  item.kind === 'agent-list' ||
-                  item.kind === 'pnp-list' ||
-                  Boolean(savedLinks[item.id])
+                  isLiveBuiltInSubmenu(item) || Boolean(savedLinks[item.id])
               ).length;
               return (
                 <div
@@ -449,12 +447,20 @@ export function SettingsDashboardPage({
               {filteredSubmenus.map(({ division, item }) => {
                 const divName = texts.divisionNames[division.id] ?? division.name;
                 const label = texts.submenuLabels[item.id] ?? item.label;
-                const isLiveBuiltIn =
-                  item.kind === 'kpi-agent' ||
-                  item.kind === 'agent-list' ||
-                  item.kind === 'pnp-list';
+                const isLiveBuiltIn = isLiveBuiltInSubmenu(item);
                 const savedUrl = savedLinks[item.id] ?? '';
                 const inputVal = draftUrls[item.id] ?? savedUrl;
+
+                const liveSheetLabel =
+                  item.kind === 'kpi-agent'
+                    ? 'Terhubung permanen ke Sheet "KPI_AGENT_OVERVIEW"'
+                    : item.kind === 'agent-list'
+                      ? 'Terhubung permanen ke Sheet "KPI_AGENT_DETAIL"'
+                      : item.kind === 'kpi-support'
+                        ? 'Terhubung permanen ke Sheet "KPI_SUPPORT"'
+                        : item.kind === 'kpi-qad'
+                          ? 'Terhubung permanen ke Sheet "KPI_QAD"'
+                          : 'Terhubung permanen ke Sheet "PNP"';
 
                 return (
                   <tr key={item.id} className="hover:bg-slate-50/70">
@@ -467,11 +473,7 @@ export function SettingsDashboardPage({
                     <td className="py-2 px-4 min-w-[260px]">
                       {isLiveBuiltIn ? (
                         <span className="font-mono text-[11px] text-blue-700">
-                          {item.kind === 'agent-list'
-                            ? 'Terhubung permanen ke Sheet "agent" (KPI Agent 2026)'
-                            : item.kind === 'pnp-list'
-                              ? 'Terhubung permanen ke Sheet "PNP" (KPI Agent 2026)'
-                              : 'Terhubung permanen ke KPI Agent 2026 Sheet'}
+                          {liveSheetLabel}
                         </span>
                       ) : (
                         <input

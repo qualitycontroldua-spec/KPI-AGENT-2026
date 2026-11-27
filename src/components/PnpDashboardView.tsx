@@ -22,9 +22,10 @@ interface PnpDashboardViewProps {
   error: string | null;
   selectedPeriod: string;
   onSelectMonth: (month: string) => void;
-  onBackToPerformance: () => void;
-  onOpenKpiAgent: () => void;
-  onOpenAgentList: () => void;
+  contextEyebrow: string;
+  backLabel: string;
+  onBack: () => void;
+  onOpenDivisions: () => void;
   onRefresh: () => void;
   texts: DashboardTextConfig;
   isEditMode: boolean;
@@ -44,9 +45,10 @@ export function PnpDashboardView({
   error,
   selectedPeriod,
   onSelectMonth,
-  onBackToPerformance,
-  onOpenKpiAgent,
-  onOpenAgentList,
+  contextEyebrow,
+  backLabel,
+  onBack,
+  onOpenDivisions,
   onRefresh,
   texts,
   isEditMode,
@@ -243,10 +245,7 @@ export function PnpDashboardView({
       {/* Header Card */}
       <section className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="space-y-1 min-w-0 flex-1">
-          <p className="text-xs font-semibold text-blue-700">
-            {texts.divisionNames['team-leader']} ·{' '}
-            {texts.performanceKpiDropdownLabel} · {texts.pnpBreadcrumbName}
-          </p>
+          <p className="text-xs font-semibold text-blue-700">{contextEyebrow}</p>
           <div>
             <EditableText
               as="h2"
@@ -280,27 +279,20 @@ export function PnpDashboardView({
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"
-            onClick={onBackToPerformance}
+            onClick={onBack}
             className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Kembali ke {texts.performanceKpiDropdownLabel}</span>
+            <span>{backLabel}</span>
           </button>
 
           <button
             type="button"
-            onClick={onOpenKpiAgent}
-            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap"
-          >
-            <span>{texts.kpiBreadcrumbName}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onOpenAgentList}
+            onClick={onOpenDivisions}
             className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-[#0f295c] text-white text-xs font-medium hover:bg-[#173a7d] whitespace-nowrap"
           >
-            <span>{texts.submenuLabels['tl-agent-2026'] ?? texts.agentBreadcrumbName}</span>
+            <Users className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>05. {texts.moduleTitles.divisions}</span>
           </button>
         </div>
       </section>
