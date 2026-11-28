@@ -4,6 +4,7 @@ import { RekapCutiDataset } from '../services/cutiSheetParser';
 import { DivisionKpiDataset } from '../services/divisionKpiParser';
 import { PnpSheetDataset, PnpGroupAggregate } from '../services/pnpSheetParser';
 import { SdmBreakdownItem, SdmSheetDataset } from '../services/sdmSheetParser';
+import { TudinTusifDataset } from '../services/tudinTusifParser';
 import { DivisionId } from '../data/divisionsConfig';
 
 export interface OverviewSliceItem {
@@ -66,6 +67,7 @@ export interface OverviewResumeInput {
   supportKpiDataset: DivisionKpiDataset | null;
   qadKpiDataset: DivisionKpiDataset | null;
   supervisorKpiDataset: DivisionKpiDataset | null;
+  tudinDataset?: TudinTusifDataset | null;
   kpiSummary: DashboardSummary;
   divisionFilter: 'ALL' | DivisionId;
   selectedPeriod: string;
@@ -139,6 +141,15 @@ export interface OverviewResumeResult {
       totalSisa: number;
       avgSisa: number;
     }[];
+  };
+  tudin: {
+    available: boolean;
+    monthsCount: number;
+    totalSubmissions: number;
+    tudinCount: number;
+    tusiftCount: number;
+    uniqueViolationPersonnel: number;
+    totalViolationCases: number;
   };
 }
 
@@ -306,6 +317,7 @@ export function buildOverviewResume(
     supportKpiDataset,
     qadKpiDataset,
     supervisorKpiDataset,
+    tudinDataset = null,
     kpiSummary,
     selectedPeriod,
     referenceDate = new Date(),
@@ -322,6 +334,7 @@ export function buildOverviewResume(
     Boolean(pnpDataset && pnpDataset.records.length > 0),
     Boolean(cutiDataset && cutiDataset.records.length > 0),
     Boolean(sdmDataset && sdmDataset.records.length > 0),
+    Boolean(tudinDataset && tudinDataset.personSummaries.length > 0),
   ];
   const connectedSourceCount = connectedSourcesList.filter(Boolean).length;
 
@@ -514,7 +527,7 @@ export function buildOverviewResume(
       topPerformerScore: supportStats.topScore,
       consistencyPct: supportStats.consistencyPct,
       pnpAvg: pnpByPosMap.get('support') ?? null,
-      note: 'Terhubung ke sheet KPI_SUPPORT, PNP & Rekap Sisa Cuti',
+      note: 'KPI_SUPPORT, PNP, Sisa Cuti & Rekap Tudin Tushift',
     },
     {
       id: 'qad',
@@ -745,6 +758,16 @@ export function buildOverviewResume(
       usagePct,
       statusSlices,
       topGroupsByUsage,
+    },
+    tudin: {
+      available: Boolean(tudinDataset && tudinDataset.personSummaries.length > 0),
+      monthsCount: tudinDataset?.availableMonths.length ?? 0,
+      totalSubmissions: tudinDataset?.totals.totalDetailSubmissions ?? 0,
+      tudinCount: tudinDataset?.totals.totalTudinSubmissions ?? 0,
+      tusiftCount: tudinDataset?.totals.totalTusiftSubmissions ?? 0,
+      uniqueViolationPersonnel:
+        tudinDataset?.totals.uniqueViolationPersonnel ?? 0,
+      totalViolationCases: tudinDataset?.totals.totalViolationCases ?? 0,
     },
   };
 }

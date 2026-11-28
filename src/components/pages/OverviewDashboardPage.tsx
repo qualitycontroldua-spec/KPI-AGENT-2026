@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowRight,
   Award,
   BarChart3,
@@ -26,6 +27,7 @@ import { RekapCutiDataset } from '../../services/cutiSheetParser';
 import { DivisionKpiDataset } from '../../services/divisionKpiParser';
 import { PnpSheetDataset } from '../../services/pnpSheetParser';
 import { SdmSheetDataset } from '../../services/sdmSheetParser';
+import { TudinTusifDataset } from '../../services/tudinTusifParser';
 import { buildOverviewResume } from '../../utils/overviewResume';
 import { EditableText } from '../EditableText';
 import {
@@ -43,7 +45,8 @@ export type OverviewLiveTarget =
   | 'kpi-qad'
   | 'pnp-list'
   | 'sisa-cuti'
-  | 'kelengkapan-sdm';
+  | 'kelengkapan-sdm'
+  | 'tudin-tushift';
 
 interface OverviewDashboardPageProps {
   divisionFilter: 'ALL' | DivisionId;
@@ -70,6 +73,7 @@ interface OverviewDashboardPageProps {
   supportKpiDataset: DivisionKpiDataset | null;
   qadKpiDataset: DivisionKpiDataset | null;
   supervisorKpiDataset: DivisionKpiDataset | null;
+  tudinDataset?: TudinTusifDataset | null;
   kpiSummary: DashboardSummary;
   loadingLiveSheets?: boolean;
   texts: DashboardTextConfig;
@@ -102,6 +106,7 @@ export function OverviewDashboardPage({
   supportKpiDataset,
   qadKpiDataset,
   supervisorKpiDataset,
+  tudinDataset = null,
   kpiSummary,
   loadingLiveSheets = false,
   texts,
@@ -126,6 +131,7 @@ export function OverviewDashboardPage({
         supportKpiDataset,
         qadKpiDataset,
         supervisorKpiDataset,
+        tudinDataset,
         kpiSummary,
         divisionFilter,
         selectedPeriod,
@@ -139,6 +145,7 @@ export function OverviewDashboardPage({
       supportKpiDataset,
       qadKpiDataset,
       supervisorKpiDataset,
+      tudinDataset,
       kpiSummary,
       divisionFilter,
       selectedPeriod,
@@ -911,6 +918,36 @@ export function OverviewDashboardPage({
             )}
           </div>
         </div>
+
+        {/* Live Tudin & Tusift Summary Strip */}
+        <button
+          type="button"
+          onClick={() => onOpenLiveView('tudin-tushift')}
+          className="w-full text-left bg-white border border-slate-200 hover:border-indigo-300 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all hover:shadow-xs"
+        >
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-sm font-semibold text-slate-900">
+                Rekap Tudin &amp; Tusift (Januari – November 2026)
+              </span>
+              {resume.tudin.available && resume.tudin.uniqueViolationPersonnel > 0 && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-50 border border-rose-200 text-rose-800 text-[11px] font-semibold">
+                  <AlertTriangle className="h-3 w-3 text-rose-600" aria-hidden="true" />
+                  {resume.tudin.uniqueViolationPersonnel} org &gt; 2x
+                </span>
+              )}
+            </div>
+            <p className="text-xs text-slate-600 font-mono tabular-nums">
+              {resume.tudin.available
+                ? `${resume.tudin.monthsCount} bulan aktif · ${resume.tudin.totalSubmissions} entri form (Tudin ${resume.tudin.tudinCount} · Tusift ${resume.tudin.tusiftCount}) · ${resume.tudin.totalViolationCases} kasus melebihi batas 2x`
+                : 'Menunggu sinkronisasi 11 file folder Google Drive Tudin & Tusift...'}
+            </p>
+          </div>
+          <span className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 shrink-0">
+            <span>Buka Rekap Tudin Tushift</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </span>
+        </button>
       </section>
 
       {/* 6. PRESERVED AT BOTTOM: Direct Access to 4 Divisions & Sub-menus */}

@@ -39,7 +39,8 @@ export type AppView =
   | 'kpi-qad'
   | 'pnp-list'
   | 'sisa-cuti'
-  | 'kelengkapan-sdm';
+  | 'kelengkapan-sdm'
+  | 'tudin-tushift';
 
 interface SidebarProps {
   activeView: AppView;
@@ -187,7 +188,9 @@ export function Sidebar({
               const isActive =
                 activeView === mod.id ||
                 (mod.id === 'performance' && isKpiViewActive) ||
-                (mod.id === 'attendance' && activeView === 'sisa-cuti') ||
+                (mod.id === 'attendance' &&
+                  (activeView === 'sisa-cuti' ||
+                    activeView === 'tudin-tushift')) ||
                 (mod.id === 'divisions' &&
                   (activeView === 'kelengkapan-sdm' ||
                     activeView === 'pnp-list'));

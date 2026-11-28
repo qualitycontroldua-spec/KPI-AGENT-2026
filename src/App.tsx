@@ -54,6 +54,10 @@ import {
   SdmSheetDataset,
   fetchKelengkapanSdmSheets,
 } from './services/sdmSheetParser';
+import {
+  TudinTusifDataset,
+  fetchTudinTusifSheets,
+} from './services/tudinTusifParser';
 import { MODULE_THEMES } from './data/moduleThemes';
 import {
   OwnerSession,
@@ -67,6 +71,7 @@ import { DivisionKpiDashboardView } from './components/DivisionKpiDashboardView'
 import { KelengkapanSdmDashboardView } from './components/KelengkapanSdmDashboardView';
 import { PnpDashboardView } from './components/PnpDashboardView';
 import { RekapCutiDashboardView } from './components/RekapCutiDashboardView';
+import { TudinTusifDashboardView } from './components/TudinTusifDashboardView';
 import { GlobalFilterBar } from './components/GlobalFilterBar';
 import { KpiAgentDashboardView } from './components/KpiAgentDashboardView';
 import { OwnerAuthModal } from './components/OwnerAuthModal';
@@ -183,6 +188,15 @@ export default function App() {
   const [loadingSdmSheet, setLoadingSdmSheet] = useState(false);
   const [sdmSheetError, setSdmSheetError] = useState<string | null>(null);
   const [sdmLastSyncedAt, setSdmLastSyncedAt] = useState<string | null>(null);
+
+  const [tudinDataset, setTudinDataset] = useState<TudinTusifDataset | null>(
+    null
+  );
+  const [loadingTudinSheet, setLoadingTudinSheet] = useState(false);
+  const [tudinSheetError, setTudinSheetError] = useState<string | null>(null);
+  const [tudinLastSyncedAt, setTudinLastSyncedAt] = useState<string | null>(
+    null
+  );
 
   const [activeView, setActiveView] = useState<AppView>('overview');
   const [kpiAgentTab, setKpiAgentTab] = useState<NavTab>('overview');
@@ -771,6 +785,29 @@ export default function App() {
     }
   }, []);
 
+  const loadTudinSheets = useCallback(async () => {
+    setLoadingTudinSheet(true);
+    setTudinSheetError(null);
+    try {
+      const res = await fetchTudinTusifSheets();
+      setTudinDataset(res.dataset);
+      setTudinLastSyncedAt(
+        new Date().toLocaleTimeString('id-ID', {
+          hour: '2-digit',
+          minute: '2-digit',
+        })
+      );
+    } catch (err) {
+      setTudinSheetError(
+        err instanceof Error
+          ? err.message
+          : 'Gagal memuat data Rekap Tudin & Tusift dari folder Google Drive.'
+      );
+    } finally {
+      setLoadingTudinSheet(false);
+    }
+  }, []);
+
   const refreshAllLiveSheets = useCallback(
     (showToast: boolean) => {
       const target = activeInputRef.current;
@@ -783,6 +820,7 @@ export default function App() {
       loadQadKpiSheet(target);
       loadCutiSheets();
       loadSdmSheets();
+      loadTudinSheets();
     },
     [
       loadFromPublicSheet,
@@ -794,6 +832,7 @@ export default function App() {
       loadQadKpiSheet,
       loadCutiSheets,
       loadSdmSheets,
+      loadTudinSheets,
     ]
   );
 
@@ -995,6 +1034,15 @@ export default function App() {
         setActiveView('kelengkapan-sdm');
         return;
       }
+      if (item.kind === 'tudin-tushift') {
+        setActiveLiveOrigin({
+          source: originSource === 'attendance' ? 'attendance' : 'division',
+          divisionId: division.id,
+          submenuId: item.id,
+        });
+        setActiveView('tudin-tushift');
+        return;
+      }
       setActiveSubmenu({ divisionId: division.id, submenuId: item.id });
       setActiveView('submenu');
     },
@@ -1036,7 +1084,8 @@ export default function App() {
     isKpiChildView ||
     activeView === 'pnp-list' ||
     activeView === 'sisa-cuti' ||
-    activeView === 'kelengkapan-sdm';
+    activeView === 'kelengkapan-sdm' ||
+    activeView === 'tudin-tushift';
 
   const originDivisionName = activeLiveOrigin.divisionId
     ? texts.divisionNames[activeLiveOrigin.divisionId]
@@ -1060,9 +1109,11 @@ export default function App() {
                     ? texts.cutiBreadcrumbName
                     : activeView === 'kelengkapan-sdm'
                       ? texts.sdmBreadcrumbName
-                      : (activeLiveOrigin.submenuId &&
-                          texts.submenuLabels[activeLiveOrigin.submenuId]) ??
-                        texts.pnpBreadcrumbName;
+                      : activeView === 'tudin-tushift'
+                        ? texts.tudinBreadcrumbName
+                        : (activeLiveOrigin.submenuId &&
+                            texts.submenuLabels[activeLiveOrigin.submenuId]) ??
+                          texts.pnpBreadcrumbName;
 
     if (activeLiveOrigin.source === 'overview') {
       return `01. ${texts.moduleTitles.overview} · Ringkasan Live · ${viewName}`;
@@ -1080,6 +1131,13 @@ export default function App() {
           ? `04. ${texts.moduleTitles.attendance}`
           : originDivisionName ?? `04. ${texts.moduleTitles.attendance}`;
       return `${prefix} · Sheet "Resume ALL & Detail Cuti" · ${viewName}`;
+    }
+    if (activeView === 'tudin-tushift') {
+      const prefix =
+        activeLiveOrigin.source === 'attendance'
+          ? `04. ${texts.moduleTitles.attendance}`
+          : originDivisionName ?? `04. ${texts.moduleTitles.attendance}`;
+      return `${prefix} · Folder Drive Jan–Nov (Sheet "Resume" & "Rekap Tudin & Tusift") · ${viewName}`;
     }
     if (activeView === 'pnp-list') {
       return `${originDivisionName ?? texts.moduleTitles.divisions} · Sheet "PNP" · ${viewName}`;
@@ -1147,7 +1205,7 @@ export default function App() {
         ? activeLiveOrigin.source === 'divisions-module'
           ? `05. ${texts.moduleTitles.divisions}`
           : originDivisionName ?? `05. ${texts.moduleTitles.divisions}`
-        : activeView === 'sisa-cuti'
+        : activeView === 'sisa-cuti' || activeView === 'tudin-tushift'
           ? activeLiveOrigin.source === 'attendance'
             ? `04. ${texts.moduleTitles.attendance}`
             : originDivisionName ?? `04. ${texts.moduleTitles.attendance}`
@@ -1181,21 +1239,23 @@ export default function App() {
                 ? texts.kpiQadBreadcrumbName
                 : activeView === 'sisa-cuti'
                   ? texts.cutiBreadcrumbName
-                  : activeView === 'kelengkapan-sdm'
-                    ? texts.sdmBreadcrumbName
-                    : activeView === 'pnp-list'
-                      ? (activeLiveOrigin.submenuId &&
-                          texts.submenuLabels[activeLiveOrigin.submenuId]) ??
-                        texts.pnpBreadcrumbName
-                      : activeView === 'submenu' && resolvedSubmenu
-                        ? texts.submenuLabels[resolvedSubmenu.item.id] ??
-                          resolvedSubmenu.item.label
-                        : activeModuleMeta
-                          ? `${activeModuleMeta.code}. ${
-                              texts.moduleTitles[activeModuleMeta.id] ??
-                              activeModuleMeta.title
-                            }`
-                          : texts.hubBreadcrumbTitle;
+                  : activeView === 'tudin-tushift'
+                    ? texts.tudinBreadcrumbName
+                    : activeView === 'kelengkapan-sdm'
+                      ? texts.sdmBreadcrumbName
+                      : activeView === 'pnp-list'
+                        ? (activeLiveOrigin.submenuId &&
+                            texts.submenuLabels[activeLiveOrigin.submenuId]) ??
+                          texts.pnpBreadcrumbName
+                        : activeView === 'submenu' && resolvedSubmenu
+                          ? texts.submenuLabels[resolvedSubmenu.item.id] ??
+                            resolvedSubmenu.item.label
+                          : activeModuleMeta
+                            ? `${activeModuleMeta.code}. ${
+                                texts.moduleTitles[activeModuleMeta.id] ??
+                                activeModuleMeta.title
+                              }`
+                            : texts.hubBreadcrumbTitle;
 
   const activeDivisionId: DivisionId | null =
     isLiveSheetView &&
@@ -1216,7 +1276,7 @@ export default function App() {
     activeView === 'kpi-support' ||
     activeView === 'kpi-qad'
       ? 'performance'
-      : activeView === 'sisa-cuti'
+      : activeView === 'sisa-cuti' || activeView === 'tudin-tushift'
         ? 'attendance'
         : activeView === 'pnp-list' || activeView === 'kelengkapan-sdm'
           ? 'divisions'
@@ -1237,7 +1297,8 @@ export default function App() {
     loadingSupportKpi ||
     loadingQadKpi ||
     loadingCutiSheet ||
-    loadingSdmSheet;
+    loadingSdmSheet ||
+    loadingTudinSheet;
 
   return (
     <div className="min-h-screen flex bg-slate-100/75 text-slate-900">
@@ -1435,6 +1496,7 @@ export default function App() {
               supportKpiDataset={supportKpiDataset}
               qadKpiDataset={qadKpiDataset}
               supervisorKpiDataset={supervisorKpiDataset}
+              tudinDataset={tudinDataset}
               kpiSummary={summary}
               loadingLiveSheets={anySheetSyncing}
               texts={texts}
@@ -1691,6 +1753,28 @@ export default function App() {
             />
           )}
 
+          {activeView === 'tudin-tushift' && (
+            <TudinTusifDashboardView
+              dataset={tudinDataset}
+              loading={loadingTudinSheet}
+              error={tudinSheetError}
+              selectedPeriod={filters.period}
+              onSelectMonth={handleSelectMonthFromChart}
+              contextEyebrow={liveContextEyebrow}
+              backLabel={liveBackLabel}
+              onBack={handleLiveBack}
+              onOpenAttendance={() => setActiveView('attendance')}
+              onRefresh={loadTudinSheets}
+              texts={texts}
+              isEditMode={effectiveEditMode}
+              onUpdateText={handleUpdateText}
+              lastSyncedAt={tudinLastSyncedAt}
+              isOwnerVerified={Boolean(ownerSession)}
+              onRequireOwner={requestOwnerAction}
+              onRequestOpenSheetUrl={handleRequestOpenSheetUrl}
+            />
+          )}
+
           {activeView === 'kelengkapan-sdm' && (
             <KelengkapanSdmDashboardView
               dataset={sdmDataset}
@@ -1716,6 +1800,15 @@ export default function App() {
               divisionFilter={filters.division}
               savedLinks={savedLinks}
               onSelectSubmenu={handleSelectSubmenu}
+              onOpenTudinTusif={() => {
+                setActiveLiveOrigin({
+                  source: 'attendance',
+                  divisionId: 'support',
+                  submenuId: 'sup-tudin-tushift',
+                });
+                setActiveView('tudin-tushift');
+              }}
+              tudinDataset={tudinDataset}
               texts={texts}
               isEditMode={effectiveEditMode}
               onUpdateModuleTitle={(v) =>

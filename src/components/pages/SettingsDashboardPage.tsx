@@ -29,6 +29,7 @@ import {
 import { DEFAULT_PUBLIC_SHEET_URL } from '../../services/googleSheets';
 import { REKAP_CUTI_SHEET_URL } from '../../services/cutiSheetParser';
 import { KELENGKAPAN_SDM_SHEET_URL } from '../../services/sdmSheetParser';
+import { TUDIN_TUSIF_FOLDER_URL } from '../../services/tudinTusifParser';
 import { GlobalFilterState, SyncCadence } from '../../utils/globalFilterUtils';
 import { maskSpreadsheetUrl } from '../../utils/urlMasking';
 import { EditableText } from '../EditableText';
@@ -229,6 +230,26 @@ export function SettingsDashboardPage({
             </div>
             <p className="font-mono text-[11px] text-slate-500 truncate select-none">
               {maskSpreadsheetUrl(KELENGKAPAN_SDM_SHEET_URL)}
+            </p>
+          </div>
+
+          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200/80 space-y-1.5 text-xs">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-medium text-slate-700">
+                Folder Google Drive Rekap Tudin &amp; Tusift (Januari – November 2026)
+              </span>
+              <button
+                type="button"
+                onClick={() => onRequestOpenSheetUrl(TUDIN_TUSIF_FOLDER_URL)}
+                className="inline-flex items-center gap-1 text-indigo-700 font-medium hover:underline"
+              >
+                {!ownerSession && <Lock className="h-3 w-3" aria-hidden="true" />}
+                <span>Buka Folder</span>
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              </button>
+            </div>
+            <p className="font-mono text-[11px] text-slate-500 truncate select-none">
+              {maskSpreadsheetUrl(TUDIN_TUSIF_FOLDER_URL)}
             </p>
           </div>
 
@@ -551,9 +572,11 @@ export function SettingsDashboardPage({
                               ? 'Terhubung permanen ke Sheet "KPI_QAD"'
                               : item.kind === 'sisa-cuti'
                                 ? 'Terhubung permanen ke Sheet "Resume ALL" & "Detail Cuti Fresh 2026"'
-                                : item.kind === 'kelengkapan-sdm'
-                                  ? 'Terhubung permanen ke Sheet "FORMAT CREATE NIK" & Tabel Referensi'
-                                  : 'Terhubung permanen ke Sheet "PNP"';
+                                : item.kind === 'tudin-tushift'
+                                  ? 'Terhubung permanen ke 11 File Drive (Sheet "Resume" & "Rekap Tudin & Tusift")'
+                                  : item.kind === 'kelengkapan-sdm'
+                                    ? 'Terhubung permanen ke Sheet "FORMAT CREATE NIK" & Tabel Referensi'
+                                    : 'Terhubung permanen ke Sheet "PNP"';
 
                 return (
                   <tr key={item.id} className="hover:bg-slate-50/70">

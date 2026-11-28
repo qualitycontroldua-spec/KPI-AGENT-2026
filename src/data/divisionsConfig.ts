@@ -19,6 +19,7 @@ export type SubmenuKind =
   | 'pnp-list'
   | 'sisa-cuti'
   | 'kelengkapan-sdm'
+  | 'tudin-tushift'
   | 'kpi-division'
   | 'workspace';
 
@@ -61,7 +62,8 @@ export function isLiveBuiltInSubmenu(item: SubmenuItem): boolean {
     item.kind === 'kpi-supervisor' ||
     item.kind === 'pnp-list' ||
     item.kind === 'sisa-cuti' ||
-    item.kind === 'kelengkapan-sdm'
+    item.kind === 'kelengkapan-sdm' ||
+    item.kind === 'tudin-tushift'
   );
 }
 
@@ -180,7 +182,7 @@ export const DIVISIONS_CONFIG: DivisionConfig[] = [
     name: 'Support',
     shortName: 'Support',
     items: [
-      { id: 'sup-tudin-tushift', label: 'Rekap Tudin Tushift', kind: 'workspace', module: 'attendance', cadence: 'Shift' },
+      { id: 'sup-tudin-tushift', label: 'Rekap Tudin Tushift', kind: 'tudin-tushift', module: 'attendance', cadence: 'Live Shift' },
       { id: 'sup-rekap-absen', label: 'Rekap Absen QC2', kind: 'workspace', module: 'attendance', cadence: 'Monthly' },
       { id: 'sup-sisa-cuti', label: 'Rekap Sisa Cuti', kind: 'sisa-cuti', module: 'attendance', cadence: 'Live Cuti' },
       { id: 'sup-evidence-sdm', label: 'Evidence Report SDM', kind: 'workspace', module: 'divisions', cadence: 'SDM' },

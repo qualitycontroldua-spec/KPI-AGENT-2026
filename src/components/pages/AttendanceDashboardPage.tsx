@@ -1,4 +1,4 @@
-import { CalendarCheck, Clock, FileSpreadsheet, Users } from 'lucide-react';
+import { AlertTriangle, ArrowRight, CalendarCheck, Clock, FileSpreadsheet, Users } from 'lucide-react';
 import {
   DIVISIONS_CONFIG,
   DivisionConfig,
@@ -9,6 +9,7 @@ import {
 } from '../../data/divisionsConfig';
 import { DIVISION_THEMES, MODULE_THEMES } from '../../data/moduleThemes';
 import { DashboardTextConfig } from '../../data/dashboardTextConfig';
+import { TudinTusifDataset } from '../../services/tudinTusifParser';
 import { EditableText } from '../EditableText';
 import { SubmenuModuleGrid } from '../SubmenuModuleGrid';
 
@@ -16,6 +17,8 @@ interface AttendanceDashboardPageProps {
   divisionFilter: 'ALL' | DivisionId;
   savedLinks: Record<string, string>;
   onSelectSubmenu: (division: DivisionConfig, item: SubmenuItem) => void;
+  onOpenTudinTusif?: () => void;
+  tudinDataset?: TudinTusifDataset | null;
   texts: DashboardTextConfig;
   isEditMode: boolean;
   onUpdateModuleTitle: (title: string) => void;
@@ -29,6 +32,8 @@ export function AttendanceDashboardPage({
   divisionFilter,
   savedLinks,
   onSelectSubmenu,
+  onOpenTudinTusif,
+  tudinDataset,
   texts,
   isEditMode,
   onUpdateModuleTitle,
@@ -47,7 +52,11 @@ export function AttendanceDashboardPage({
     ({ item }) => isLiveBuiltInSubmenu(item) || Boolean(savedLinks[item.id])
   ).length;
   const dailyShiftCount = filteredEntries.filter(
-    ({ item }) => item.cadence === 'Daily' || item.cadence === 'Shift'
+    ({ item }) =>
+      item.cadence === 'Daily' ||
+      item.cadence === 'Shift' ||
+      item.cadence === 'Live Shift' ||
+      item.kind === 'tudin-tushift'
   ).length;
   const monthlyCutiCount = filteredEntries.filter(
     ({ item }) =>
@@ -63,7 +72,12 @@ export function AttendanceDashboardPage({
     },
     {
       label: 'Shift & Tukar Dinas (Tudin Tushift)',
-      count: filteredEntries.filter(({ item }) => item.cadence === 'Shift').length,
+      count: filteredEntries.filter(
+        ({ item }) =>
+          item.cadence === 'Shift' ||
+          item.cadence === 'Live Shift' ||
+          item.kind === 'tudin-tushift'
+      ).length,
     },
     {
       label: 'Rekap Absen Bulanan QC2',
@@ -173,10 +187,44 @@ export function AttendanceDashboardPage({
             {connectedCount}/{filteredEntries.length}
           </p>
           <p className="mt-1 text-xs text-slate-500">
-            Siap ditempel link Google Sheets
+            Tudin Tushift &amp; Sisa Cuti Live
           </p>
         </div>
       </div>
+
+      {/* Live Rekap Tudin & Tusift Banner */}
+      {tudinDataset && onOpenTudinTusif && (
+        <section className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold text-indigo-700">
+                Live Folder Drive · Rekap Tudin &amp; Tusift (Jan–Nov 2026)
+              </span>
+              {tudinDataset.totals.uniqueViolationPersonnel > 0 && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-50 border border-rose-200 text-rose-800 text-[11px] font-semibold">
+                  <AlertTriangle className="h-3 w-3 text-rose-600" aria-hidden="true" />
+                  {tudinDataset.totals.uniqueViolationPersonnel} personel melebihi batas 2x
+                </span>
+              )}
+            </div>
+            <p className="text-xs text-slate-600 font-mono tabular-nums">
+              {tudinDataset.totals.totalDetailSubmissions} entri pengajuan (Tudin:{' '}
+              {tudinDataset.totals.totalTudinSubmissions} · Tusift:{' '}
+              {tudinDataset.totals.totalTusiftSubmissions}) ·{' '}
+              {tudinDataset.totals.totalViolationCases} kasus &gt; 2x bulanan
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={onOpenTudinTusif}
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#0f295c] text-white text-xs font-semibold hover:bg-[#173a7d] whitespace-nowrap shrink-0 self-start sm:self-auto"
+          >
+            <span>Buka Rekap Tudin Tushift</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </section>
+      )}
 
       {/* Section Divider */}
       <div className="flex items-center gap-3 pt-1">

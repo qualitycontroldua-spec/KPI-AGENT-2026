@@ -119,6 +119,12 @@ test('Support Kelengkapan data sdm qc2 routes to live kelengkapan-sdm view', () 
   assert.equal(sdm?.item.module, 'divisions');
 });
 
+test('Support Rekap Tudin Tushift routes to live tudin-tushift view', () => {
+  const tudin = findDivisionAndSubmenu('support', 'sup-tudin-tushift');
+  assert.equal(tudin?.item.kind, 'tudin-tushift');
+  assert.equal(tudin?.item.module, 'attendance');
+});
+
 test('All submenu IDs are unique across all divisions', () => {
   const ids = DIVISIONS_CONFIG.flatMap((d) => d.items.map((i) => i.id));
   assert.equal(new Set(ids).size, ids.length);

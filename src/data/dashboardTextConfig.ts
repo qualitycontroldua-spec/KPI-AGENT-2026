@@ -86,6 +86,11 @@ export interface DashboardTextConfig {
   sdmBreadcrumbName: string;
   sdmSectionTitle: string;
   sdmSectionSubtitle: string;
+
+  // Rekap Tudin & Tusift Dashboard
+  tudinBreadcrumbName: string;
+  tudinSectionTitle: string;
+  tudinSectionSubtitle: string;
 }
 
 function buildDefaultSubmenuLabels(): Record<string, string> {
@@ -207,6 +212,11 @@ export function createDefaultDashboardTextConfig(): DashboardTextConfig {
     sdmSectionTitle: 'Kelengkapan Data SDM QC2 & Create NIK',
     sdmSectionSubtitle:
       'Monitoring kelengkapan dokumen identitas (KTP, KK, NPWP), BPJS Kesehatan & Jamsostek, pendidikan, serta rekening payroll seluruh personel QC2 dari sheet "FORMAT CREATE NIK".',
+
+    tudinBreadcrumbName: 'Rekap Tudin Tushift',
+    tudinSectionTitle: 'Rekap Tudin & Tusift QC2 (Januari – November 2026)',
+    tudinSectionSubtitle:
+      'Monitoring pengajuan Tukar Dinas (Tudin) & Tukar Shift (Tusift) dari sheet "Resume" dan "Rekap Tudin & Tusift" seluruh bulan dengan penandaan otomatis batas maksimal 2x per kategori.',
   };
 }
 
@@ -445,6 +455,19 @@ export function mergeDashboardTextConfig(
     sdmSectionSubtitle: pickString(
       raw.sdmSectionSubtitle,
       defaults.sdmSectionSubtitle
+    ),
+
+    tudinBreadcrumbName: pickString(
+      raw.tudinBreadcrumbName,
+      defaults.tudinBreadcrumbName
+    ),
+    tudinSectionTitle: pickString(
+      raw.tudinSectionTitle,
+      defaults.tudinSectionTitle
+    ),
+    tudinSectionSubtitle: pickString(
+      raw.tudinSectionSubtitle,
+      defaults.tudinSectionSubtitle
     ),
   };
 }
