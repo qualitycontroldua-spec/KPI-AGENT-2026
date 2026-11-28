@@ -31,16 +31,16 @@ test('DIVISIONS_CONFIG has 4 divisions with exact submenu counts matching Activi
     DIVISIONS_CONFIG.map((division) => [division.id, division.items.length])
   );
   assert.deepEqual(counts, {
-    supervisor: 12,
-    'team-leader': 15,
-    support: 15,
+    supervisor: 14,
+    'team-leader': 16,
+    support: 17,
     qad: 12,
   });
 });
 
-test('All 54 submenus are distributed across analytics modules 02-06', () => {
+test('All 59 submenus are distributed across analytics modules 02-06', () => {
   const total = getAllSubmenus().length;
-  assert.equal(total, 54);
+  assert.equal(total, 59);
   const moduleSum =
     getSubmenusByModule('activity').length +
     getSubmenusByModule('performance').length +
@@ -50,7 +50,7 @@ test('All 54 submenus are distributed across analytics modules 02-06', () => {
   assert.equal(moduleSum, total);
 });
 
-test('Team Leader KPI dropdown ONLY contains KPI Agent Overview and KPI Agent Detail (no Support/QAD/PNP)', () => {
+test('Team Leader KPI dropdown contains KPI Leader, KPI Agent Overview, and KPI Agent Detail (no Support/QAD/Supervisor/PNP)', () => {
   const tl = DIVISIONS_CONFIG.find((d) => d.id === 'team-leader');
   assert.ok(tl);
   const tlDropdownItems = tl.items.filter(
@@ -58,7 +58,11 @@ test('Team Leader KPI dropdown ONLY contains KPI Agent Overview and KPI Agent De
   );
   assert.deepEqual(
     tlDropdownItems.map((i) => `${i.id}:${i.kind}`),
-    ['tl-kpi-agent-2026:kpi-agent', 'tl-agent-2026:agent-list']
+    [
+      'tl-kpi-leader:kpi-team-leader',
+      'tl-kpi-agent-2026:kpi-agent',
+      'tl-agent-2026:agent-list',
+    ]
   );
 
   const tlPnp = findDivisionAndSubmenu('team-leader', 'tl-pnp');
@@ -66,7 +70,7 @@ test('Team Leader KPI dropdown ONLY contains KPI Agent Overview and KPI Agent De
   assert.equal(tlPnp?.item.parentGroup, undefined);
 });
 
-test('Supervisor and Support KPI 2026 dropdowns include all 4 separated KPIs and division PnP menus', () => {
+test('Supervisor and Support KPI 2026 dropdowns include all 6 separated KPIs and division PnP menus', () => {
   for (const [divId, group] of [
     ['supervisor', 'supervisor-kpi'],
     ['support', 'support-kpi'],
@@ -76,7 +80,14 @@ test('Supervisor and Support KPI 2026 dropdowns include all 4 separated KPIs and
     const kpis = div.items.filter((i) => i.parentGroup === group);
     assert.deepEqual(
       kpis.map((i) => i.kind),
-      ['kpi-agent', 'agent-list', 'kpi-support', 'kpi-qad']
+      [
+        'kpi-supervisor',
+        'kpi-team-leader',
+        'kpi-agent',
+        'agent-list',
+        'kpi-support',
+        'kpi-qad',
+      ]
     );
     const pnp = div.items.find((i) => i.kind === 'pnp-list');
     assert.ok(pnp);

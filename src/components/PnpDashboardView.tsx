@@ -5,6 +5,7 @@ import {
   BarChart3,
   CheckCircle2,
   Download,
+  Lock,
   RefreshCw,
   Search,
   Users,
@@ -34,6 +35,8 @@ interface PnpDashboardViewProps {
     value: DashboardTextConfig[K]
   ) => void;
   lastSyncedAt: string | null;
+  isOwnerVerified: boolean;
+  onRequireOwner: (reason: string, action: () => void) => void;
 }
 
 type PnpSortKey = 'no' | 'score-desc' | 'score-asc' | 'name';
@@ -54,6 +57,8 @@ export function PnpDashboardView({
   isEditMode,
   onUpdateText,
   lastSyncedAt,
+  isOwnerVerified,
+  onRequireOwner,
 }: PnpDashboardViewProps) {
   const [selectedPosition, setSelectedPosition] = useState<string>('ALL');
   const [selectedSuperior, setSelectedSuperior] = useState<string>('ALL');
@@ -180,64 +185,69 @@ export function PnpDashboardView({
 
   const handleExportCsv = () => {
     if (filteredRecords.length === 0 || !dataset) return;
-    const escapeCell = (val: string) =>
-      val.includes(',') || val.includes('"') || val.includes('\n')
-        ? `"${val.replace(/"/g, '""')}"`
-        : val;
+    onRequireOwner(
+      'Export CSV hanya dapat dilakukan oleh admin / pemilik email dashboard.',
+      () => {
+        const escapeCell = (val: string) =>
+          val.includes(',') || val.includes('"') || val.includes('\n')
+            ? `"${val.replace(/"/g, '""')}"`
+            : val;
 
-    const headers = isSingleMonth
-      ? ['NO', 'NAMA', 'ATASAN', 'POSISI', 'BULAN', 'SKOR_PNP', 'NILAI', 'RATA_RATA_YTD']
-      : [
-          'NO',
-          'NAMA',
-          'ATASAN',
-          'POSISI',
-          ...dataset.availableMonths,
-          'RATA_RATA',
-          'LULUS',
-          'PERSENTASE_LULUS',
-        ];
+        const headers = isSingleMonth
+          ? ['NO', 'NAMA', 'ATASAN', 'POSISI', 'BULAN', 'SKOR_PNP', 'NILAI', 'RATA_RATA_YTD']
+          : [
+              'NO',
+              'NAMA',
+              'ATASAN',
+              'POSISI',
+              ...dataset.availableMonths,
+              'RATA_RATA',
+              'LULUS',
+              'PERSENTASE_LULUS',
+            ];
 
-    const rows = filteredRecords.map((r) => {
-      if (isSingleMonth) {
-        const m = r.months[selectedPeriod];
-        return [
-          String(r.no),
-          r.nama,
-          r.atasan,
-          r.posisi,
-          selectedPeriod,
-          m?.scoreRaw ?? '',
-          m?.nilaiRaw ?? '',
-          r.avgScore !== null ? String(r.avgScore) : '',
-        ];
+        const rows = filteredRecords.map((r) => {
+          if (isSingleMonth) {
+            const m = r.months[selectedPeriod];
+            return [
+              String(r.no),
+              r.nama,
+              r.atasan,
+              r.posisi,
+              selectedPeriod,
+              m?.scoreRaw ?? '',
+              m?.nilaiRaw ?? '',
+              r.avgScore !== null ? String(r.avgScore) : '',
+            ];
+          }
+          return [
+            String(r.no),
+            r.nama,
+            r.atasan,
+            r.posisi,
+            ...dataset.availableMonths.map((m) => r.months[m]?.scoreRaw ?? ''),
+            r.avgScore !== null ? String(r.avgScore) : '',
+            `${r.passCount}/${r.filledMonthsCount}`,
+            r.passRate !== null ? `${r.passRate}%` : '',
+          ];
+        });
+
+        const csv = [
+          headers.map(escapeCell).join(','),
+          ...rows.map((row) => row.map(escapeCell).join(',')),
+        ].join('\n');
+
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = isSingleMonth
+          ? `pnp-${selectedPeriod.toLowerCase()}-2026.csv`
+          : 'pnp-rekap-2026.csv';
+        link.click();
+        URL.revokeObjectURL(url);
       }
-      return [
-        String(r.no),
-        r.nama,
-        r.atasan,
-        r.posisi,
-        ...dataset.availableMonths.map((m) => r.months[m]?.scoreRaw ?? ''),
-        r.avgScore !== null ? String(r.avgScore) : '',
-        `${r.passCount}/${r.filledMonthsCount}`,
-        r.passRate !== null ? `${r.passRate}%` : '',
-      ];
-    });
-
-    const csv = [
-      headers.map(escapeCell).join(','),
-      ...rows.map((row) => row.map(escapeCell).join(',')),
-    ].join('\n');
-
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = isSingleMonth
-      ? `pnp-${selectedPeriod.toLowerCase()}-2026.csv`
-      : 'pnp-rekap-2026.csv';
-    link.click();
-    URL.revokeObjectURL(url);
+    );
   };
 
   return (
@@ -712,6 +722,9 @@ export function PnpDashboardView({
                   onClick={handleExportCsv}
                   className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50"
                 >
+                  {!isOwnerVerified && (
+                    <Lock className="h-3 w-3 text-slate-400" aria-hidden="true" />
+                  )}
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Export CSV</span>
                 </button>

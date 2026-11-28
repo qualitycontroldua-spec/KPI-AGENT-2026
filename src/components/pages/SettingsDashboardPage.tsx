@@ -30,6 +30,7 @@ import { DEFAULT_PUBLIC_SHEET_URL } from '../../services/googleSheets';
 import { REKAP_CUTI_SHEET_URL } from '../../services/cutiSheetParser';
 import { KELENGKAPAN_SDM_SHEET_URL } from '../../services/sdmSheetParser';
 import { GlobalFilterState, SyncCadence } from '../../utils/globalFilterUtils';
+import { maskSpreadsheetUrl } from '../../utils/urlMasking';
 import { EditableText } from '../EditableText';
 
 interface SettingsDashboardPageProps {
@@ -53,6 +54,8 @@ interface SettingsDashboardPageProps {
   onResetTexts: () => void;
   onUpdateModuleTitle: (title: string) => void;
   onUpdateModuleSubtitle: (subtitle: string) => void;
+  onRequireOwner: (reason: string, action: () => void) => void;
+  onRequestOpenSheetUrl: (url: string) => void;
 }
 
 export function SettingsDashboardPage({
@@ -71,10 +74,13 @@ export function SettingsDashboardPage({
   onResetTexts,
   onUpdateModuleTitle,
   onUpdateModuleSubtitle,
+  onRequireOwner,
+  onRequestOpenSheetUrl,
 }: SettingsDashboardPageProps) {
   const [search, setSearch] = useState('');
   const [divFilter, setDivFilter] = useState<'ALL' | DivisionId>('ALL');
   const [draftUrls, setDraftUrls] = useState<Record<string, string>>({});
+  const [editingLinkRows, setEditingLinkRows] = useState<Record<string, boolean>>({});
   const [ownerEmailInput, setOwnerEmailInput] = useState('');
   const [ownerCodeInput, setOwnerCodeInput] = useState('');
   const [ownerAuthError, setOwnerAuthError] = useState<string | null>(null);
@@ -101,7 +107,13 @@ export function SettingsDashboardPage({
     try {
       const parsed = new URL(raw);
       if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return;
-      onSaveSubmenuUrl(submenuId, raw);
+      onRequireOwner(
+        'Menyimpan link Google Spreadsheet hanya dapat dilakukan oleh pemilik / admin dashboard.',
+        () => {
+          onSaveSubmenuUrl(submenuId, raw);
+          setEditingLinkRows((prev) => ({ ...prev, [submenuId]: false }));
+        }
+      );
     } catch {
       // Ignore malformed URL
     }
@@ -165,18 +177,18 @@ export function SettingsDashboardPage({
               <span className="font-medium text-slate-700">
                 Google Sheet KPI &amp; PNP 2026
               </span>
-              <a
-                href={DEFAULT_PUBLIC_SHEET_URL}
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="button"
+                onClick={() => onRequestOpenSheetUrl(DEFAULT_PUBLIC_SHEET_URL)}
                 className="inline-flex items-center gap-1 text-blue-700 font-medium hover:underline"
               >
+                {!ownerSession && <Lock className="h-3 w-3" aria-hidden="true" />}
                 <span>Buka Sheet</span>
                 <ExternalLink className="h-3 w-3" aria-hidden="true" />
-              </a>
+              </button>
             </div>
-            <p className="font-mono text-[11px] text-slate-500 truncate">
-              {DEFAULT_PUBLIC_SHEET_URL}
+            <p className="font-mono text-[11px] text-slate-500 truncate select-none">
+              {maskSpreadsheetUrl(DEFAULT_PUBLIC_SHEET_URL)}
             </p>
           </div>
 
@@ -185,18 +197,18 @@ export function SettingsDashboardPage({
               <span className="font-medium text-slate-700">
                 Google Sheet Rekap Sisa Cuti 2026 (Resume ALL &amp; Detail Cuti)
               </span>
-              <a
-                href={REKAP_CUTI_SHEET_URL}
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="button"
+                onClick={() => onRequestOpenSheetUrl(REKAP_CUTI_SHEET_URL)}
                 className="inline-flex items-center gap-1 text-indigo-700 font-medium hover:underline"
               >
+                {!ownerSession && <Lock className="h-3 w-3" aria-hidden="true" />}
                 <span>Buka Sheet</span>
                 <ExternalLink className="h-3 w-3" aria-hidden="true" />
-              </a>
+              </button>
             </div>
-            <p className="font-mono text-[11px] text-slate-500 truncate">
-              {REKAP_CUTI_SHEET_URL}
+            <p className="font-mono text-[11px] text-slate-500 truncate select-none">
+              {maskSpreadsheetUrl(REKAP_CUTI_SHEET_URL)}
             </p>
           </div>
 
@@ -205,18 +217,18 @@ export function SettingsDashboardPage({
               <span className="font-medium text-slate-800">
                 Google Sheet Kelengkapan Data SDM QC2 / Create NIK
               </span>
-              <a
-                href={KELENGKAPAN_SDM_SHEET_URL}
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="button"
+                onClick={() => onRequestOpenSheetUrl(KELENGKAPAN_SDM_SHEET_URL)}
                 className="inline-flex items-center gap-1 text-rose-700 font-medium hover:underline"
               >
+                {!ownerSession && <Lock className="h-3 w-3" aria-hidden="true" />}
                 <span>Buka Sheet</span>
                 <ExternalLink className="h-3 w-3" aria-hidden="true" />
-              </a>
+              </button>
             </div>
-            <p className="font-mono text-[11px] text-slate-500 truncate">
-              {KELENGKAPAN_SDM_SHEET_URL}
+            <p className="font-mono text-[11px] text-slate-500 truncate select-none">
+              {maskSpreadsheetUrl(KELENGKAPAN_SDM_SHEET_URL)}
             </p>
           </div>
 
@@ -521,22 +533,27 @@ export function SettingsDashboardPage({
                 const label = texts.submenuLabels[item.id] ?? item.label;
                 const isLiveBuiltIn = isLiveBuiltInSubmenu(item);
                 const savedUrl = savedLinks[item.id] ?? '';
-                const inputVal = draftUrls[item.id] ?? savedUrl;
+                const isEditingThisRow = Boolean(editingLinkRows[item.id]);
+                const inputVal = draftUrls[item.id] ?? '';
 
                 const liveSheetLabel =
-                  item.kind === 'kpi-agent'
-                    ? 'Terhubung permanen ke Sheet "KPI_AGENT_OVERVIEW"'
-                    : item.kind === 'agent-list'
-                      ? 'Terhubung permanen ke Sheet "KPI_AGENT_DETAIL"'
-                      : item.kind === 'kpi-support'
-                        ? 'Terhubung permanen ke Sheet "KPI_SUPPORT"'
-                        : item.kind === 'kpi-qad'
-                          ? 'Terhubung permanen ke Sheet "KPI_QAD"'
-                          : item.kind === 'sisa-cuti'
-                            ? 'Terhubung permanen ke Sheet "Resume ALL" & "Detail Cuti Fresh 2026"'
-                            : item.kind === 'kelengkapan-sdm'
-                              ? 'Terhubung permanen ke Sheet "FORMAT CREATE NIK" & Tabel Referensi'
-                              : 'Terhubung permanen ke Sheet "PNP"';
+                  item.kind === 'kpi-supervisor'
+                    ? 'Terhubung permanen ke Sheet "KPI_SUPERVISOR"'
+                    : item.kind === 'kpi-team-leader'
+                      ? 'Terhubung permanen ke Sheet "KPI_TEAM_LEADER"'
+                      : item.kind === 'kpi-agent'
+                        ? 'Terhubung permanen ke Sheet "KPI_AGENT_OVERVIEW"'
+                        : item.kind === 'agent-list'
+                          ? 'Terhubung permanen ke Sheet "KPI_AGENT_DETAIL"'
+                          : item.kind === 'kpi-support'
+                            ? 'Terhubung permanen ke Sheet "KPI_SUPPORT"'
+                            : item.kind === 'kpi-qad'
+                              ? 'Terhubung permanen ke Sheet "KPI_QAD"'
+                              : item.kind === 'sisa-cuti'
+                                ? 'Terhubung permanen ke Sheet "Resume ALL" & "Detail Cuti Fresh 2026"'
+                                : item.kind === 'kelengkapan-sdm'
+                                  ? 'Terhubung permanen ke Sheet "FORMAT CREATE NIK" & Tabel Referensi'
+                                  : 'Terhubung permanen ke Sheet "PNP"';
 
                 return (
                   <tr key={item.id} className="hover:bg-slate-50/70">
@@ -551,6 +568,12 @@ export function SettingsDashboardPage({
                         <span className="font-mono text-[11px] text-blue-700">
                           {liveSheetLabel}
                         </span>
+                      ) : savedUrl && !isEditingThisRow ? (
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="font-mono text-[11px] text-slate-600 truncate select-none">
+                            {maskSpreadsheetUrl(savedUrl)}
+                          </span>
+                        </div>
                       ) : (
                         <input
                           type="url"
@@ -570,29 +593,84 @@ export function SettingsDashboardPage({
                     <td className="py-2 px-4 text-right whitespace-nowrap">
                       {isLiveBuiltIn ? (
                         <span className="text-emerald-700 font-medium">Aktif</span>
+                      ) : savedUrl && !isEditingThisRow ? (
+                        <div className="inline-flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => onRequestOpenSheetUrl(savedUrl)}
+                            className="inline-flex items-center gap-1 h-7 px-2.5 rounded border border-slate-200 bg-white text-slate-700 font-medium hover:bg-slate-50"
+                          >
+                            {!ownerSession && (
+                              <Lock className="h-3 w-3" aria-hidden="true" />
+                            )}
+                            <span>Buka</span>
+                            <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onRequireOwner(
+                                'Mengubah link Google Spreadsheet hanya dapat dilakukan oleh pemilik / admin dashboard.',
+                                () => {
+                                  setDraftUrls((prev) => ({
+                                    ...prev,
+                                    [item.id]: '',
+                                  }));
+                                  setEditingLinkRows((prev) => ({
+                                    ...prev,
+                                    [item.id]: true,
+                                  }));
+                                }
+                              )
+                            }
+                            className="h-7 px-2 rounded border border-slate-200 text-slate-600 hover:bg-slate-50"
+                          >
+                            Ubah
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onRequireOwner(
+                                'Menghapus link Google Spreadsheet hanya dapat dilakukan oleh pemilik / admin dashboard.',
+                                () => {
+                                  setDraftUrls((prev) => ({
+                                    ...prev,
+                                    [item.id]: '',
+                                  }));
+                                  onRemoveSubmenuUrl(item.id);
+                                }
+                              )
+                            }
+                            aria-label={`Hapus link ${label}`}
+                            className="h-7 px-2 rounded border border-slate-200 text-slate-500 hover:text-red-700 hover:bg-red-50"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        </div>
                       ) : (
                         <div className="inline-flex items-center gap-1.5">
                           <button
                             type="button"
                             onClick={() => handleSaveRow(item.id)}
-                            className="h-7 px-2.5 rounded bg-blue-600 text-white font-medium hover:bg-blue-700"
+                            className="inline-flex items-center gap-1 h-7 px-2.5 rounded bg-blue-600 text-white font-medium hover:bg-blue-700"
                           >
-                            Simpan
+                            {!ownerSession && (
+                              <Lock className="h-3 w-3" aria-hidden="true" />
+                            )}
+                            <span>Simpan</span>
                           </button>
-                          {savedUrl && (
+                          {savedUrl && isEditingThisRow && (
                             <button
                               type="button"
-                              onClick={() => {
-                                setDraftUrls((prev) => ({
+                              onClick={() =>
+                                setEditingLinkRows((prev) => ({
                                   ...prev,
-                                  [item.id]: '',
-                                }));
-                                onRemoveSubmenuUrl(item.id);
-                              }}
-                              aria-label={`Hapus link ${label}`}
-                              className="h-7 px-2 rounded border border-slate-200 text-slate-500 hover:text-red-700 hover:bg-red-50"
+                                  [item.id]: false,
+                                }))
+                              }
+                              className="h-7 px-2 rounded border border-slate-200 text-slate-600 hover:bg-slate-50"
                             >
-                              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                              Batal
                             </button>
                           )}
                         </div>

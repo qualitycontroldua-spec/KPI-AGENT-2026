@@ -35,6 +35,8 @@ interface PerformanceDashboardPageProps {
   onUpdatePerformanceKpiLabel: (label: string) => void;
   onUpdateSubmenuLabel: (submenuId: string, label: string) => void;
   lastSyncedAt: string | null;
+  isOwnerVerified: boolean;
+  onRequestOpenSheetUrl: (url: string) => void;
 }
 
 export function PerformanceDashboardPage({
@@ -48,6 +50,8 @@ export function PerformanceDashboardPage({
   onUpdatePerformanceKpiLabel,
   onUpdateSubmenuLabel,
   lastSyncedAt,
+  isOwnerVerified,
+  onRequestOpenSheetUrl,
 }: PerformanceDashboardPageProps) {
   const [perfKpiDropdownOpen, setPerfKpiDropdownOpen] = useState(false);
 
@@ -63,6 +67,18 @@ export function PerformanceDashboardPage({
   );
 
   // Choose canonical KPI dropdown entries according to divisionFilter (NEVER includes PNP!)
+  const kpiSupervisorMatch =
+    divisionFilter === 'support'
+      ? findDivisionAndSubmenu('support', 'sup-kpi-supervisor')
+      : findDivisionAndSubmenu('supervisor', 'spv-kpi-supervisor');
+
+  const kpiLeaderMatch =
+    divisionFilter === 'supervisor'
+      ? findDivisionAndSubmenu('supervisor', 'spv-kpi-leader')
+      : divisionFilter === 'support'
+        ? findDivisionAndSubmenu('support', 'sup-kpi-leader')
+        : findDivisionAndSubmenu('team-leader', 'tl-kpi-leader');
+
   const kpiAgentOverviewMatch =
     divisionFilter === 'supervisor'
       ? findDivisionAndSubmenu('supervisor', 'spv-kpi-agent-overview')
@@ -87,14 +103,30 @@ export function PerformanceDashboardPage({
       ? findDivisionAndSubmenu('supervisor', 'spv-kpi-qad')
       : findDivisionAndSubmenu('support', 'sup-kpi-qad');
 
-  // Team Leader ONLY gets KPI Agent Overview + KPI Agent Detail
-  // Supervisor, Support, and ALL get all 4 separated KPIs (never PNP!)
+  // Team Leader ONLY gets KPI Leader + KPI Agent Overview + KPI Agent Detail
+  // Supervisor, Support, and ALL get all 6 separated KPIs (never PNP!)
   const showDivisionKpis =
     divisionFilter === 'ALL' ||
     divisionFilter === 'supervisor' ||
     divisionFilter === 'support';
 
   const dropdownKpiItems = [
+    showDivisionKpis && kpiSupervisorMatch
+      ? {
+          match: kpiSupervisorMatch,
+          sheetTag: 'KPI_SUPERVISOR',
+          desc: 'Pencapaian KPI Supervisor QC2 (Attendance, Pemenuhan KPI, Kualitas Team, & Improvement Project).',
+          primary: false,
+        }
+      : null,
+    kpiLeaderMatch
+      ? {
+          match: kpiLeaderMatch,
+          sheetTag: 'KPI_TEAM_LEADER',
+          desc: 'Pencapaian KPI individual Team Leader QC2 (Attendance, Target Harian, Quality Score, & Coaching Team).',
+          primary: false,
+        }
+      : null,
     kpiAgentOverviewMatch
       ? {
           match: kpiAgentOverviewMatch,
@@ -272,10 +304,10 @@ export function PerformanceDashboardPage({
             <div className="space-y-0.5 min-w-0 flex-1">
               <p className="text-xs font-medium text-slate-500">
                 {divisionFilter === 'team-leader'
-                  ? `${texts.divisionNames['team-leader']} · Khusus KPI Agent (2 Sheet)`
+                  ? `${texts.divisionNames['team-leader']} · KPI Leader & KPI Agent (${dropdownKpiItems.length} Sheet)`
                   : divisionFilter === 'ALL'
-                    ? 'Seluruh Divisi · 4 Sheet KPI Terpisah'
-                    : `${texts.divisionNames[divisionFilter]} · 4 Sheet KPI Terpisah`}
+                    ? `Seluruh Divisi · ${dropdownKpiItems.length} Sheet KPI Terpisah`
+                    : `${texts.divisionNames[divisionFilter]} · ${dropdownKpiItems.length} Sheet KPI Terpisah`}
               </p>
               <div className="flex items-center gap-2">
                 {isEditMode ? (
@@ -475,6 +507,8 @@ export function PerformanceDashboardPage({
         isEditMode={isEditMode}
         onUpdateSubmenuLabel={onUpdateSubmenuLabel}
         moduleId="performance"
+        isOwnerVerified={isOwnerVerified}
+        onRequestOpenSheetUrl={onRequestOpenSheetUrl}
       />
     </div>
   );

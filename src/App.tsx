@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Check,
+  Lock,
   Menu,
   Pencil,
   RefreshCw,
@@ -68,8 +69,10 @@ import { PnpDashboardView } from './components/PnpDashboardView';
 import { RekapCutiDashboardView } from './components/RekapCutiDashboardView';
 import { GlobalFilterBar } from './components/GlobalFilterBar';
 import { KpiAgentDashboardView } from './components/KpiAgentDashboardView';
+import { OwnerAuthModal } from './components/OwnerAuthModal';
 import { AppView, NavTab, Sidebar } from './components/Sidebar';
 import { SubmenuWorkspaceView } from './components/SubmenuWorkspaceView';
+import { openProtectedUrl } from './utils/urlMasking';
 import {
   OverviewDashboardPage,
   OverviewLiveTarget,
@@ -136,6 +139,26 @@ export default function App() {
   const [pnpSheetError, setPnpSheetError] = useState<string | null>(null);
   const [pnpLastSyncedAt, setPnpLastSyncedAt] = useState<string | null>(null);
 
+  const [teamLeaderKpiDataset, setTeamLeaderKpiDataset] =
+    useState<DivisionKpiDataset | null>(null);
+  const [loadingTeamLeaderKpi, setLoadingTeamLeaderKpi] = useState(false);
+  const [teamLeaderKpiError, setTeamLeaderKpiError] = useState<string | null>(
+    null
+  );
+  const [teamLeaderLastSyncedAt, setTeamLeaderLastSyncedAt] = useState<
+    string | null
+  >(null);
+
+  const [supervisorKpiDataset, setSupervisorKpiDataset] =
+    useState<DivisionKpiDataset | null>(null);
+  const [loadingSupervisorKpi, setLoadingSupervisorKpi] = useState(false);
+  const [supervisorKpiError, setSupervisorKpiError] = useState<string | null>(
+    null
+  );
+  const [supervisorLastSyncedAt, setSupervisorLastSyncedAt] = useState<
+    string | null
+  >(null);
+
   const [supportKpiDataset, setSupportKpiDataset] =
     useState<DivisionKpiDataset | null>(null);
   const [loadingSupportKpi, setLoadingSupportKpi] = useState(false);
@@ -176,7 +199,7 @@ export default function App() {
     Record<DivisionId, boolean>
   >({
     supervisor: false,
-    'team-leader': true,
+    'team-leader': false,
     support: false,
     qad: false,
   });
@@ -187,6 +210,15 @@ export default function App() {
   const [ownerSession, setOwnerSession] = useState<OwnerSession | null>(() =>
     loadActiveOwnerSession()
   );
+  const [authModalState, setAuthModalState] = useState<{
+    open: boolean;
+    reason: string;
+    pendingAction: (() => void) | null;
+  }>({
+    open: false,
+    reason: '',
+    pendingAction: null,
+  });
   const [isEditMode, setIsEditMode] = useState(false);
   const [filters, setFilters] = useState<GlobalFilterState>(
     DEFAULT_GLOBAL_FILTERS
@@ -231,14 +263,6 @@ export default function App() {
     );
   }, [activeSubmenu]);
 
-  const handleToggleEditMode = useCallback(() => {
-    if (!ownerSession) {
-      setToastMessage('Edit Teks hanya dapat digunakan oleh pemilik email dashboard.');
-      return;
-    }
-    setIsEditMode((prev) => !prev);
-  }, [ownerSession]);
-
   const handleVerifyOwner = useCallback((email: string, code: string) => {
     const res = verifyOwnerCredentials(email, code);
     if (!res.ok) {
@@ -248,6 +272,63 @@ export default function App() {
     setToastMessage(`Akses pemilik terbuka untuk ${res.session.email}.`);
     return { ok: true as const };
   }, []);
+
+  const requestOwnerAction = useCallback(
+    (reason: string, action: () => void) => {
+      if (ownerSession) {
+        action();
+        return;
+      }
+      setAuthModalState({
+        open: true,
+        reason,
+        pendingAction: action,
+      });
+    },
+    [ownerSession]
+  );
+
+  const handleRequestOpenSheetUrl = useCallback(
+    (url: string) => {
+      requestOwnerAction(
+        'Link menuju Google Spreadsheet hanya dapat dibuka oleh pemilik / admin dashboard.',
+        () => {
+          const opened = openProtectedUrl(url);
+          if (!opened) {
+            setToastMessage('Format link Google Spreadsheet tidak valid.');
+          }
+        }
+      );
+    },
+    [requestOwnerAction]
+  );
+
+  const handleVerifyOwnerFromModal = useCallback(
+    (email: string, code: string) => {
+      const res = handleVerifyOwner(email, code);
+      if (!res.ok) {
+        return res;
+      }
+      const nextAction = authModalState.pendingAction;
+      setAuthModalState({ open: false, reason: '', pendingAction: null });
+      if (nextAction) {
+        nextAction();
+      }
+      return res;
+    },
+    [authModalState.pendingAction, handleVerifyOwner]
+  );
+
+  const handleToggleEditMode = useCallback(() => {
+    if (!ownerSession) {
+      requestOwnerAction(
+        'Masuk sebagai pemilik email dashboard untuk mengedit teks secara langsung.',
+        () => setIsEditMode(true)
+      );
+      return;
+    }
+    setIsEditMode((prev) => !prev);
+  }, [ownerSession, requestOwnerAction]);
 
   const handleLockOwner = useCallback(() => {
     clearOwnerSession();
@@ -552,6 +633,52 @@ export default function App() {
     }
   }, []);
 
+  const loadTeamLeaderKpiSheet = useCallback(async (input: string) => {
+    setLoadingTeamLeaderKpi(true);
+    setTeamLeaderKpiError(null);
+    try {
+      const res = await fetchDivisionKpiCsv('team-leader', input);
+      setTeamLeaderKpiDataset(res.dataset);
+      setTeamLeaderLastSyncedAt(
+        new Date().toLocaleTimeString('id-ID', {
+          hour: '2-digit',
+          minute: '2-digit',
+        })
+      );
+    } catch (err) {
+      setTeamLeaderKpiError(
+        err instanceof Error
+          ? err.message
+          : 'Gagal memuat data sheet "KPI_TEAM_LEADER" dari Google Sheets.'
+      );
+    } finally {
+      setLoadingTeamLeaderKpi(false);
+    }
+  }, []);
+
+  const loadSupervisorKpiSheet = useCallback(async (input: string) => {
+    setLoadingSupervisorKpi(true);
+    setSupervisorKpiError(null);
+    try {
+      const res = await fetchDivisionKpiCsv('supervisor', input);
+      setSupervisorKpiDataset(res.dataset);
+      setSupervisorLastSyncedAt(
+        new Date().toLocaleTimeString('id-ID', {
+          hour: '2-digit',
+          minute: '2-digit',
+        })
+      );
+    } catch (err) {
+      setSupervisorKpiError(
+        err instanceof Error
+          ? err.message
+          : 'Gagal memuat data sheet "KPI_SUPERVISOR" dari Google Sheets.'
+      );
+    } finally {
+      setLoadingSupervisorKpi(false);
+    }
+  }, []);
+
   const loadSupportKpiSheet = useCallback(async (input: string) => {
     setLoadingSupportKpi(true);
     setSupportKpiError(null);
@@ -650,6 +777,8 @@ export default function App() {
       loadFromPublicSheet(target, showToast);
       loadAgentSheet(target);
       loadPnpSheet(target);
+      loadTeamLeaderKpiSheet(target);
+      loadSupervisorKpiSheet(target);
       loadSupportKpiSheet(target);
       loadQadKpiSheet(target);
       loadCutiSheets();
@@ -659,6 +788,8 @@ export default function App() {
       loadFromPublicSheet,
       loadAgentSheet,
       loadPnpSheet,
+      loadTeamLeaderKpiSheet,
+      loadSupervisorKpiSheet,
       loadSupportKpiSheet,
       loadQadKpiSheet,
       loadCutiSheets,
@@ -779,6 +910,24 @@ export default function App() {
             : activeView === 'divisions'
               ? 'divisions-module'
               : 'division';
+      if (item.kind === 'kpi-supervisor') {
+        setActiveLiveOrigin({
+          source: originSource === 'attendance' ? 'division' : originSource,
+          divisionId: division.id,
+          submenuId: item.id,
+        });
+        setActiveView('kpi-supervisor');
+        return;
+      }
+      if (item.kind === 'kpi-team-leader') {
+        setActiveLiveOrigin({
+          source: originSource === 'attendance' ? 'division' : originSource,
+          divisionId: division.id,
+          submenuId: item.id,
+        });
+        setActiveView('kpi-team-leader');
+        return;
+      }
       if (item.kind === 'kpi-agent') {
         setActiveLiveOrigin({
           source: originSource === 'attendance' ? 'division' : originSource,
@@ -877,6 +1026,8 @@ export default function App() {
 
   const activeModuleMeta = ANALYTICS_MODULES.find((m) => m.id === activeView);
   const isKpiChildView =
+    activeView === 'kpi-supervisor' ||
+    activeView === 'kpi-team-leader' ||
     activeView === 'kpi-agent' ||
     activeView === 'agent-list' ||
     activeView === 'kpi-support' ||
@@ -893,21 +1044,25 @@ export default function App() {
 
   const liveContextEyebrow = (() => {
     const viewName =
-      activeView === 'kpi-agent'
-        ? texts.kpiBreadcrumbName
-        : activeView === 'agent-list'
-          ? texts.agentBreadcrumbName
-          : activeView === 'kpi-support'
-            ? texts.kpiSupportBreadcrumbName
-            : activeView === 'kpi-qad'
-              ? texts.kpiQadBreadcrumbName
-              : activeView === 'sisa-cuti'
-                ? texts.cutiBreadcrumbName
-                : activeView === 'kelengkapan-sdm'
-                  ? texts.sdmBreadcrumbName
-                  : (activeLiveOrigin.submenuId &&
-                      texts.submenuLabels[activeLiveOrigin.submenuId]) ??
-                    texts.pnpBreadcrumbName;
+      activeView === 'kpi-supervisor'
+        ? texts.kpiSupervisorBreadcrumbName
+        : activeView === 'kpi-team-leader'
+          ? texts.kpiTeamLeaderBreadcrumbName
+          : activeView === 'kpi-agent'
+            ? texts.kpiBreadcrumbName
+            : activeView === 'agent-list'
+              ? texts.agentBreadcrumbName
+              : activeView === 'kpi-support'
+                ? texts.kpiSupportBreadcrumbName
+                : activeView === 'kpi-qad'
+                  ? texts.kpiQadBreadcrumbName
+                  : activeView === 'sisa-cuti'
+                    ? texts.cutiBreadcrumbName
+                    : activeView === 'kelengkapan-sdm'
+                      ? texts.sdmBreadcrumbName
+                      : (activeLiveOrigin.submenuId &&
+                          texts.submenuLabels[activeLiveOrigin.submenuId]) ??
+                        texts.pnpBreadcrumbName;
 
     if (activeLiveOrigin.source === 'overview') {
       return `01. ${texts.moduleTitles.overview} · Ringkasan Live · ${viewName}`;
@@ -1012,31 +1167,35 @@ export default function App() {
       : texts.brandTitle;
 
   const breadcrumbTitle =
-    activeView === 'kpi-agent'
-      ? texts.kpiBreadcrumbName
-      : activeView === 'agent-list'
-        ? texts.agentBreadcrumbName
-        : activeView === 'kpi-support'
-          ? texts.kpiSupportBreadcrumbName
-          : activeView === 'kpi-qad'
-            ? texts.kpiQadBreadcrumbName
-            : activeView === 'sisa-cuti'
-              ? texts.cutiBreadcrumbName
-              : activeView === 'kelengkapan-sdm'
-                ? texts.sdmBreadcrumbName
-                : activeView === 'pnp-list'
-                  ? (activeLiveOrigin.submenuId &&
-                      texts.submenuLabels[activeLiveOrigin.submenuId]) ??
-                    texts.pnpBreadcrumbName
-                  : activeView === 'submenu' && resolvedSubmenu
-                    ? texts.submenuLabels[resolvedSubmenu.item.id] ??
-                      resolvedSubmenu.item.label
-                    : activeModuleMeta
-                      ? `${activeModuleMeta.code}. ${
-                          texts.moduleTitles[activeModuleMeta.id] ??
-                          activeModuleMeta.title
-                        }`
-                      : texts.hubBreadcrumbTitle;
+    activeView === 'kpi-supervisor'
+      ? texts.kpiSupervisorBreadcrumbName
+      : activeView === 'kpi-team-leader'
+        ? texts.kpiTeamLeaderBreadcrumbName
+        : activeView === 'kpi-agent'
+          ? texts.kpiBreadcrumbName
+          : activeView === 'agent-list'
+            ? texts.agentBreadcrumbName
+            : activeView === 'kpi-support'
+              ? texts.kpiSupportBreadcrumbName
+              : activeView === 'kpi-qad'
+                ? texts.kpiQadBreadcrumbName
+                : activeView === 'sisa-cuti'
+                  ? texts.cutiBreadcrumbName
+                  : activeView === 'kelengkapan-sdm'
+                    ? texts.sdmBreadcrumbName
+                    : activeView === 'pnp-list'
+                      ? (activeLiveOrigin.submenuId &&
+                          texts.submenuLabels[activeLiveOrigin.submenuId]) ??
+                        texts.pnpBreadcrumbName
+                      : activeView === 'submenu' && resolvedSubmenu
+                        ? texts.submenuLabels[resolvedSubmenu.item.id] ??
+                          resolvedSubmenu.item.label
+                        : activeModuleMeta
+                          ? `${activeModuleMeta.code}. ${
+                              texts.moduleTitles[activeModuleMeta.id] ??
+                              activeModuleMeta.title
+                            }`
+                          : texts.hubBreadcrumbTitle;
 
   const activeDivisionId: DivisionId | null =
     isLiveSheetView &&
@@ -1050,6 +1209,8 @@ export default function App() {
           : null;
 
   const activeModuleForTheme: ModuleId =
+    activeView === 'kpi-supervisor' ||
+    activeView === 'kpi-team-leader' ||
     activeView === 'kpi-agent' ||
     activeView === 'agent-list' ||
     activeView === 'kpi-support' ||
@@ -1071,6 +1232,8 @@ export default function App() {
     syncingSheet ||
     loadingAgentSheet ||
     loadingPnpSheet ||
+    loadingTeamLeaderKpi ||
+    loadingSupervisorKpi ||
     loadingSupportKpi ||
     loadingQadKpi ||
     loadingCutiSheet ||
@@ -1081,8 +1244,21 @@ export default function App() {
       <Sidebar
         activeView={activeView}
         activeDivisionId={activeDivisionId}
-        onSelectModule={(modId) => setActiveView(modId)}
+        onSelectModule={(modId) => {
+          if (modId === 'overview') {
+            setFilters((prev) => ({ ...prev, division: 'ALL' }));
+          }
+          setActiveView(modId);
+        }}
         onSelectDivision={handleSelectDivisionFromSidebar}
+        onSelectKpiSupervisor={() => {
+          setActiveLiveOrigin({ source: 'performance' });
+          setActiveView('kpi-supervisor');
+        }}
+        onSelectKpiTeamLeader={() => {
+          setActiveLiveOrigin({ source: 'performance' });
+          setActiveView('kpi-team-leader');
+        }}
         onSelectKpiAgent={() => {
           setActiveLiveOrigin({ source: 'performance' });
           setActiveView('kpi-agent');
@@ -1152,7 +1328,10 @@ export default function App() {
             {activeView !== 'overview' && (
               <button
                 type="button"
-                onClick={() => setActiveView('overview')}
+                onClick={() => {
+                  setFilters((prev) => ({ ...prev, division: 'ALL' }));
+                  setActiveView('overview');
+                }}
                 className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
               >
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1161,25 +1340,25 @@ export default function App() {
               </button>
             )}
 
-            {ownerSession && (
-              <button
-                type="button"
-                aria-pressed={effectiveEditMode}
-                onClick={handleToggleEditMode}
-                className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border text-xs font-medium whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
-                  effectiveEditMode
-                    ? 'border-blue-600 bg-blue-600 text-white hover:bg-blue-700'
-                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                }`}
-              >
-                {effectiveEditMode ? (
-                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                ) : (
-                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                )}
-                <span>{effectiveEditMode ? 'Selesai Edit' : 'Edit Teks'}</span>
-              </button>
-            )}
+            <button
+              type="button"
+              aria-pressed={effectiveEditMode}
+              onClick={handleToggleEditMode}
+              className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border text-xs font-medium whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
+                effectiveEditMode
+                  ? 'border-blue-600 bg-blue-600 text-white hover:bg-blue-700'
+                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              {effectiveEditMode ? (
+                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : !ownerSession ? (
+                <Lock className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+              ) : (
+                <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              <span>{effectiveEditMode ? 'Selesai Edit' : 'Edit Teks'}</span>
+            </button>
 
             <button
               type="button"
@@ -1252,8 +1431,10 @@ export default function App() {
               cutiDataset={cutiDataset}
               pnpDataset={pnpDataset}
               agentDataset={agentDataset}
+              teamLeaderKpiDataset={teamLeaderKpiDataset}
               supportKpiDataset={supportKpiDataset}
               qadKpiDataset={qadKpiDataset}
+              supervisorKpiDataset={supervisorKpiDataset}
               kpiSummary={summary}
               loadingLiveSheets={anySheetSyncing}
               texts={texts}
@@ -1276,6 +1457,8 @@ export default function App() {
                 handleUpdateModuleSubtitle('activity', v)
               }
               onUpdateSubmenuLabel={handleUpdateSubmenuLabel}
+              isOwnerVerified={Boolean(ownerSession)}
+              onRequestOpenSheetUrl={handleRequestOpenSheetUrl}
             />
           )}
 
@@ -1297,6 +1480,64 @@ export default function App() {
               }
               onUpdateSubmenuLabel={handleUpdateSubmenuLabel}
               lastSyncedAt={publicSource?.lastSyncedAt ?? null}
+              isOwnerVerified={Boolean(ownerSession)}
+              onRequestOpenSheetUrl={handleRequestOpenSheetUrl}
+            />
+          )}
+
+          {activeView === 'kpi-supervisor' && (
+            <DivisionKpiDashboardView
+              dataset={supervisorKpiDataset}
+              type="supervisor"
+              loading={loadingSupervisorKpi}
+              error={supervisorKpiError}
+              selectedPeriod={filters.period}
+              onSelectMonth={handleSelectMonthFromChart}
+              contextEyebrow={liveContextEyebrow}
+              backLabel={liveBackLabel}
+              onBack={handleLiveBack}
+              onOpenKpiOverview={() => {
+                setActiveView('kpi-agent');
+                setKpiAgentTab('overview');
+              }}
+              onOpenKpiDetail={() => setActiveView('agent-list')}
+              onOpenOtherDivisionKpi={() => setActiveView('kpi-team-leader')}
+              otherDivisionKpiLabel={texts.kpiTeamLeaderBreadcrumbName}
+              onRefresh={() => loadSupervisorKpiSheet(activeInputRef.current)}
+              texts={texts}
+              isEditMode={effectiveEditMode}
+              onUpdateText={handleUpdateText}
+              lastSyncedAt={supervisorLastSyncedAt}
+              isOwnerVerified={Boolean(ownerSession)}
+              onRequireOwner={requestOwnerAction}
+            />
+          )}
+
+          {activeView === 'kpi-team-leader' && (
+            <DivisionKpiDashboardView
+              dataset={teamLeaderKpiDataset}
+              type="team-leader"
+              loading={loadingTeamLeaderKpi}
+              error={teamLeaderKpiError}
+              selectedPeriod={filters.period}
+              onSelectMonth={handleSelectMonthFromChart}
+              contextEyebrow={liveContextEyebrow}
+              backLabel={liveBackLabel}
+              onBack={handleLiveBack}
+              onOpenKpiOverview={() => {
+                setActiveView('kpi-agent');
+                setKpiAgentTab('overview');
+              }}
+              onOpenKpiDetail={() => setActiveView('agent-list')}
+              onOpenOtherDivisionKpi={() => setActiveView('kpi-supervisor')}
+              otherDivisionKpiLabel={texts.kpiSupervisorBreadcrumbName}
+              onRefresh={() => loadTeamLeaderKpiSheet(activeInputRef.current)}
+              texts={texts}
+              isEditMode={effectiveEditMode}
+              onUpdateText={handleUpdateText}
+              lastSyncedAt={teamLeaderLastSyncedAt}
+              isOwnerVerified={Boolean(ownerSession)}
+              onRequireOwner={requestOwnerAction}
             />
           )}
 
@@ -1346,6 +1587,8 @@ export default function App() {
               isEditMode={effectiveEditMode}
               onUpdateText={handleUpdateText}
               lastSyncedAt={agentLastSyncedAt}
+              isOwnerVerified={Boolean(ownerSession)}
+              onRequireOwner={requestOwnerAction}
             />
           )}
 
@@ -1372,6 +1615,8 @@ export default function App() {
               isEditMode={effectiveEditMode}
               onUpdateText={handleUpdateText}
               lastSyncedAt={supportLastSyncedAt}
+              isOwnerVerified={Boolean(ownerSession)}
+              onRequireOwner={requestOwnerAction}
             />
           )}
 
@@ -1398,6 +1643,8 @@ export default function App() {
               isEditMode={effectiveEditMode}
               onUpdateText={handleUpdateText}
               lastSyncedAt={qadLastSyncedAt}
+              isOwnerVerified={Boolean(ownerSession)}
+              onRequireOwner={requestOwnerAction}
             />
           )}
 
@@ -1417,6 +1664,8 @@ export default function App() {
               isEditMode={effectiveEditMode}
               onUpdateText={handleUpdateText}
               lastSyncedAt={pnpLastSyncedAt}
+              isOwnerVerified={Boolean(ownerSession)}
+              onRequireOwner={requestOwnerAction}
             />
           )}
 
@@ -1436,6 +1685,9 @@ export default function App() {
               isEditMode={effectiveEditMode}
               onUpdateText={handleUpdateText}
               lastSyncedAt={cutiLastSyncedAt}
+              isOwnerVerified={Boolean(ownerSession)}
+              onRequireOwner={requestOwnerAction}
+              onRequestOpenSheetUrl={handleRequestOpenSheetUrl}
             />
           )}
 
@@ -1453,6 +1705,9 @@ export default function App() {
               isEditMode={effectiveEditMode}
               onUpdateText={handleUpdateText}
               lastSyncedAt={sdmLastSyncedAt}
+              isOwnerVerified={Boolean(ownerSession)}
+              onRequireOwner={requestOwnerAction}
+              onRequestOpenSheetUrl={handleRequestOpenSheetUrl}
             />
           )}
 
@@ -1470,6 +1725,8 @@ export default function App() {
                 handleUpdateModuleSubtitle('attendance', v)
               }
               onUpdateSubmenuLabel={handleUpdateSubmenuLabel}
+              isOwnerVerified={Boolean(ownerSession)}
+              onRequestOpenSheetUrl={handleRequestOpenSheetUrl}
             />
           )}
 
@@ -1492,6 +1749,8 @@ export default function App() {
               }
               onUpdateDivisionName={handleUpdateDivisionName}
               onUpdateSubmenuLabel={handleUpdateSubmenuLabel}
+              isOwnerVerified={Boolean(ownerSession)}
+              onRequestOpenSheetUrl={handleRequestOpenSheetUrl}
             />
           )}
 
@@ -1509,6 +1768,9 @@ export default function App() {
                 handleUpdateModuleSubtitle('reporting', v)
               }
               onUpdateSubmenuLabel={handleUpdateSubmenuLabel}
+              isOwnerVerified={Boolean(ownerSession)}
+              onRequireOwner={requestOwnerAction}
+              onRequestOpenSheetUrl={handleRequestOpenSheetUrl}
             />
           )}
 
@@ -1531,6 +1793,8 @@ export default function App() {
               onUpdateModuleSubtitle={(v) =>
                 handleUpdateModuleSubtitle('settings', v)
               }
+              onRequireOwner={requestOwnerAction}
+              onRequestOpenSheetUrl={handleRequestOpenSheetUrl}
             />
           )}
 
@@ -1550,10 +1814,22 @@ export default function App() {
               onUpdateSubmenuLabel={handleUpdateSubmenuLabel}
               onUpdateSubmenuDescription={handleUpdateSubmenuDescription}
               onUpdateParameterLabel={handleUpdateParameterLabel}
+              isOwnerVerified={Boolean(ownerSession)}
+              onRequireOwner={requestOwnerAction}
+              onRequestOpenSheetUrl={handleRequestOpenSheetUrl}
             />
           )}
         </main>
       </div>
+
+      <OwnerAuthModal
+        open={authModalState.open}
+        reason={authModalState.reason}
+        onClose={() =>
+          setAuthModalState({ open: false, reason: '', pendingAction: null })
+        }
+        onVerify={handleVerifyOwnerFromModal}
+      />
 
       {toastMessage && (
         <div

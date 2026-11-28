@@ -20,6 +20,8 @@ interface ActivityDashboardPageProps {
   onUpdateModuleTitle: (title: string) => void;
   onUpdateModuleSubtitle: (subtitle: string) => void;
   onUpdateSubmenuLabel: (submenuId: string, label: string) => void;
+  isOwnerVerified: boolean;
+  onRequestOpenSheetUrl: (url: string) => void;
 }
 
 export function ActivityDashboardPage({
@@ -31,6 +33,8 @@ export function ActivityDashboardPage({
   onUpdateModuleTitle,
   onUpdateModuleSubtitle,
   onUpdateSubmenuLabel,
+  isOwnerVerified,
+  onRequestOpenSheetUrl,
 }: ActivityDashboardPageProps) {
   const allActivityEntries = getSubmenusByModule('activity');
   const filteredEntries =
@@ -248,6 +252,8 @@ export function ActivityDashboardPage({
         isEditMode={isEditMode}
         onUpdateSubmenuLabel={onUpdateSubmenuLabel}
         moduleId="activity"
+        isOwnerVerified={isOwnerVerified}
+        onRequestOpenSheetUrl={onRequestOpenSheetUrl}
       />
     </div>
   );

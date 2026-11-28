@@ -1,4 +1,4 @@
-import { Download, FileSpreadsheet, FileText, Printer } from 'lucide-react';
+import { Download, FileSpreadsheet, FileText, Lock, Printer } from 'lucide-react';
 import {
   DIVISIONS_CONFIG,
   DivisionConfig,
@@ -20,6 +20,9 @@ interface ReportingDashboardPageProps {
   onUpdateModuleTitle: (title: string) => void;
   onUpdateModuleSubtitle: (subtitle: string) => void;
   onUpdateSubmenuLabel: (submenuId: string, label: string) => void;
+  isOwnerVerified: boolean;
+  onRequireOwner: (reason: string, action: () => void) => void;
+  onRequestOpenSheetUrl: (url: string) => void;
 }
 
 export function ReportingDashboardPage({
@@ -31,6 +34,9 @@ export function ReportingDashboardPage({
   onUpdateModuleTitle,
   onUpdateModuleSubtitle,
   onUpdateSubmenuLabel,
+  isOwnerVerified,
+  onRequireOwner,
+  onRequestOpenSheetUrl,
 }: ReportingDashboardPageProps) {
   const allReportEntries = getSubmenusByModule('reporting');
   const filteredEntries =
@@ -58,7 +64,7 @@ export function ReportingDashboardPage({
   ];
   const maxBar = Math.max(1, ...cadenceDistribution.map((b) => b.count));
 
-  const handleExportReportingIndexCsv = () => {
+  const executeExportReportingIndexCsv = () => {
     const headers = ['DIVISI', 'SUB_MENU', 'KATEGORI', 'STATUS_SHEETS', 'URL'];
     const escapeCell = (val: string) =>
       val.includes(',') || val.includes('"')
@@ -90,6 +96,13 @@ export function ReportingDashboardPage({
     a.download = 'daftar-laporan-qc2-2026.csv';
     a.click();
     URL.revokeObjectURL(url);
+  };
+
+  const handleExportReportingIndexCsv = () => {
+    onRequireOwner(
+      'Export CSV daftar laporan hanya dapat dilakukan oleh pemilik / admin dashboard.',
+      executeExportReportingIndexCsv
+    );
   };
 
   const theme = MODULE_THEMES.reporting;
@@ -140,7 +153,11 @@ export function ReportingDashboardPage({
             onClick={handleExportReportingIndexCsv}
             className={`inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg ${theme.primaryButtonClass} text-xs font-semibold whitespace-nowrap transition-colors`}
           >
-            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            {isOwnerVerified ? (
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            ) : (
+              <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
             <span>Export Daftar CSV</span>
           </button>
           <button
@@ -345,6 +362,8 @@ export function ReportingDashboardPage({
         isEditMode={isEditMode}
         onUpdateSubmenuLabel={onUpdateSubmenuLabel}
         moduleId="reporting"
+        isOwnerVerified={isOwnerVerified}
+        onRequestOpenSheetUrl={onRequestOpenSheetUrl}
       />
     </div>
   );

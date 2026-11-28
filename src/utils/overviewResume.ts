@@ -28,7 +28,13 @@ export interface DivisionKpiComparisonCard {
   id: DivisionId;
   divisionName: string;
   status: 'connected' | 'pnp-only';
-  viewTarget: 'kpi-agent' | 'kpi-support' | 'kpi-qad' | 'pnp-list';
+  viewTarget:
+    | 'kpi-agent'
+    | 'kpi-team-leader'
+    | 'kpi-support'
+    | 'kpi-qad'
+    | 'kpi-supervisor'
+    | 'pnp-list';
   personnelCount: number;
   avgScore: number | null;
   scoreLabel: string;
@@ -43,9 +49,11 @@ export interface DivisionKpiComparisonCard {
 export interface MonthlyMultiSeriesPoint {
   bulan: string;
   shortLabel: string;
-  agentKpiCompliance: number | null;
+  teamLeaderKpiAvg: number | null;
+  supervisorKpiAvg: number | null;
   supportKpiAvg: number | null;
   qadKpiAvg: number | null;
+  agentKpiCompliance: number | null;
   pnpAvg: number | null;
 }
 
@@ -54,8 +62,10 @@ export interface OverviewResumeInput {
   cutiDataset: RekapCutiDataset | null;
   pnpDataset: PnpSheetDataset | null;
   agentDataset: AgentSheetDataset | null;
+  teamLeaderKpiDataset: DivisionKpiDataset | null;
   supportKpiDataset: DivisionKpiDataset | null;
   qadKpiDataset: DivisionKpiDataset | null;
+  supervisorKpiDataset: DivisionKpiDataset | null;
   kpiSummary: DashboardSummary;
   divisionFilter: 'ALL' | DivisionId;
   selectedPeriod: string;
@@ -93,10 +103,14 @@ export interface OverviewResumeResult {
     agentTopName: string | null;
     agentTopScore: number | null;
     agentCount: number;
+    teamLeaderAvg: number | null;
+    teamLeaderCount: number;
     supportAvg: number | null;
     supportCount: number;
     qadAvg: number | null;
     qadCount: number;
+    supervisorAvg: number | null;
+    supervisorCount: number;
     divisionCards: DivisionKpiComparisonCard[];
     teamLeaderRanking: TeamLeaderAggregate[];
     monthlySeries: MonthlyMultiSeriesPoint[];
@@ -288,8 +302,10 @@ export function buildOverviewResume(
     cutiDataset,
     pnpDataset,
     agentDataset,
+    teamLeaderKpiDataset,
     supportKpiDataset,
     qadKpiDataset,
+    supervisorKpiDataset,
     kpiSummary,
     selectedPeriod,
     referenceDate = new Date(),
@@ -299,8 +315,10 @@ export function buildOverviewResume(
   const connectedSourcesList = [
     kpiSummary.filledRows > 0,
     Boolean(agentDataset && agentDataset.agents.length > 0),
+    Boolean(teamLeaderKpiDataset && teamLeaderKpiDataset.records.length > 0),
     Boolean(supportKpiDataset && supportKpiDataset.records.length > 0),
     Boolean(qadKpiDataset && qadKpiDataset.records.length > 0),
+    Boolean(supervisorKpiDataset && supervisorKpiDataset.records.length > 0),
     Boolean(pnpDataset && pnpDataset.records.length > 0),
     Boolean(cutiDataset && cutiDataset.records.length > 0),
     Boolean(sdmDataset && sdmDataset.records.length > 0),
@@ -457,27 +475,30 @@ export function buildOverviewResume(
   const agentConsistencyPct =
     agentPossible > 0 ? Math.round((agentHits / agentPossible) * 100) : null;
 
+  const teamLeaderStats = computeDivisionKpiMetrics(teamLeaderKpiDataset);
   const supportStats = computeDivisionKpiMetrics(supportKpiDataset);
   const qadStats = computeDivisionKpiMetrics(qadKpiDataset);
+  const supervisorStats = computeDivisionKpiMetrics(supervisorKpiDataset);
 
   const divisionCards: DivisionKpiComparisonCard[] = [
     {
       id: 'team-leader',
-      divisionName: 'Team Leader · KPI Agent',
+      divisionName: 'Team Leader',
       status: 'connected',
-      viewTarget: 'kpi-agent',
-      personnelCount: agents.length,
-      avgScore: agentAvgYtd,
-      scoreLabel: agentAvgYtd !== null ? `${agentAvgYtd}%` : '—',
-      unitLabel: 'Avg Hasil YTD (5 TL)',
-      topPerformerName: topAgent?.nama ?? null,
-      topPerformerScore: topAgent?.hasilYtdVal ?? null,
-      consistencyPct: agentConsistencyPct,
-      pnpAvg: pnpByPosMap.get('agent') ?? pnpByPosMap.get('team leader') ?? null,
+      viewTarget: 'kpi-team-leader',
+      personnelCount: teamLeaderKpiDataset?.records.length ?? 0,
+      avgScore: teamLeaderStats.avgScore,
+      scoreLabel:
+        teamLeaderStats.avgScore !== null ? `${teamLeaderStats.avgScore}%` : '—',
+      unitLabel: 'Avg Final KPI Leader',
+      topPerformerName: teamLeaderStats.topName,
+      topPerformerScore: teamLeaderStats.topScore,
+      consistencyPct: teamLeaderStats.consistencyPct,
+      pnpAvg: pnpByPosMap.get('team leader') ?? null,
       note:
-        kpiSummary.overallComplianceRate !== null
-          ? `Kepatuhan parameter KPI Agent Overview: ${kpiSummary.overallComplianceRate}%`
-          : 'Terhubung ke KPI_AGENT_OVERVIEW & KPI_AGENT_DETAIL',
+        agentAvgYtd !== null
+          ? `Terhubung ke KPI_TEAM_LEADER · KPI Agent ${agentAvgYtd}%`
+          : 'Terhubung ke sheet KPI_TEAM_LEADER & PNP',
     },
     {
       id: 'support',
@@ -513,22 +534,18 @@ export function buildOverviewResume(
     {
       id: 'supervisor',
       divisionName: 'Supervisor',
-      status: 'pnp-only',
-      viewTarget: 'pnp-list',
-      personnelCount: 1,
-      avgScore: pnpByPosMap.get('supervisor') ?? null,
+      status: 'connected',
+      viewTarget: 'kpi-supervisor',
+      personnelCount: supervisorKpiDataset?.records.length ?? 0,
+      avgScore: supervisorStats.avgScore,
       scoreLabel:
-        pnpByPosMap.get('supervisor') != null
-          ? `${pnpByPosMap.get('supervisor')}%`
-          : '—',
-      unitLabel: 'Skor PNP Supervisor',
-      topPerformerName:
-        pnpRecords.find((r) => r.posisi.toLowerCase() === 'supervisor')?.nama ??
-        null,
-      topPerformerScore: pnpByPosMap.get('supervisor') ?? null,
-      consistencyPct: null,
+        supervisorStats.avgScore !== null ? `${supervisorStats.avgScore}%` : '—',
+      unitLabel: 'Avg Final KPI Supervisor',
+      topPerformerName: supervisorStats.topName,
+      topPerformerScore: supervisorStats.topScore,
+      consistencyPct: supervisorStats.consistencyPct,
       pnpAvg: pnpByPosMap.get('supervisor') ?? null,
-      note: 'Sheet KPI Supervisor menyusul; monitoring via KPI seluruh divisi & PNP',
+      note: 'Terhubung ke sheet KPI_SUPERVISOR & PNP',
     },
   ];
 
@@ -560,6 +577,12 @@ export function buildOverviewResume(
           ? Math.round((pivotRow.metCount / pivotRow.filledCount) * 100)
           : null;
 
+      const tlPoint = teamLeaderKpiDataset?.monthlyTrends.find(
+        (t) => t.bulan === bulan
+      );
+      const spvPoint = supervisorKpiDataset?.monthlyTrends.find(
+        (t) => t.bulan === bulan
+      );
       const supPoint = supportKpiDataset?.monthlyTrends.find(
         (t) => t.bulan === bulan
       );
@@ -571,7 +594,14 @@ export function buildOverviewResume(
       return {
         bulan,
         shortLabel: MONTH_SHORT[bulan] ?? bulan.slice(0, 3),
-        agentKpiCompliance,
+        teamLeaderKpiAvg:
+          tlPoint?.avgTotal !== null && tlPoint?.avgTotal !== undefined
+            ? Number(tlPoint.avgTotal.toFixed(1))
+            : null,
+        supervisorKpiAvg:
+          spvPoint?.avgTotal !== null && spvPoint?.avgTotal !== undefined
+            ? Number(spvPoint.avgTotal.toFixed(1))
+            : null,
         supportKpiAvg:
           supPoint?.avgTotal !== null && supPoint?.avgTotal !== undefined
             ? Number(supPoint.avgTotal.toFixed(1))
@@ -580,6 +610,7 @@ export function buildOverviewResume(
           qadPoint?.avgTotal !== null && qadPoint?.avgTotal !== undefined
             ? Number(qadPoint.avgTotal.toFixed(1))
             : null,
+        agentKpiCompliance,
         pnpAvg:
           pnpPoint?.avgScore !== null && pnpPoint?.avgScore !== undefined
             ? Number(pnpPoint.avgScore.toFixed(1))
@@ -588,15 +619,20 @@ export function buildOverviewResume(
     })
     .filter(
       (pt) =>
-        pt.agentKpiCompliance !== null ||
+        pt.teamLeaderKpiAvg !== null ||
+        pt.supervisorKpiAvg !== null ||
         pt.supportKpiAvg !== null ||
         pt.qadKpiAvg !== null ||
+        pt.agentKpiCompliance !== null ||
         pt.pnpAvg !== null
     );
 
-  const validKpiScores = [agentAvgYtd, supportStats.avgScore, qadStats.avgScore].filter(
-    (v): v is number => v !== null
-  );
+  const validKpiScores = [
+    teamLeaderStats.avgScore,
+    supportStats.avgScore,
+    qadStats.avgScore,
+    supervisorStats.avgScore,
+  ].filter((v): v is number => v !== null);
   const overallKpiAvg =
     validKpiScores.length > 0
       ? Number(
@@ -679,10 +715,14 @@ export function buildOverviewResume(
       agentTopName: topAgent?.nama ?? null,
       agentTopScore: topAgent?.hasilYtdVal ?? null,
       agentCount: agents.length,
+      teamLeaderAvg: teamLeaderStats.avgScore,
+      teamLeaderCount: teamLeaderKpiDataset?.records.length ?? 0,
       supportAvg: supportStats.avgScore,
       supportCount: supportKpiDataset?.records.length ?? 0,
       qadAvg: qadStats.avgScore,
       qadCount: qadKpiDataset?.records.length ?? 0,
+      supervisorAvg: supervisorStats.avgScore,
+      supervisorCount: supervisorKpiDataset?.records.length ?? 0,
       divisionCards,
       teamLeaderRanking: agentDataset?.teamLeaderStats ?? [],
       monthlySeries,

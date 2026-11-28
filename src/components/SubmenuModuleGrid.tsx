@@ -4,6 +4,7 @@ import {
   ExternalLink,
   FileSpreadsheet,
   Link2,
+  Lock,
   Search,
 } from 'lucide-react';
 import {
@@ -27,6 +28,8 @@ interface SubmenuModuleGridProps {
   isEditMode: boolean;
   onUpdateSubmenuLabel: (submenuId: string, label: string) => void;
   moduleId?: ModuleId;
+  isOwnerVerified: boolean;
+  onRequestOpenSheetUrl: (url: string) => void;
 }
 
 export function SubmenuModuleGrid({
@@ -39,6 +42,8 @@ export function SubmenuModuleGrid({
   isEditMode,
   onUpdateSubmenuLabel,
   moduleId = 'overview',
+  isOwnerVerified,
+  onRequestOpenSheetUrl,
 }: SubmenuModuleGridProps) {
   const theme = MODULE_THEMES[moduleId];
   const [search, setSearch] = useState('');
@@ -175,15 +180,22 @@ export function SubmenuModuleGrid({
 
                   <div className="flex items-center gap-2 shrink-0">
                     {savedUrl && (
-                      <a
-                        href={savedUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`Buka file asli ${label}`}
-                        className="p-1 rounded text-slate-500 hover:bg-slate-100 hover:text-blue-700"
+                      <button
+                        type="button"
+                        onClick={() => onRequestOpenSheetUrl(savedUrl)}
+                        aria-label={`Buka file asli ${label} (khusus admin)`}
+                        title={
+                          isOwnerVerified
+                            ? 'Buka file Google Spreadsheet'
+                            : 'Buka file Google Spreadsheet (perlu verifikasi admin)'
+                        }
+                        className="inline-flex items-center gap-0.5 p-1 rounded text-slate-500 hover:bg-slate-100 hover:text-blue-700"
                       >
+                        {!isOwnerVerified && (
+                          <Lock className="h-3 w-3 text-slate-400" aria-hidden="true" />
+                        )}
                         <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                      </a>
+                      </button>
                     )}
                     <button
                       type="button"

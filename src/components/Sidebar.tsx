@@ -31,6 +31,8 @@ export type NavTab = 'overview' | 'parameters';
 export type AppView =
   | ModuleId
   | 'submenu'
+  | 'kpi-supervisor'
+  | 'kpi-team-leader'
   | 'kpi-agent'
   | 'agent-list'
   | 'kpi-support'
@@ -44,6 +46,8 @@ interface SidebarProps {
   activeDivisionId: DivisionId | null;
   onSelectModule: (moduleId: ModuleId) => void;
   onSelectDivision: (divisionId: DivisionId) => void;
+  onSelectKpiSupervisor: () => void;
+  onSelectKpiTeamLeader: () => void;
   onSelectKpiAgent: () => void;
   onSelectAgentList: () => void;
   onSelectKpiSupport: () => void;
@@ -78,6 +82,8 @@ export function Sidebar({
   activeDivisionId,
   onSelectModule,
   onSelectDivision,
+  onSelectKpiSupervisor,
+  onSelectKpiTeamLeader,
   onSelectKpiAgent,
   onSelectAgentList,
   onSelectKpiSupport,
@@ -94,6 +100,8 @@ export function Sidebar({
   onUpdatePerformanceKpiLabel,
 }: SidebarProps) {
   const isKpiViewActive =
+    activeView === 'kpi-supervisor' ||
+    activeView === 'kpi-team-leader' ||
     activeView === 'kpi-agent' ||
     activeView === 'agent-list' ||
     activeView === 'kpi-support' ||
@@ -110,6 +118,10 @@ export function Sidebar({
       ? Math.round((connectedCount / allSubmenus.length) * 100)
       : 0;
 
+  const kpiSupervisorLabel =
+    texts.submenuLabels['spv-kpi-supervisor'] ?? texts.kpiSupervisorBreadcrumbName;
+  const kpiLeaderLabel =
+    texts.submenuLabels['tl-kpi-leader'] ?? texts.kpiTeamLeaderBreadcrumbName;
   const kpiAgentLabel =
     texts.submenuLabels['tl-kpi-agent-2026'] ?? texts.kpiBreadcrumbName;
   const agentListLabel =
@@ -311,6 +323,41 @@ export function Sidebar({
 
                       {perfKpiDropdownOpen && (
                         <div className="pl-3 border-l border-slate-200 ml-2 space-y-1">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onSelectKpiSupervisor();
+                              onCloseMobile();
+                            }}
+                            aria-current={
+                              activeView === 'kpi-supervisor' ? 'page' : undefined
+                            }
+                            className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
+                              activeView === 'kpi-supervisor'
+                                ? 'bg-[#0f295c] text-white'
+                                : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
+                            }`}
+                          >
+                            <span className="truncate">{kpiSupervisorLabel}</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onSelectKpiTeamLeader();
+                              onCloseMobile();
+                            }}
+                            aria-current={
+                              activeView === 'kpi-team-leader' ? 'page' : undefined
+                            }
+                            className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
+                              activeView === 'kpi-team-leader'
+                                ? 'bg-[#0f295c] text-white'
+                                : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
+                            }`}
+                          >
+                            <span className="truncate">{kpiLeaderLabel}</span>
+                          </button>
                           <button
                             type="button"
                             onClick={() => {

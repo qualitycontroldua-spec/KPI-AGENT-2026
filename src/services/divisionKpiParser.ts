@@ -3,11 +3,13 @@ import { parseCsvLine } from '../utils/kpiParser';
 import { buildAgentSheetCsvUrl } from './agentSheetParser';
 import { DEFAULT_PUBLIC_SHEET_URL } from './googleSheets';
 
-export type DivisionKpiType = 'support' | 'qad';
+export type DivisionKpiType = 'support' | 'qad' | 'team-leader' | 'supervisor';
 
 export const DIVISION_KPI_SHEET_NAMES: Record<DivisionKpiType, string> = {
   support: 'KPI_SUPPORT',
   qad: 'KPI_QAD',
+  'team-leader': 'KPI_TEAM_LEADER',
+  supervisor: 'KPI_SUPERVISOR',
 };
 
 export function buildDivisionKpiCsvUrl(
@@ -109,15 +111,32 @@ function normalizeMetricDescriptor(rawHeader: string, bulan: string): {
   const monthPrefixRegex = new RegExp(`^${bulan}\\s+`, 'i');
   clean = clean.replace(monthPrefixRegex, '').trim();
 
-  const weightMatch = clean.match(/\(\s*(\d+(?:[.,]\d+)?%)\s*\)\s*$/);
-  const weightLabel = weightMatch ? weightMatch[1] : '';
-  const withoutWeight = clean.replace(/\s*\(\s*\d+(?:[.,]\d+)?%\s*\)\s*$/, '').trim();
+  const weightMatch = clean.match(/\(\s*(\d+(?:[.,]\d+)?%?)\s*\)\s*$/);
+  const rawWeight = weightMatch ? weightMatch[1] : '';
+  const weightLabel = rawWeight
+    ? rawWeight.endsWith('%')
+      ? rawWeight
+      : `${rawWeight}%`
+    : '';
+  const withoutWeight = clean
+    .replace(/\s*\(\s*\d+(?:[.,]\d+)?%?\s*\)\s*$/, '')
+    .trim();
   const normalizedKey = withoutWeight.replace(/\s+/g, ' ').toUpperCase();
   const isTargetColumn = normalizedKey === 'TARGET TAPPING';
 
   const friendlyNames: Record<string, string> = {
     'KEHADIRAN INDIVIDU': 'Kehadiran Individu',
     KETERLAMBATAN: 'Keterlambatan',
+    'KETERLAMBATAN PRIBADI': 'Keterlambatan Pribadi',
+    'KEHADIRAN TEAM': 'Kehadiran Team',
+    'KETERLAMBATAN TEAM': 'Keterlambatan Team',
+    'PRODUCT & PROCEDURE TEST PRIBADI': 'PnP Pribadi',
+    'PRODUCT & PROCEDURE TEST TEAM': 'PnP Team',
+    'PENCAPAIAN TEAM': 'Pencapaian Team',
+    'CONSISTENCY PERFORMANCE TEAM': 'Consistency Performance Team',
+    'CCM ACTIVITY': 'CCM Activity',
+    'SHARING KNOWLEDGE KEPADA TL DAN AGENT': 'Sharing Knowledge (TL & Agent)',
+    'PEMBUATAN LAPORAN': 'Pembuatan Laporan',
     'SLA REKAP DATA PERFORMANSI': 'SLA Rekap Data Performansi',
     'AKURASI DATA PERFORMANSI': 'Akurasi Data Performansi',
     'PROSES ADMINISTRATIF CCM': 'Proses Administratif CCM',
@@ -186,17 +205,41 @@ export function parseDivisionKpiCsv(
       h.includes('KALIBRASI') ||
       h.includes('IMPROVEMENT BUDDY')
   );
+  const hasLeaderTeamSignals = headers.some(
+    (h) =>
+      h.includes('KEHADIRAN TEAM') ||
+      h.includes('PENCAPAIAN TEAM') ||
+      h.includes('CONSISTENCY PERFORMANCE TEAM') ||
+      h.includes('CCM ACTIVITY')
+  );
+  const hasSupervisorSignals = headers.some(
+    (h) =>
+      h.includes('SHARING KNOWLEDGE') ||
+      h.includes('PEMBUATAN LAPORAN')
+  );
 
   if (type === 'support') {
-    if (hasQadSignals || !hasSupportSignals) {
+    if (hasQadSignals || hasLeaderTeamSignals || hasSupervisorSignals || !hasSupportSignals) {
       throw new Error(
         `Sheet yang terbaca tidak sesuai struktur "${sheetName}" (pastikan tab Google Sheets bernama KPI_SUPPORT).`
       );
     }
-  } else {
-    if (hasSupportSignals || !hasQadSignals) {
+  } else if (type === 'qad') {
+    if (hasSupportSignals || hasLeaderTeamSignals || hasSupervisorSignals || !hasQadSignals) {
       throw new Error(
         `Sheet yang terbaca tidak sesuai struktur "${sheetName}" (pastikan tab Google Sheets bernama KPI_QAD).`
+      );
+    }
+  } else if (type === 'team-leader') {
+    if (hasSupportSignals || hasQadSignals || hasSupervisorSignals || !hasLeaderTeamSignals) {
+      throw new Error(
+        `Sheet yang terbaca tidak sesuai struktur "${sheetName}" (pastikan tab Google Sheets bernama KPI_TEAM_LEADER).`
+      );
+    }
+  } else {
+    if (hasSupportSignals || hasQadSignals || !hasSupervisorSignals) {
+      throw new Error(
+        `Sheet yang terbaca tidak sesuai struktur "${sheetName}" (pastikan tab Google Sheets bernama KPI_SUPERVISOR).`
       );
     }
   }
@@ -338,16 +381,36 @@ export function parseDivisionKpiCsv(
       }
     }
 
-    const finalRaw = finalIdx !== -1 ? (cols[finalIdx] ?? '').trim() : '';
-    const finalVal = parseIndoNumber(finalRaw);
+    let finalRaw = finalIdx !== -1 ? (cols[finalIdx] ?? '').trim() : '';
+    let finalVal = parseIndoNumber(finalRaw);
+    if (finalVal === null) {
+      const monthTotals = Object.values(months)
+        .map((m) => m.totalVal)
+        .filter((v): v is number => v !== null);
+      if (monthTotals.length > 0) {
+        finalVal = Number(
+          (monthTotals.reduce((a, b) => a + b, 0) / monthTotals.length).toFixed(2)
+        );
+        finalRaw = `${finalVal}%`;
+      }
+    }
     const rankParsed = rankIdx !== -1 ? parseIndoNumber(cols[rankIdx] ?? '') : null;
+
+    const defaultPosisi =
+      type === 'support'
+        ? 'SUPPORT'
+        : type === 'qad'
+          ? 'QAD'
+          : type === 'team-leader'
+            ? 'TEAM LEADER'
+            : 'SUPERVISOR';
 
     records.push({
       no: Number.parseInt(noRaw, 10),
       nama,
       atasan: atasan || 'Tidak diketahui',
       perner,
-      posisi: posisi || (type === 'support' ? 'SUPPORT' : 'QAD'),
+      posisi: posisi || defaultPosisi,
       finalRaw,
       finalVal,
       rank: rankParsed !== null ? Math.round(rankParsed) : null,
@@ -361,6 +424,18 @@ export function parseDivisionKpiCsv(
     throw new Error(
       `Tidak ada data personel valid yang ditemukan di sheet "${sheetName}".`
     );
+  }
+
+  // Deterministic rank fallback if sheet does not include a RANK column yet
+  if (records.some((r) => r.rank === null && r.finalVal !== null)) {
+    const sortedForRank = [...records]
+      .filter((r) => r.finalVal !== null)
+      .sort((a, b) => (b.finalVal ?? 0) - (a.finalVal ?? 0) || a.no - b.no);
+    sortedForRank.forEach((rec, idx) => {
+      if (rec.rank === null) {
+        rec.rank = idx + 1;
+      }
+    });
   }
 
   const availableMonths = MONTHS_ORDER.filter((m) => activeMonthsSet.has(m));

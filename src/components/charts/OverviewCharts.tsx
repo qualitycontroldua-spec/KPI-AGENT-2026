@@ -331,7 +331,13 @@ interface MonthlyComparisonChartProps {
   divisionFilter: 'ALL' | DivisionId;
 }
 
-type SeriesKey = 'agentKpiCompliance' | 'supportKpiAvg' | 'qadKpiAvg' | 'pnpAvg';
+type SeriesKey =
+  | 'teamLeaderKpiAvg'
+  | 'supervisorKpiAvg'
+  | 'supportKpiAvg'
+  | 'qadKpiAvg'
+  | 'agentKpiCompliance'
+  | 'pnpAvg';
 
 const SERIES_META: {
   key: SeriesKey;
@@ -340,8 +346,14 @@ const SERIES_META: {
   divisionHint?: DivisionId;
 }[] = [
   {
-    key: 'agentKpiCompliance',
-    label: 'Kepatuhan KPI Agent',
+    key: 'supervisorKpiAvg',
+    label: 'KPI Supervisor',
+    color: '#e11d48',
+    divisionHint: 'supervisor',
+  },
+  {
+    key: 'teamLeaderKpiAvg',
+    label: 'KPI Team Leader',
     color: '#2563eb',
     divisionHint: 'team-leader',
   },
@@ -358,6 +370,11 @@ const SERIES_META: {
     divisionHint: 'qad',
   },
   {
+    key: 'agentKpiCompliance',
+    label: 'Kepatuhan KPI Agent',
+    color: '#0284c7',
+  },
+  {
     key: 'pnpAvg',
     label: 'Rata-rata PNP',
     color: '#d97706',
@@ -370,9 +387,11 @@ export function MonthlyComparisonChart({
 }: MonthlyComparisonChartProps) {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const [hiddenSeries, setHiddenSeries] = useState<Record<SeriesKey, boolean>>({
-    agentKpiCompliance: false,
+    supervisorKpiAvg: false,
+    teamLeaderKpiAvg: false,
     supportKpiAvg: false,
     qadKpiAvg: false,
+    agentKpiCompliance: false,
     pnpAvg: false,
   });
 

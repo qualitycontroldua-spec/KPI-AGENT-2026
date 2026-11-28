@@ -5,6 +5,7 @@ import {
   ExternalLink,
   FileSpreadsheet,
   Link2,
+  Lock,
   RefreshCw,
   Search,
   Trash2,
@@ -17,6 +18,7 @@ import {
 import { DashboardTextConfig } from '../data/dashboardTextConfig';
 import { RawKpiRow } from '../types/kpi';
 import { buildDashboardSummary } from '../utils/kpiParser';
+import { maskSpreadsheetUrl } from '../utils/urlMasking';
 import {
   buildPublicSheetCsvUrl,
   fetchPublicSheetCsv,
@@ -48,6 +50,9 @@ interface SubmenuWorkspaceViewProps {
   onUpdateSubmenuLabel: (submenuId: string, label: string) => void;
   onUpdateSubmenuDescription: (submenuId: string, description: string) => void;
   onUpdateParameterLabel: (parameterKey: string, label: string) => void;
+  isOwnerVerified: boolean;
+  onRequireOwner: (reason: string, action: () => void) => void;
+  onRequestOpenSheetUrl: (url: string) => void;
 }
 
 function isValidHttpUrl(value: string): boolean {
@@ -74,8 +79,11 @@ export function SubmenuWorkspaceView({
   onUpdateSubmenuLabel,
   onUpdateSubmenuDescription,
   onUpdateParameterLabel,
+  isOwnerVerified,
+  onRequireOwner,
+  onRequestOpenSheetUrl,
 }: SubmenuWorkspaceViewProps) {
-  const [urlInput, setUrlInput] = useState(savedUrl);
+  const [urlInput, setUrlInput] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
   const [loadingSheet, setLoadingSheet] = useState(false);
   const [sheetError, setSheetError] = useState<string | null>(null);
@@ -97,7 +105,7 @@ export function SubmenuWorkspaceView({
     texts.submenuDescriptions[item.id] ?? defaultDescription;
 
   useEffect(() => {
-    setUrlInput(savedUrl);
+    setUrlInput('');
     setFormError(null);
     setSheetError(null);
     setKpiRows(null);
@@ -199,26 +207,37 @@ export function SubmenuWorkspaceView({
       return;
     }
     setFormError(null);
-    onSaveUrl(item.id, trimmed);
+    onRequireOwner(
+      'Penyimpanan tautan Google Spreadsheet hanya dapat dilakukan oleh admin / pemilik dashboard.',
+      () => {
+        onSaveUrl(item.id, trimmed);
+        setUrlInput('');
+      }
+    );
   };
 
   const handleExportGenericCsv = () => {
     if (!genericDataset) return;
-    const escapeCell = (val: string) =>
-      val.includes(',') || val.includes('"') || val.includes('\n')
-        ? `"${val.replace(/"/g, '""')}"`
-        : val;
-    const csvContent = [
-      genericDataset.headers.map(escapeCell).join(','),
-      ...filteredGenericRows.map((row) => row.map(escapeCell).join(',')),
-    ].join('\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `${item.id}.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
+    onRequireOwner(
+      'Export CSV hanya dapat dilakukan oleh admin / pemilik email dashboard.',
+      () => {
+        const escapeCell = (val: string) =>
+          val.includes(',') || val.includes('"') || val.includes('\n')
+            ? `"${val.replace(/"/g, '""')}"`
+            : val;
+        const csvContent = [
+          genericDataset.headers.map(escapeCell).join(','),
+          ...filteredGenericRows.map((row) => row.map(escapeCell).join(',')),
+        ].join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${item.id}.csv`;
+        link.click();
+        URL.revokeObjectURL(url);
+      }
+    );
   };
 
   return (
@@ -296,14 +315,21 @@ export function SubmenuWorkspaceView({
               type="url"
               value={urlInput}
               onChange={(e) => setUrlInput(e.target.value)}
-              placeholder="https://docs.google.com/spreadsheets/d/..."
+              placeholder={
+                savedUrl
+                  ? 'URL tersimpan terlindungi (masukkan URL baru untuk mengganti)'
+                  : 'https://docs.google.com/spreadsheets/d/...'
+              }
               className="flex-1 h-10 px-3 text-sm bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-blue-600"
             />
             <button
               type="submit"
-              className="h-10 px-4 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 whitespace-nowrap shrink-0"
             >
-              Simpan Link
+              {!isOwnerVerified && (
+                <Lock className="h-3 w-3 text-blue-100" aria-hidden="true" />
+              )}
+              <span>Simpan Link</span>
             </button>
           </div>
           {formError && (
@@ -313,16 +339,18 @@ export function SubmenuWorkspaceView({
           )}
         </form>
 
-        {/* Active Saved Link Bar */}
+        {/* Active Saved Link Bar (masked so URL cannot be copied) */}
         {savedUrl && (
           <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-            <div className="flex items-center gap-2 min-w-0 text-slate-600">
+            <div className="flex items-center gap-2 min-w-0 text-slate-600 select-none">
               {isGoogleSheetUrl ? (
                 <FileSpreadsheet className="h-4 w-4 text-emerald-700 shrink-0" aria-hidden="true" />
               ) : (
                 <Link2 className="h-4 w-4 text-blue-600 shrink-0" aria-hidden="true" />
               )}
-              <span className="truncate font-mono">{savedUrl}</span>
+              <span className="truncate font-mono select-none">
+                {maskSpreadsheetUrl(savedUrl)}
+              </span>
             </div>
 
             <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -341,22 +369,29 @@ export function SubmenuWorkspaceView({
                 </button>
               )}
 
-              <a
-                href={savedUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="button"
+                onClick={() => onRequestOpenSheetUrl(savedUrl)}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-blue-700 font-medium hover:bg-slate-50"
               >
+                {!isOwnerVerified && (
+                  <Lock className="h-3 w-3 text-slate-400" aria-hidden="true" />
+                )}
                 <span>Buka File Asli</span>
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-              </a>
+              </button>
 
               <button
                 type="button"
-                onClick={() => {
-                  setUrlInput('');
-                  onRemoveUrl(item.id);
-                }}
+                onClick={() =>
+                  onRequireOwner(
+                    'Penghapusan tautan Google Spreadsheet hanya dapat dilakukan oleh admin / pemilik dashboard.',
+                    () => {
+                      setUrlInput('');
+                      onRemoveUrl(item.id);
+                    }
+                  )
+                }
                 aria-label={`Hapus link ${itemLabel}`}
                 className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:text-red-700 hover:bg-red-50"
               >
@@ -540,6 +575,9 @@ export function SubmenuWorkspaceView({
                   onClick={handleExportGenericCsv}
                   className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50"
                 >
+                  {!isOwnerVerified && (
+                    <Lock className="h-3 w-3 text-slate-400" aria-hidden="true" />
+                  )}
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Export CSV</span>
                 </button>

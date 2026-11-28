@@ -35,6 +35,8 @@ import {
 } from '../charts/OverviewCharts';
 
 export type OverviewLiveTarget =
+  | 'kpi-supervisor'
+  | 'kpi-team-leader'
   | 'kpi-agent'
   | 'agent-list'
   | 'kpi-support'
@@ -64,8 +66,10 @@ interface OverviewDashboardPageProps {
   cutiDataset: RekapCutiDataset | null;
   pnpDataset: PnpSheetDataset | null;
   agentDataset: AgentSheetDataset | null;
+  teamLeaderKpiDataset: DivisionKpiDataset | null;
   supportKpiDataset: DivisionKpiDataset | null;
   qadKpiDataset: DivisionKpiDataset | null;
+  supervisorKpiDataset: DivisionKpiDataset | null;
   kpiSummary: DashboardSummary;
   loadingLiveSheets?: boolean;
   texts: DashboardTextConfig;
@@ -94,8 +98,10 @@ export function OverviewDashboardPage({
   cutiDataset,
   pnpDataset,
   agentDataset,
+  teamLeaderKpiDataset,
   supportKpiDataset,
   qadKpiDataset,
+  supervisorKpiDataset,
   kpiSummary,
   loadingLiveSheets = false,
   texts,
@@ -116,8 +122,10 @@ export function OverviewDashboardPage({
         cutiDataset,
         pnpDataset,
         agentDataset,
+        teamLeaderKpiDataset,
         supportKpiDataset,
         qadKpiDataset,
+        supervisorKpiDataset,
         kpiSummary,
         divisionFilter,
         selectedPeriod,
@@ -127,8 +135,10 @@ export function OverviewDashboardPage({
       cutiDataset,
       pnpDataset,
       agentDataset,
+      teamLeaderKpiDataset,
       supportKpiDataset,
       qadKpiDataset,
+      supervisorKpiDataset,
       kpiSummary,
       divisionFilter,
       selectedPeriod,
@@ -139,11 +149,6 @@ export function OverviewDashboardPage({
   const connectedCount = allSubmenus.filter(
     ({ item }) => isLiveBuiltInSubmenu(item) || Boolean(savedLinks[item.id])
   ).length;
-
-  const visibleDivisions =
-    divisionFilter === 'ALL'
-      ? DIVISIONS_CONFIG
-      : DIVISIONS_CONFIG.filter((d) => d.id === divisionFilter);
 
   const theme = MODULE_THEMES.overview;
 
@@ -302,7 +307,8 @@ export function OverviewDashboardPage({
             {resume.kpi.overallAvgDisplay}
           </p>
           <p className="mt-1.5 text-xs text-slate-600 font-mono tabular-nums leading-snug">
-            Agent {resume.kpi.agentAvgYtd !== null ? `${resume.kpi.agentAvgYtd}%` : '—'} · Sup{' '}
+            SPV {resume.kpi.supervisorAvg !== null ? `${resume.kpi.supervisorAvg}%` : '—'} · TL{' '}
+            {resume.kpi.teamLeaderAvg !== null ? `${resume.kpi.teamLeaderAvg}%` : '—'} · Sup{' '}
             {resume.kpi.supportAvg !== null ? `${resume.kpi.supportAvg}%` : '—'} · QAD{' '}
             {resume.kpi.qadAvg !== null ? `${resume.kpi.qadAvg}%` : '—'}
           </p>
@@ -630,7 +636,7 @@ export function OverviewDashboardPage({
               </h4>
               <p className="text-xs text-slate-500 mt-0.5">
                 {kpiVisualTab === 'monthly'
-                  ? 'Bandingkan tren kepatuhan KPI Agent, KPI Support, KPI QAD, dan skor PNP per bulan.'
+                  ? 'Bandingkan tren KPI Supervisor, KPI Team Leader, KPI Support, KPI QAD, kepatuhan KPI Agent, dan skor PNP per bulan.'
                   : 'Rata-rata hasil YTD seluruh agent binaan masing-masing Team Leader.'}
               </p>
             </div>
@@ -923,7 +929,7 @@ export function OverviewDashboardPage({
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
-          {visibleDivisions.map((division) => {
+          {DIVISIONS_CONFIG.map((division) => {
             const isOpen = Boolean(expandedDivisions[division.id]);
             const divTitle = texts.divisionNames[division.id] ?? division.name;
             const divTheme = DIVISION_THEMES[division.id];

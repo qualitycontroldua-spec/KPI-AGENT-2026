@@ -5,6 +5,7 @@ import {
   BarChart3,
   CheckCircle2,
   Download,
+  Lock,
   RefreshCw,
   Search,
   TrendingUp,
@@ -15,6 +16,7 @@ import { DashboardTextConfig } from '../data/dashboardTextConfig';
 import {
   DivisionKpiDataset,
   DivisionKpiRecord,
+  DivisionKpiType,
 } from '../services/divisionKpiParser';
 import { MONTHS_ORDER } from '../types/kpi';
 import { getShortMonth } from '../utils/kpiParser';
@@ -22,7 +24,7 @@ import { EditableText } from './EditableText';
 
 interface DivisionKpiDashboardViewProps {
   dataset: DivisionKpiDataset | null;
-  type: 'support' | 'qad';
+  type: DivisionKpiType;
   loading: boolean;
   error: string | null;
   selectedPeriod: string;
@@ -42,9 +44,59 @@ interface DivisionKpiDashboardViewProps {
     value: DashboardTextConfig[K]
   ) => void;
   lastSyncedAt: string | null;
+  isOwnerVerified: boolean;
+  onRequireOwner: (reason: string, action: () => void) => void;
 }
 
 type SortKey = 'rank' | 'final-desc' | 'name';
+
+const DIVISION_KPI_META: Record<
+  DivisionKpiType,
+  {
+    sheetLabel: string;
+    roleLabel: string;
+    posisiLabel: string;
+    titleKey:
+      | 'kpiSupportSectionTitle'
+      | 'kpiQadSectionTitle'
+      | 'kpiTeamLeaderSectionTitle'
+      | 'kpiSupervisorSectionTitle';
+    subtitleKey:
+      | 'kpiSupportSectionSubtitle'
+      | 'kpiQadSectionSubtitle'
+      | 'kpiTeamLeaderSectionSubtitle'
+      | 'kpiSupervisorSectionSubtitle';
+  }
+> = {
+  'team-leader': {
+    sheetLabel: 'KPI_TEAM_LEADER',
+    roleLabel: 'Team Leader',
+    posisiLabel: 'TEAM LEADER',
+    titleKey: 'kpiTeamLeaderSectionTitle',
+    subtitleKey: 'kpiTeamLeaderSectionSubtitle',
+  },
+  supervisor: {
+    sheetLabel: 'KPI_SUPERVISOR',
+    roleLabel: 'Supervisor',
+    posisiLabel: 'SUPERVISOR',
+    titleKey: 'kpiSupervisorSectionTitle',
+    subtitleKey: 'kpiSupervisorSectionSubtitle',
+  },
+  support: {
+    sheetLabel: 'KPI_SUPPORT',
+    roleLabel: 'Support',
+    posisiLabel: 'SUPPORT',
+    titleKey: 'kpiSupportSectionTitle',
+    subtitleKey: 'kpiSupportSectionSubtitle',
+  },
+  qad: {
+    sheetLabel: 'KPI_QAD',
+    roleLabel: 'QAD',
+    posisiLabel: 'QAD',
+    titleKey: 'kpiQadSectionTitle',
+    subtitleKey: 'kpiQadSectionSubtitle',
+  },
+};
 
 export function DivisionKpiDashboardView({
   dataset,
@@ -65,19 +117,15 @@ export function DivisionKpiDashboardView({
   isEditMode,
   onUpdateText,
   lastSyncedAt,
+  isOwnerVerified,
+  onRequireOwner,
 }: DivisionKpiDashboardViewProps) {
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState<SortKey>('rank');
   const [selectedPersonNo, setSelectedPersonNo] = useState<number | null>(null);
 
-  const isSupport = type === 'support';
-  const sheetLabel = isSupport ? 'KPI_SUPPORT' : 'KPI_QAD';
-  const titleKey = isSupport
-    ? 'kpiSupportSectionTitle'
-    : 'kpiQadSectionTitle';
-  const subtitleKey = isSupport
-    ? 'kpiSupportSectionSubtitle'
-    : 'kpiQadSectionSubtitle';
+  const meta = DIVISION_KPI_META[type];
+  const { sheetLabel, roleLabel, posisiLabel, titleKey, subtitleKey } = meta;
 
   const isSingleMonth = useMemo(() => {
     return (
@@ -230,77 +278,84 @@ export function DivisionKpiDashboardView({
 
   const handleExportCsv = () => {
     if (!dataset || filteredRecords.length === 0) return;
-    const escapeCell = (val: string) =>
-      val.includes(',') || val.includes('"') || val.includes('\n')
-        ? `"${val.replace(/"/g, '""')}"`
-        : val;
+    onRequireOwner(
+      'Export CSV hanya dapat dilakukan oleh admin / pemilik email dashboard.',
+      () => {
+        const escapeCell = (val: string) =>
+          val.includes(',') || val.includes('"') || val.includes('\n')
+            ? `"${val.replace(/"/g, '""')}"`
+            : val;
 
-    const headers = isSingleMonth
-      ? [
-          'RANK',
-          'NAMA',
-          'PERNER',
-          'ATASAN',
-          'BULAN',
-          ...dataset.parameters.map((p) =>
-            p.weightLabel ? `${p.label} (${p.weightLabel})` : p.label
-          ),
-          'TOTAL',
-        ]
-      : [
-          'RANK',
-          'NAMA',
-          'PERNER',
-          'ATASAN',
-          ...dataset.availableMonths,
-          'FINAL',
-          'KONSISTENSI',
-        ];
+        const headers = isSingleMonth
+          ? [
+              'RANK',
+              'NAMA',
+              'PERNER',
+              'ATASAN',
+              'BULAN',
+              ...dataset.parameters.map((p) =>
+                p.weightLabel ? `${p.label} (${p.weightLabel})` : p.label
+              ),
+              'TOTAL',
+            ]
+          : [
+              'RANK',
+              'NAMA',
+              'PERNER',
+              'ATASAN',
+              ...dataset.availableMonths,
+              'FINAL',
+              'KONSISTENSI',
+            ];
 
-    const rows = filteredRecords.map((r) => {
-      if (isSingleMonth) {
-        const m = r.months[selectedPeriod];
-        return [
-          r.rank !== null ? String(r.rank) : String(r.no),
-          r.nama,
-          r.perner,
-          r.atasan,
-          selectedPeriod,
-          ...dataset.parameters.map((p) => {
-            const met = m?.metrics.find((item) => item.key === p.key);
-            if (!met) return '';
-            return met.weightedRaw && met.weightedRaw !== met.rawValue
-              ? `${met.rawValue} (${met.weightedRaw})`
-              : met.rawValue;
-          }),
-          m?.totalRaw ?? '',
-        ];
+        const rows = filteredRecords.map((r) => {
+          if (isSingleMonth) {
+            const m = r.months[selectedPeriod];
+            return [
+              r.rank !== null ? String(r.rank) : String(r.no),
+              r.nama,
+              r.perner,
+              r.atasan,
+              selectedPeriod,
+              ...dataset.parameters.map((p) => {
+                const met = m?.metrics.find((item) => item.key === p.key);
+                if (!met) return '';
+                return met.weightedRaw && met.weightedRaw !== met.rawValue
+                  ? `${met.rawValue} (${met.weightedRaw})`
+                  : met.rawValue;
+              }),
+              m?.totalRaw ?? '',
+            ];
+          }
+          return [
+            r.rank !== null ? String(r.rank) : String(r.no),
+            r.nama,
+            r.perner,
+            r.atasan,
+            ...dataset.availableMonths.map((m) => r.months[m]?.totalRaw ?? ''),
+            r.finalRaw,
+            r.consistencyTotalCount > 0
+              ? `${r.consistencyHitCount}/${r.consistencyTotalCount}`
+              : '—',
+          ];
+        });
+
+        const csv = [
+          headers.map(escapeCell).join(','),
+          ...rows.map((row) => row.map(escapeCell).join(',')),
+        ].join('\n');
+
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${sheetLabel.toLowerCase()}-${
+          isSingleMonth ? selectedPeriod.toLowerCase() : 'ytd'
+        }-2026.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
       }
-      return [
-        r.rank !== null ? String(r.rank) : String(r.no),
-        r.nama,
-        r.perner,
-        r.atasan,
-        ...dataset.availableMonths.map((m) => r.months[m]?.totalRaw ?? ''),
-        r.finalRaw,
-        `${r.consistencyHitCount}/${r.consistencyTotalCount}`,
-      ];
-    });
-
-    const csv = [
-      headers.map(escapeCell).join(','),
-      ...rows.map((row) => row.map(escapeCell).join(',')),
-    ].join('\n');
-
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${sheetLabel.toLowerCase()}-${
-      isSingleMonth ? selectedPeriod.toLowerCase() : 'ytd'
-    }-2026.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    );
   };
 
   return (
@@ -407,14 +462,14 @@ export function DivisionKpiDashboardView({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="bg-white border border-slate-200 rounded-xl p-4">
               <div className="flex items-center justify-between text-xs text-slate-500">
-                <span>Personel {isSupport ? 'Support' : 'QAD'}</span>
+                <span>Personel {roleLabel}</span>
                 <Users className="h-4 w-4 text-blue-600" aria-hidden="true" />
               </div>
               <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900">
                 {filteredRecords.length}
               </p>
               <p className="mt-1 text-xs text-slate-500 truncate">
-                Sheet {sheetLabel} · Posisi {isSupport ? 'SUPPORT' : 'QAD'}
+                Sheet {sheetLabel} · Posisi {posisiLabel}
               </p>
             </div>
 
@@ -467,8 +522,9 @@ export function DivisionKpiDashboardView({
                   : '—'}
               </p>
               <p className="mt-1 text-xs text-slate-500 font-mono tabular-nums">
-                {summaryMetrics.consistencyHits}/{summaryMetrics.consistencyTotal}{' '}
-                bulan memenuhi target
+                {summaryMetrics.consistencyTotal > 0
+                  ? `${summaryMetrics.consistencyHits}/${summaryMetrics.consistencyTotal} bulan memenuhi target`
+                  : 'Kolom konsistensi belum tersedia di sheet'}
               </p>
             </div>
           </div>
@@ -729,6 +785,9 @@ export function DivisionKpiDashboardView({
                   onClick={handleExportCsv}
                   className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50"
                 >
+                  {!isOwnerVerified && (
+                    <Lock className="h-3 w-3 text-slate-400" aria-hidden="true" />
+                  )}
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Export CSV</span>
                 </button>
@@ -873,7 +932,9 @@ export function DivisionKpiDashboardView({
                           {rec.finalRaw || '—'}
                         </td>
                         <td className="py-2.5 px-4 text-right font-mono tabular-nums text-slate-600 whitespace-nowrap">
-                          {rec.consistencyHitCount}/{rec.consistencyTotalCount} bln
+                          {rec.consistencyTotalCount > 0
+                            ? `${rec.consistencyHitCount}/${rec.consistencyTotalCount} bln`
+                            : '—'}
                         </td>
                       </tr>
                     );

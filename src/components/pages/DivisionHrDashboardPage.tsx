@@ -35,6 +35,8 @@ interface DivisionHrDashboardPageProps {
   onUpdateModuleSubtitle: (subtitle: string) => void;
   onUpdateDivisionName: (divisionId: DivisionId, name: string) => void;
   onUpdateSubmenuLabel: (submenuId: string, label: string) => void;
+  isOwnerVerified: boolean;
+  onRequestOpenSheetUrl: (url: string) => void;
 }
 
 export function DivisionHrDashboardPage({
@@ -51,6 +53,8 @@ export function DivisionHrDashboardPage({
   onUpdateModuleSubtitle,
   onUpdateDivisionName,
   onUpdateSubmenuLabel,
+  isOwnerVerified,
+  onRequestOpenSheetUrl,
 }: DivisionHrDashboardPageProps) {
   const [kpiDropdownOpen, setKpiDropdownOpen] = useState<Record<string, boolean>>({});
 
@@ -497,6 +501,8 @@ export function DivisionHrDashboardPage({
         isEditMode={isEditMode}
         onUpdateSubmenuLabel={onUpdateSubmenuLabel}
         moduleId="divisions"
+        isOwnerVerified={isOwnerVerified}
+        onRequestOpenSheetUrl={onRequestOpenSheetUrl}
       />
     </div>
   );

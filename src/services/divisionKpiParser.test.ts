@@ -230,4 +230,136 @@ test('parseDivisionKpiCsv rejects swapped KPI_SUPPORT vs KPI_QAD sheets', () => 
     '"NO","NAMA","ATASAN","PERNER","POSISI","JANUARI KEHADIRAN INDIVIDU (10%)","%","TARGET TAPPING","KALIBRASI (10%)","%","TOTAL"\n' +
     '"1","Dicky","Roy","224873","QAD","100%","10%","1260","3","10%","100%"';
   assert.throws(() => parseDivisionKpiCsv(qadHeader, 'support'));
+  assert.throws(() => parseDivisionKpiCsv(qadHeader, 'team-leader'));
+  assert.throws(() => parseDivisionKpiCsv(qadHeader, 'supervisor'));
+});
+
+test('buildDivisionKpiCsvUrl and parseDivisionKpiCsv support KPI_TEAM_LEADER including CCM ACTIVITY (10)', () => {
+  const url =
+    'https://docs.google.com/spreadsheets/d/1qtnMvVCgYUBPmG95Z_SaoH6zBesub4FqHbcNOIqwdGM/edit?gid=0#gid=0';
+  assert.equal(
+    buildDivisionKpiCsvUrl('team-leader', url),
+    'https://docs.google.com/spreadsheets/d/1qtnMvVCgYUBPmG95Z_SaoH6zBesub4FqHbcNOIqwdGM/gviz/tq?tqx=out%3Acsv&sheet=KPI_TEAM_LEADER'
+  );
+
+  const headers = [
+    'NO ',
+    'NAMA ',
+    'ATASAN ',
+    'PERNER ',
+    'POSISI ',
+    'JANUARI KEHADIRAN INDIVIDU (10%)',
+    '%',
+    'KETERLAMBATAN PRIBADI (5%)',
+    '%',
+    'KEHADIRAN TEAM (5%)',
+    'KETERLAMBATAN TEAM (5%)',
+    'PRODUCT & PROCEDURE TEST PRIBADI (10%)',
+    '%',
+    'PRODUCT & PROCEDURE TEST TEAM (10%)',
+    'PENCAPAIAN TEAM (30%)',
+    'CONSISTENCY PERFORMANCE TEAM (15%)',
+    'CCM ACTIVITY (10)',
+    '%',
+    'TOTAL',
+    'HASIL ',
+    'RANK ',
+    'CONSISTENCY JAN',
+  ];
+
+  const row1 = [
+    '1',
+    'Akbar Mubarok',
+    'Roy Sandi Andrian',
+    '224661',
+    'TEAM LEADER',
+    '100%',
+    '10%',
+    '0',
+    '5%',
+    '5%',
+    '5%',
+    '100',
+    '10%',
+    '10%',
+    '29%',
+    '13%',
+    '100',
+    '10%',
+    '97%',
+    '96,80%',
+    '1',
+    '1',
+  ];
+
+  const csv = [
+    headers.map((v) => `"${v}"`).join(','),
+    row1.map((v) => `"${v}"`).join(','),
+  ].join('\n');
+
+  const dataset = parseDivisionKpiCsv(csv, 'team-leader');
+  assert.equal(dataset.sheetName, 'KPI_TEAM_LEADER');
+  assert.equal(dataset.records.length, 1);
+  assert.equal(dataset.records[0].finalVal, 96.8);
+  assert.equal(dataset.records[0].rank, 1);
+  const ccm = dataset.parameters.find((p) => p.key === 'CCM ACTIVITY');
+  assert.equal(ccm?.weightLabel, '10%');
+});
+
+test('buildDivisionKpiCsvUrl and parseDivisionKpiCsv support KPI_SUPERVISOR without explicit HASIL or RANK columns', () => {
+  const url =
+    'https://docs.google.com/spreadsheets/d/1qtnMvVCgYUBPmG95Z_SaoH6zBesub4FqHbcNOIqwdGM/edit?gid=0#gid=0';
+  assert.equal(
+    buildDivisionKpiCsvUrl('supervisor', url),
+    'https://docs.google.com/spreadsheets/d/1qtnMvVCgYUBPmG95Z_SaoH6zBesub4FqHbcNOIqwdGM/gviz/tq?tqx=out%3Acsv&sheet=KPI_SUPERVISOR'
+  );
+
+  const headers = [
+    'NO ',
+    'NAMA ',
+    'ATASAN ',
+    'PERNER ',
+    'POSISI ',
+    'JANUARI KEHADIRAN INDIVIDU (10%)',
+    '%',
+    'KEHADIRAN TEAM (5%)',
+    'PENCAPAIAN TEAM (30%)',
+    'SHARING KNOWLEDGE KEPADA TL DAN AGENT (5%)',
+    '%',
+    'PEMBUATAN LAPORAN (10%)',
+    '%',
+    'TOTAL',
+  ];
+
+  const row1 = [
+    '1',
+    'Roy Sandi Andrian',
+    'Ismoyo',
+    '226808',
+    'Supervisor',
+    '100%',
+    '10%',
+    '5%',
+    '29%',
+    '5',
+    '5%',
+    '10',
+    '10%',
+    '99.1%',
+  ];
+
+  const csv = [
+    headers.map((v) => `"${v}"`).join(','),
+    row1.map((v) => `"${v}"`).join(','),
+  ].join('\n');
+
+  const dataset = parseDivisionKpiCsv(csv, 'supervisor');
+  assert.equal(dataset.sheetName, 'KPI_SUPERVISOR');
+  assert.equal(dataset.records.length, 1);
+  assert.equal(dataset.records[0].nama, 'Roy Sandi Andrian');
+  assert.equal(dataset.records[0].finalVal, 99.1);
+  assert.equal(dataset.records[0].finalRaw, '99.1%');
+  assert.equal(dataset.records[0].rank, 1);
+
+  assert.throws(() => parseDivisionKpiCsv(csv, 'team-leader'));
 });

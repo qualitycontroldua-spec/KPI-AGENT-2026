@@ -4,6 +4,7 @@ import {
   Award,
   BarChart3,
   Download,
+  Lock,
   RefreshCw,
   Search,
   TrendingUp,
@@ -39,6 +40,8 @@ interface AgentDashboardViewProps {
     value: DashboardTextConfig[K]
   ) => void;
   lastSyncedAt: string | null;
+  isOwnerVerified: boolean;
+  onRequireOwner: (reason: string, action: () => void) => void;
 }
 
 type AgentSortKey = 'rank' | 'consume' | 'hasil' | 'name';
@@ -60,6 +63,8 @@ export function AgentDashboardView({
   isEditMode,
   onUpdateText,
   lastSyncedAt,
+  isOwnerVerified,
+  onRequireOwner,
 }: AgentDashboardViewProps) {
   const [selectedTl, setSelectedTl] = useState<string>('ALL');
   const [search, setSearch] = useState('');
@@ -181,81 +186,86 @@ export function AgentDashboardView({
 
   const handleExportCsv = () => {
     if (filteredAgents.length === 0) return;
-    const escapeCell = (val: string) =>
-      val.includes(',') || val.includes('"') || val.includes('\n')
-        ? `"${val.replace(/"/g, '""')}"`
-        : val;
+    onRequireOwner(
+      'Export CSV hanya dapat dilakukan oleh admin / pemilik email dashboard.',
+      () => {
+        const escapeCell = (val: string) =>
+          val.includes(',') || val.includes('"') || val.includes('\n')
+            ? `"${val.replace(/"/g, '""')}"`
+            : val;
 
-    const headers = isSingleMonth
-      ? [
-          'NO',
-          'NAMA_AGENT',
-          'TEAM_LEADER',
-          'BULAN',
-          'KEHADIRAN',
-          'KETERLAMBATAN',
-          'AVG_CONSUME',
-          'QMS_TOTAL',
-          'PNP',
-          'TOTAL_BULAN',
-          'RANK_YTD',
-        ]
-      : [
-          'RANK',
-          'NAMA_AGENT',
-          'TEAM_LEADER',
-          'AVG_CONSUME_YTD',
-          'KPI_INDIKATOR',
-          'COMPETENCE',
-          'HASIL_YTD',
-          'TENUR',
-          'KONSISTENSI',
-        ];
+        const headers = isSingleMonth
+          ? [
+              'NO',
+              'NAMA_AGENT',
+              'TEAM_LEADER',
+              'BULAN',
+              'KEHADIRAN',
+              'KETERLAMBATAN',
+              'AVG_CONSUME',
+              'QMS_TOTAL',
+              'PNP',
+              'TOTAL_BULAN',
+              'RANK_YTD',
+            ]
+          : [
+              'RANK',
+              'NAMA_AGENT',
+              'TEAM_LEADER',
+              'AVG_CONSUME_YTD',
+              'KPI_INDIKATOR',
+              'COMPETENCE',
+              'HASIL_YTD',
+              'TENUR',
+              'KONSISTENSI',
+            ];
 
-    const rows = filteredAgents.map((a) => {
-      if (isSingleMonth) {
-        const m = a.months[selectedPeriod];
-        return [
-          String(a.no),
-          a.nama,
-          a.tl,
-          selectedPeriod,
-          m?.kehadiranRaw ?? '',
-          m?.keterlambatanRaw ?? '',
-          m?.avgConsumeRaw ?? '',
-          m?.qmsRaw ?? '',
-          m?.pnpRaw ?? '',
-          m?.totalRaw ?? '',
-          a.rank !== null ? String(a.rank) : '',
-        ];
+        const rows = filteredAgents.map((a) => {
+          if (isSingleMonth) {
+            const m = a.months[selectedPeriod];
+            return [
+              String(a.no),
+              a.nama,
+              a.tl,
+              selectedPeriod,
+              m?.kehadiranRaw ?? '',
+              m?.keterlambatanRaw ?? '',
+              m?.avgConsumeRaw ?? '',
+              m?.qmsRaw ?? '',
+              m?.pnpRaw ?? '',
+              m?.totalRaw ?? '',
+              a.rank !== null ? String(a.rank) : '',
+            ];
+          }
+          return [
+            a.rank !== null ? String(a.rank) : '',
+            a.nama,
+            a.tl,
+            a.avgConsumeYtdRaw,
+            a.kpiIndicatorRaw,
+            a.competenceRaw,
+            a.hasilYtdRaw,
+            a.tenure,
+            `${a.consistencyHitCount}/${a.consistencyTotalCount}`,
+          ];
+        });
+
+        const csv = [
+          headers.map(escapeCell).join(','),
+          ...rows.map((r) => r.map(escapeCell).join(',')),
+        ].join('\n');
+
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = isSingleMonth
+          ? `agent-kpi-${selectedPeriod.toLowerCase()}-2026.csv`
+          : 'agent-kpi-ytd-2026.csv';
+        a.click();
+        URL.revokeObjectURL(url);
       }
-      return [
-        a.rank !== null ? String(a.rank) : '',
-        a.nama,
-        a.tl,
-        a.avgConsumeYtdRaw,
-        a.kpiIndicatorRaw,
-        a.competenceRaw,
-        a.hasilYtdRaw,
-        a.tenure,
-        `${a.consistencyHitCount}/${a.consistencyTotalCount}`,
-      ];
-    });
-
-    const csv = [
-      headers.map(escapeCell).join(','),
-      ...rows.map((r) => r.map(escapeCell).join(',')),
-    ].join('\n');
-
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = isSingleMonth
-      ? `agent-kpi-${selectedPeriod.toLowerCase()}-2026.csv`
-      : 'agent-kpi-ytd-2026.csv';
-    a.click();
-    URL.revokeObjectURL(url);
+    );
   };
 
   return (
@@ -704,6 +714,9 @@ export function AgentDashboardView({
                   onClick={handleExportCsv}
                   className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50"
                 >
+                  {!isOwnerVerified && (
+                    <Lock className="h-3 w-3 text-slate-400" aria-hidden="true" />
+                  )}
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Export CSV</span>
                 </button>

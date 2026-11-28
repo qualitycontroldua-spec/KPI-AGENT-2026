@@ -70,6 +70,22 @@ test('buildOverviewResume aggregates SDM gender, age buckets, KPI divisions, PNP
     'support'
   );
 
+  const teamLeaderKpiDataset = parseDivisionKpiCsv(
+    [
+      'NO,NAMA,ATASAN,PERNER,POSISI,JANUARI KEHADIRAN INDIVIDU (10%),KEHADIRAN TEAM (5%),PENCAPAIAN TEAM (30%),CCM ACTIVITY (10),TOTAL,HASIL,RANK',
+      '1,Akbar Mubarok,Roy,111,TEAM LEADER,100%,5%,29%,100,97%,96.8%,1',
+    ].join('\n'),
+    'team-leader'
+  );
+
+  const supervisorKpiDataset = parseDivisionKpiCsv(
+    [
+      'NO,NAMA,ATASAN,PERNER,POSISI,JANUARI KEHADIRAN INDIVIDU (10%),KEHADIRAN TEAM (5%),SHARING KNOWLEDGE KEPADA TL DAN AGENT (5%),PEMBUATAN LAPORAN (10%),TOTAL',
+      '1,Roy Sandi Andrian,Ismoyo,226808,Supervisor,100%,5%,5,10,99.1%',
+    ].join('\n'),
+    'supervisor'
+  );
+
   const kpiSummary = buildDashboardSummary(parseKpiCsv(DEFAULT_KPI_CSV).rows);
 
   const resume = buildOverviewResume({
@@ -77,8 +93,10 @@ test('buildOverviewResume aggregates SDM gender, age buckets, KPI divisions, PNP
     cutiDataset,
     pnpDataset,
     agentDataset: null,
+    teamLeaderKpiDataset,
     supportKpiDataset,
     qadKpiDataset: null,
+    supervisorKpiDataset,
     kpiSummary,
     divisionFilter: 'ALL',
     selectedPeriod: 'ALL',
@@ -95,6 +113,14 @@ test('buildOverviewResume aggregates SDM gender, age buckets, KPI divisions, PNP
   assert.equal(resume.pnp.avgScore, 98);
   assert.equal(resume.cuti.totalSisa, 10);
   assert.equal(resume.cuti.totalTerpakai, 14);
+  assert.equal(resume.kpi.teamLeaderAvg, 96.8);
   assert.equal(resume.kpi.supportAvg, 98.5);
+  assert.equal(resume.kpi.supervisorAvg, 99.1);
+  const tlCard = resume.kpi.divisionCards.find((c) => c.id === 'team-leader');
+  const spvCard = resume.kpi.divisionCards.find((c) => c.id === 'supervisor');
+  assert.equal(tlCard?.viewTarget, 'kpi-team-leader');
+  assert.equal(tlCard?.avgScore, 96.8);
+  assert.equal(spvCard?.viewTarget, 'kpi-supervisor');
+  assert.equal(spvCard?.avgScore, 99.1);
   assert.ok(resume.kpi.monthlySeries.length > 0);
 });

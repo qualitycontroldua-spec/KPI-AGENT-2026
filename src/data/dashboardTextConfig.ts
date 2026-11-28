@@ -52,6 +52,16 @@ export interface DashboardTextConfig {
   agentSectionTitle: string;
   agentSectionSubtitle: string;
 
+  // KPI_TEAM_LEADER Sheet Dashboard
+  kpiTeamLeaderBreadcrumbName: string;
+  kpiTeamLeaderSectionTitle: string;
+  kpiTeamLeaderSectionSubtitle: string;
+
+  // KPI_SUPERVISOR Sheet Dashboard
+  kpiSupervisorBreadcrumbName: string;
+  kpiSupervisorSectionTitle: string;
+  kpiSupervisorSectionSubtitle: string;
+
   // KPI_SUPPORT Sheet Dashboard
   kpiSupportBreadcrumbName: string;
   kpiSupportSectionTitle: string;
@@ -162,6 +172,16 @@ export function createDefaultDashboardTextConfig(): DashboardTextConfig {
     agentSectionTitle: 'KPI Agent Detail 2026',
     agentSectionSubtitle:
       'Data individual seluruh agent per Team Leader dari sheet "KPI_AGENT_DETAIL" (Kehadiran, Consume Order, QMS, PNP, dan Ranking YTD).',
+
+    kpiTeamLeaderBreadcrumbName: 'KPI Leader',
+    kpiTeamLeaderSectionTitle: 'KPI Team Leader 2026',
+    kpiTeamLeaderSectionSubtitle:
+      'Pencapaian KPI individual seluruh Team Leader QC2 dari sheet "KPI_TEAM_LEADER" (Kehadiran & Keterlambatan Pribadi/Team, PnP, Pencapaian Team, Consistency, & CCM Activity).',
+
+    kpiSupervisorBreadcrumbName: 'KPI Supervisor',
+    kpiSupervisorSectionTitle: 'KPI Supervisor 2026',
+    kpiSupervisorSectionSubtitle:
+      'Pencapaian KPI Supervisor QC2 dari sheet "KPI_SUPERVISOR" (Kehadiran & Keterlambatan, PnP Pribadi/Team, Pencapaian Team, Consistency, CCM Activity, Sharing Knowledge, & Laporan).',
 
     kpiSupportBreadcrumbName: 'KPI Support',
     kpiSupportSectionTitle: 'KPI Support 2026',
@@ -337,6 +357,32 @@ export function mergeDashboardTextConfig(
     agentSectionSubtitle: pickString(
       raw.agentSectionSubtitle,
       defaults.agentSectionSubtitle
+    ),
+
+    kpiTeamLeaderBreadcrumbName: pickString(
+      raw.kpiTeamLeaderBreadcrumbName,
+      defaults.kpiTeamLeaderBreadcrumbName
+    ),
+    kpiTeamLeaderSectionTitle: pickString(
+      raw.kpiTeamLeaderSectionTitle,
+      defaults.kpiTeamLeaderSectionTitle
+    ),
+    kpiTeamLeaderSectionSubtitle: pickString(
+      raw.kpiTeamLeaderSectionSubtitle,
+      defaults.kpiTeamLeaderSectionSubtitle
+    ),
+
+    kpiSupervisorBreadcrumbName: pickString(
+      raw.kpiSupervisorBreadcrumbName,
+      defaults.kpiSupervisorBreadcrumbName
+    ),
+    kpiSupervisorSectionTitle: pickString(
+      raw.kpiSupervisorSectionTitle,
+      defaults.kpiSupervisorSectionTitle
+    ),
+    kpiSupervisorSectionSubtitle: pickString(
+      raw.kpiSupervisorSectionSubtitle,
+      defaults.kpiSupervisorSectionSubtitle
     ),
 
     kpiSupportBreadcrumbName: pickString(

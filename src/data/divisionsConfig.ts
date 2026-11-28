@@ -12,8 +12,10 @@ export type ModuleId =
 export type SubmenuKind =
   | 'kpi-agent'
   | 'agent-list'
+  | 'kpi-team-leader'
   | 'kpi-support'
   | 'kpi-qad'
+  | 'kpi-supervisor'
   | 'pnp-list'
   | 'sisa-cuti'
   | 'kelengkapan-sdm'
@@ -53,8 +55,10 @@ export function isLiveBuiltInSubmenu(item: SubmenuItem): boolean {
   return (
     item.kind === 'kpi-agent' ||
     item.kind === 'agent-list' ||
+    item.kind === 'kpi-team-leader' ||
     item.kind === 'kpi-support' ||
     item.kind === 'kpi-qad' ||
+    item.kind === 'kpi-supervisor' ||
     item.kind === 'pnp-list' ||
     item.kind === 'sisa-cuti' ||
     item.kind === 'kelengkapan-sdm'
@@ -65,8 +69,10 @@ export function isKpiSubmenu(item: SubmenuItem): boolean {
   return (
     item.kind === 'kpi-agent' ||
     item.kind === 'agent-list' ||
+    item.kind === 'kpi-team-leader' ||
     item.kind === 'kpi-support' ||
     item.kind === 'kpi-qad' ||
+    item.kind === 'kpi-supervisor' ||
     item.kind === 'kpi-division'
   );
 }
@@ -92,7 +98,7 @@ export const ANALYTICS_MODULES: AnalyticsModuleMeta[] = [
     title: 'Performance',
     subtitle: 'Performance KPI · Target · Quality',
     focusDescription:
-      'Produktivitas, dropdown Performance KPI (KPI Agent Overview, KPI Agent Detail, KPI Support, KPI QAD), pencapaian target, dan quality',
+      'Produktivitas, dropdown Performance KPI (KPI Supervisor, KPI Leader, KPI Agent Overview, KPI Agent Detail, KPI Support, KPI QAD), pencapaian target, dan quality',
   },
   {
     id: 'attendance',
@@ -133,6 +139,8 @@ export const DIVISIONS_CONFIG: DivisionConfig[] = [
       { id: 'sup-jobdesc', label: 'Acuan Jobdesc Supervisor', kind: 'workspace', module: 'activity', cadence: 'Jobdesk' },
       { id: 'sup-report-weekly', label: 'Report Weekly', kind: 'workspace', module: 'reporting', cadence: 'Weekly' },
       { id: 'sup-report-monthly', label: 'Report Monthly', kind: 'workspace', module: 'reporting', cadence: 'Monthly' },
+      { id: 'spv-kpi-supervisor', label: 'KPI Supervisor', kind: 'kpi-supervisor', module: 'performance', cadence: 'Live KPI', parentGroup: 'supervisor-kpi' },
+      { id: 'spv-kpi-leader', label: 'KPI Leader', kind: 'kpi-team-leader', module: 'performance', cadence: 'Live KPI', parentGroup: 'supervisor-kpi' },
       { id: 'spv-kpi-agent-overview', label: 'KPI Agent Overview', kind: 'kpi-agent', module: 'performance', cadence: 'Live KPI', parentGroup: 'supervisor-kpi' },
       { id: 'spv-kpi-agent-detail', label: 'KPI Agent Detail', kind: 'agent-list', module: 'performance', cadence: 'Live Agent', parentGroup: 'supervisor-kpi' },
       { id: 'spv-kpi-support', label: 'KPI Support', kind: 'kpi-support', module: 'performance', cadence: 'Live KPI', parentGroup: 'supervisor-kpi' },
@@ -156,6 +164,7 @@ export const DIVISIONS_CONFIG: DivisionConfig[] = [
       { id: 'tl-pembinaan-performance', label: 'Pembinaan Performance', kind: 'workspace', module: 'performance', cadence: 'Coaching' },
       { id: 'tl-logbook-kendala', label: 'Loog Book Kendala', kind: 'workspace', module: 'activity', cadence: 'Daily' },
       { id: 'tl-performance-2026', label: 'Performance 2026', kind: 'workspace', module: 'performance', cadence: 'Monthly' },
+      { id: 'tl-kpi-leader', label: 'KPI Leader', kind: 'kpi-team-leader', module: 'performance', cadence: 'Live KPI', parentGroup: 'performance-kpi' },
       { id: 'tl-kpi-agent-2026', label: 'KPI Agent Overview', kind: 'kpi-agent', module: 'performance', cadence: 'Live KPI', parentGroup: 'performance-kpi' },
       { id: 'tl-agent-2026', label: 'KPI Agent Detail', kind: 'agent-list', module: 'performance', cadence: 'Live Agent', parentGroup: 'performance-kpi' },
       { id: 'tl-pnp', label: 'PnP', kind: 'pnp-list', module: 'divisions', cadence: 'Live PNP' },
@@ -177,6 +186,8 @@ export const DIVISIONS_CONFIG: DivisionConfig[] = [
       { id: 'sup-evidence-sdm', label: 'Evidence Report SDM', kind: 'workspace', module: 'divisions', cadence: 'SDM' },
       { id: 'sup-kelengkapan-sdm', label: 'Kelengkapan data sdm qc2', kind: 'kelengkapan-sdm', module: 'divisions', cadence: 'Live SDM' },
       { id: 'sup-performance-monthly', label: 'Performance Monthly', kind: 'workspace', module: 'performance', cadence: 'Monthly' },
+      { id: 'sup-kpi-supervisor', label: 'KPI Supervisor', kind: 'kpi-supervisor', module: 'performance', cadence: 'Live KPI', parentGroup: 'support-kpi' },
+      { id: 'sup-kpi-leader', label: 'KPI Leader', kind: 'kpi-team-leader', module: 'performance', cadence: 'Live KPI', parentGroup: 'support-kpi' },
       { id: 'sup-kpi-agent-overview', label: 'KPI Agent Overview', kind: 'kpi-agent', module: 'performance', cadence: 'Live KPI', parentGroup: 'support-kpi' },
       { id: 'sup-kpi-agent-detail', label: 'KPI Agent Detail', kind: 'agent-list', module: 'performance', cadence: 'Live Agent', parentGroup: 'support-kpi' },
       { id: 'sup-kpi-support', label: 'KPI Support', kind: 'kpi-support', module: 'performance', cadence: 'Live KPI', parentGroup: 'support-kpi' },

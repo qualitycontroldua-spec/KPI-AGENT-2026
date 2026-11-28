@@ -21,6 +21,8 @@ interface AttendanceDashboardPageProps {
   onUpdateModuleTitle: (title: string) => void;
   onUpdateModuleSubtitle: (subtitle: string) => void;
   onUpdateSubmenuLabel: (submenuId: string, label: string) => void;
+  isOwnerVerified: boolean;
+  onRequestOpenSheetUrl: (url: string) => void;
 }
 
 export function AttendanceDashboardPage({
@@ -32,6 +34,8 @@ export function AttendanceDashboardPage({
   onUpdateModuleTitle,
   onUpdateModuleSubtitle,
   onUpdateSubmenuLabel,
+  isOwnerVerified,
+  onRequestOpenSheetUrl,
 }: AttendanceDashboardPageProps) {
   const allAttendanceEntries = getSubmenusByModule('attendance');
   const filteredEntries =
@@ -269,6 +273,8 @@ export function AttendanceDashboardPage({
         isEditMode={isEditMode}
         onUpdateSubmenuLabel={onUpdateSubmenuLabel}
         moduleId="attendance"
+        isOwnerVerified={isOwnerVerified}
+        onRequestOpenSheetUrl={onRequestOpenSheetUrl}
       />
     </div>
   );

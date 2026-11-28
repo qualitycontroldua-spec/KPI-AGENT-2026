@@ -6,6 +6,7 @@ import {
   CalendarClock,
   Download,
   ExternalLink,
+  Lock,
   RefreshCw,
   Search,
   Users,
@@ -39,6 +40,9 @@ interface RekapCutiDashboardViewProps {
     value: DashboardTextConfig[K]
   ) => void;
   lastSyncedAt: string | null;
+  isOwnerVerified: boolean;
+  onRequireOwner: (reason: string, action: () => void) => void;
+  onRequestOpenSheetUrl: (url: string) => void;
 }
 
 type CutiViewMode = 'detail' | 'resume';
@@ -60,6 +64,9 @@ export function RekapCutiDashboardView({
   isEditMode,
   onUpdateText,
   lastSyncedAt,
+  isOwnerVerified,
+  onRequireOwner,
+  onRequestOpenSheetUrl,
 }: RekapCutiDashboardViewProps) {
   const [viewMode, setViewMode] = useState<CutiViewMode>('detail');
   const [jabatanFilter, setJabatanFilter] = useState<string>('ALL');
@@ -217,65 +224,70 @@ export function RekapCutiDashboardView({
 
   const handleExportCsv = () => {
     if (!dataset || filteredRecords.length === 0) return;
-    const escapeCell = (val: string) =>
-      val.includes(',') || val.includes('"') || val.includes('\n')
-        ? `"${val.replace(/"/g, '""')}"`
-        : val;
+    onRequireOwner(
+      'Export CSV hanya dapat dilakukan oleh admin / pemilik email dashboard.',
+      () => {
+        const escapeCell = (val: string) =>
+          val.includes(',') || val.includes('"') || val.includes('\n')
+            ? `"${val.replace(/"/g, '""')}"`
+            : val;
 
-    const headers = [
-      'NO',
-      'NAMA',
-      'TEAM_LEADER',
-      'PERNER',
-      'JABATAN',
-      'AWAL_JOIN',
-      'AWAL_KONTRAK',
-      'AKHIR_KONTRAK',
-      'TERAKHIR_CUTI',
-      'JATAH_CUTI',
-      'CUTI_TERPAKAI',
-      'CUDAK',
-      'SISA_CUTI',
-      ...dataset.availableMonths.map((m) => `${m}_TGL`),
-    ];
+        const headers = [
+          'NO',
+          'NAMA',
+          'TEAM_LEADER',
+          'PERNER',
+          'JABATAN',
+          'AWAL_JOIN',
+          'AWAL_KONTRAK',
+          'AKHIR_KONTRAK',
+          'TERAKHIR_CUTI',
+          'JATAH_CUTI',
+          'CUTI_TERPAKAI',
+          'CUDAK',
+          'SISA_CUTI',
+          ...dataset.availableMonths.map((m) => `${m}_TGL`),
+        ];
 
-    const rows = filteredRecords.map((r) => [
-      String(r.no),
-      r.nama,
-      r.tl,
-      r.perner,
-      r.jabatan,
-      r.awalJoin,
-      r.awalKontrak,
-      r.akhirKontrak,
-      r.terakhirCuti,
-      String(r.jatahTotal),
-      String(r.terpakaiTotal),
-      String(r.totalCudak),
-      String(r.sisaTotal),
-      ...dataset.availableMonths.map((m) => {
-        const entry = r.months[m];
-        if (!entry || !entry.hasActivity) return '';
-        const parts: string[] = [];
-        if (entry.tglCuti) parts.push(`Tgl ${entry.tglCuti}`);
-        if (entry.cutiDays > 0) parts.push(`${entry.cutiDays} cuti`);
-        if (entry.cudakDays > 0) parts.push(`${entry.cudakDays} cudak`);
-        return parts.join(' · ');
-      }),
-    ]);
+        const rows = filteredRecords.map((r) => [
+          String(r.no),
+          r.nama,
+          r.tl,
+          r.perner,
+          r.jabatan,
+          r.awalJoin,
+          r.awalKontrak,
+          r.akhirKontrak,
+          r.terakhirCuti,
+          String(r.jatahTotal),
+          String(r.terpakaiTotal),
+          String(r.totalCudak),
+          String(r.sisaTotal),
+          ...dataset.availableMonths.map((m) => {
+            const entry = r.months[m];
+            if (!entry || !entry.hasActivity) return '';
+            const parts: string[] = [];
+            if (entry.tglCuti) parts.push(`Tgl ${entry.tglCuti}`);
+            if (entry.cutiDays > 0) parts.push(`${entry.cutiDays} cuti`);
+            if (entry.cudakDays > 0) parts.push(`${entry.cudakDays} cudak`);
+            return parts.join(' · ');
+          }),
+        ]);
 
-    const csv = [
-      headers.map(escapeCell).join(','),
-      ...rows.map((row) => row.map(escapeCell).join(',')),
-    ].join('\n');
+        const csv = [
+          headers.map(escapeCell).join(','),
+          ...rows.map((row) => row.map(escapeCell).join(',')),
+        ].join('\n');
 
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'rekap-sisa-cuti-qc2-2026.csv';
-    link.click();
-    URL.revokeObjectURL(url);
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'rekap-sisa-cuti-qc2-2026.csv';
+        link.click();
+        URL.revokeObjectURL(url);
+      }
+    );
   };
 
   return (
@@ -334,15 +346,17 @@ export function RekapCutiDashboardView({
             </button>
           )}
 
-          <a
-            href={REKAP_CUTI_SHEET_URL}
-            target="_blank"
-            rel="noopener noreferrer"
+          <button
+            type="button"
+            onClick={() => onRequestOpenSheetUrl(REKAP_CUTI_SHEET_URL)}
             className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-blue-700 hover:bg-slate-50 whitespace-nowrap"
           >
+            {!isOwnerVerified && (
+              <Lock className="h-3 w-3 text-slate-400" aria-hidden="true" />
+            )}
             <span>Buka File Cuti</span>
             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
+          </button>
 
           <button
             type="button"
@@ -803,6 +817,9 @@ export function RekapCutiDashboardView({
                       onClick={handleExportCsv}
                       className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50"
                     >
+                      {!isOwnerVerified && (
+                        <Lock className="h-3 w-3 text-slate-400" aria-hidden="true" />
+                      )}
                       <Download className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Export CSV</span>
                     </button>

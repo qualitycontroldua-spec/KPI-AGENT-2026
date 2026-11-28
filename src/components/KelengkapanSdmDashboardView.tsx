@@ -6,6 +6,7 @@ import {
   Download,
   ExternalLink,
   FileCheck2,
+  Lock,
   RefreshCw,
   Search,
   Users,
@@ -38,6 +39,9 @@ interface KelengkapanSdmDashboardViewProps {
     value: DashboardTextConfig[K]
   ) => void;
   lastSyncedAt: string | null;
+  isOwnerVerified: boolean;
+  onRequireOwner: (reason: string, action: () => void) => void;
+  onRequestOpenSheetUrl: (url: string) => void;
 }
 
 type SdmSortKey = 'no' | 'completeness-asc' | 'completeness-desc' | 'name';
@@ -57,6 +61,9 @@ export function KelengkapanSdmDashboardView({
   isEditMode,
   onUpdateText,
   lastSyncedAt,
+  isOwnerVerified,
+  onRequireOwner,
+  onRequestOpenSheetUrl,
 }: KelengkapanSdmDashboardViewProps) {
   const theme = MODULE_THEMES.divisions;
   const [search, setSearch] = useState('');
@@ -207,74 +214,79 @@ export function KelengkapanSdmDashboardView({
 
   const handleExportCsv = () => {
     if (filteredRecords.length === 0) return;
-    const headers = [
-      'NO',
-      'NAMA',
-      'POSISI',
-      'JENIS_KELAMIN',
-      'TGL_LAHIR',
-      'KOTA',
-      'NO_HP',
-      'EMAIL',
-      'NO_KTP',
-      'NO_KK',
-      'NO_NPWP',
-      'BPJS_KESEHATAN',
-      'NO_JAMSOSTEK',
-      'KODE_FASKES',
-      'PENDIDIKAN',
-      'JURUSAN',
-      'INSTANSI',
-      'BANK',
-      'NO_REKENING',
-      'KELENGKAPAN_PCT',
-      'FIELD_KURANG',
-    ];
-    const esc = (v: string | number) => {
-      const s = String(v ?? '');
-      return s.includes(',') || s.includes('"') || s.includes('\n')
-        ? `"${s.replace(/"/g, '""')}"`
-        : s;
-    };
+    onRequireOwner(
+      'Export CSV hanya dapat dilakukan oleh admin / pemilik email dashboard.',
+      () => {
+        const headers = [
+          'NO',
+          'NAMA',
+          'POSISI',
+          'JENIS_KELAMIN',
+          'TGL_LAHIR',
+          'KOTA',
+          'NO_HP',
+          'EMAIL',
+          'NO_KTP',
+          'NO_KK',
+          'NO_NPWP',
+          'BPJS_KESEHATAN',
+          'NO_JAMSOSTEK',
+          'KODE_FASKES',
+          'PENDIDIKAN',
+          'JURUSAN',
+          'INSTANSI',
+          'BANK',
+          'NO_REKENING',
+          'KELENGKAPAN_PCT',
+          'FIELD_KURANG',
+        ];
+        const esc = (v: string | number) => {
+          const s = String(v ?? '');
+          return s.includes(',') || s.includes('"') || s.includes('\n')
+            ? `"${s.replace(/"/g, '""')}"`
+            : s;
+        };
 
-    const lines = [
-      headers.join(','),
-      ...filteredRecords.map((r) =>
-        [
-          r.no,
-          r.nama,
-          r.namaPosisi,
-          r.jenisKelamin,
-          r.tanggalLahir,
-          r.kota,
-          r.noHp,
-          r.email,
-          r.noKtp,
-          r.noKk,
-          r.noNpwp,
-          r.noBpjsKesehatan,
-          r.noJamsostek,
-          r.kodeFaskes,
-          r.levelPendidikan,
-          r.jurusan,
-          r.instansiPendidikan,
-          r.bankName,
-          r.noRekening,
-          `${r.completenessPct}%`,
-          r.missingFields.map((k) => SDM_MANDATORY_FIELD_LABELS[k]).join('; '),
-        ]
-          .map(esc)
-          .join(',')
-      ),
-    ].join('\n');
+        const lines = [
+          headers.join(','),
+          ...filteredRecords.map((r) =>
+            [
+              r.no,
+              r.nama,
+              r.namaPosisi,
+              r.jenisKelamin,
+              r.tanggalLahir,
+              r.kota,
+              r.noHp,
+              r.email,
+              r.noKtp,
+              r.noKk,
+              r.noNpwp,
+              r.noBpjsKesehatan,
+              r.noJamsostek,
+              r.kodeFaskes,
+              r.levelPendidikan,
+              r.jurusan,
+              r.instansiPendidikan,
+              r.bankName,
+              r.noRekening,
+              `${r.completenessPct}%`,
+              r.missingFields.map((k) => SDM_MANDATORY_FIELD_LABELS[k]).join('; '),
+            ]
+              .map(esc)
+              .join(',')
+          ),
+        ].join('\n');
 
-    const blob = new Blob([lines], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'kelengkapan-data-sdm-qc2-2026.csv';
-    a.click();
-    URL.revokeObjectURL(url);
+        const blob = new Blob([lines], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'kelengkapan-data-sdm-qc2-2026.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+    );
   };
 
   return (
@@ -343,15 +355,17 @@ export function KelengkapanSdmDashboardView({
             </button>
           )}
 
-          <a
-            href={KELENGKAPAN_SDM_SHEET_URL}
-            target="_blank"
-            rel="noopener noreferrer"
+          <button
+            type="button"
+            onClick={() => onRequestOpenSheetUrl(KELENGKAPAN_SDM_SHEET_URL)}
             className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors whitespace-nowrap"
           >
+            {!isOwnerVerified && (
+              <Lock className="h-3 w-3 text-slate-400" aria-hidden="true" />
+            )}
             <span>Buka File SDM</span>
             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
+          </button>
 
           <button
             type="button"
@@ -781,6 +795,9 @@ export function KelengkapanSdmDashboardView({
                   onClick={handleExportCsv}
                   className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-[#0f295c] text-white text-xs font-medium hover:bg-[#173a7d] whitespace-nowrap"
                 >
+                  {!isOwnerVerified && (
+                    <Lock className="h-3 w-3 text-blue-200" aria-hidden="true" />
+                  )}
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Export CSV</span>
                 </button>
