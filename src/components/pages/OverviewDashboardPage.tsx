@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react';
 import {
   AlertTriangle,
+  ArrowLeftRight,
   ArrowRight,
   Award,
   BarChart3,
   CalendarClock,
+  CheckCircle2,
   ChevronDown,
   ChevronRight,
   FileSpreadsheet,
@@ -178,6 +180,10 @@ export function OverviewDashboardPage({
     1,
     ...resume.cuti.topGroupsByUsage.map((g) => g.totalTerpakai)
   );
+  const maxTudinMonth = Math.max(
+    1,
+    ...resume.tudin.monthlyBreakdown.map((m) => m.tudinTotal + m.tusiftTotal)
+  );
 
   return (
     <div className="space-y-6">
@@ -261,10 +267,10 @@ export function OverviewDashboardPage({
         </div>
       </section>
 
-      {/* 2. 4 Executive Resume KPI Cards (Clickable to Live Dashboards) */}
+      {/* 2. 5 Executive Resume KPI Cards (Clickable to Live Dashboards) */}
       <section
         aria-label="Ringkasan Metrik Utama QC2"
-        className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3.5"
       >
         <button
           type="button"
@@ -341,7 +347,7 @@ export function OverviewDashboardPage({
           <p className="mt-2.5 text-2xl font-bold font-mono tabular-nums text-slate-900">
             {resume.pnp.avgScore !== null ? `${resume.pnp.avgScore}%` : '—'}
           </p>
-          <p className="mt-1.5 text-xs text-slate-600 font-mono tabular-nums truncate">
+          <p className="mt-1.5 text-xs text-slate-600 font-mono tabular-nums leading-snug">
             {resume.pnp.available
               ? `${resume.pnp.totalParticipants} peserta · Kelulusan ${resume.pnp.passRate ?? 0}%`
               : 'Menunggu data PNP'}
@@ -368,13 +374,40 @@ export function OverviewDashboardPage({
           <p className="mt-2.5 text-2xl font-bold font-mono tabular-nums text-slate-900">
             {resume.cuti.available ? `${resume.cuti.totalSisa} hari` : '—'}
           </p>
-          <p className="mt-1.5 text-xs text-slate-600 font-mono tabular-nums truncate">
+          <p className="mt-1.5 text-xs text-slate-600 font-mono tabular-nums leading-snug">
             {resume.cuti.available
               ? `${resume.cuti.totalTerpakai} terpakai · ${resume.cuti.totalPersonnel} personel`
               : 'Menunggu data Rekap Cuti'}
           </p>
           <span className="mt-2.5 inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-700 group-hover:translate-x-0.5 transition-transform">
             <span>Lihat Rekap Cuti</span>
+            <ArrowRight className="h-3 w-3" aria-hidden="true" />
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onOpenLiveView('tudin-tushift')}
+          className="group text-left bg-white border border-slate-200 hover:border-rose-300 rounded-xl p-4 transition-all hover:shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:col-span-2 lg:col-span-1"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-slate-500">
+              Rekap Tudin &amp; Tusift
+            </span>
+            <span className="h-8 w-8 rounded-lg bg-rose-50 text-rose-700 flex items-center justify-center shrink-0">
+              <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
+            </span>
+          </div>
+          <p className="mt-2.5 text-2xl font-bold font-mono tabular-nums text-slate-900">
+            {resume.tudin.available ? `${resume.tudin.totalSubmissions} form` : '—'}
+          </p>
+          <p className="mt-1.5 text-xs text-slate-600 font-mono tabular-nums leading-snug">
+            {resume.tudin.available
+              ? `Tudin ${resume.tudin.tudinCount} · Tusift ${resume.tudin.tusiftCount} · ${resume.tudin.uniqueViolationPersonnel} org >2x`
+              : 'Menunggu data Drive Jan–Nov'}
+          </p>
+          <span className="mt-2.5 inline-flex items-center gap-1 text-[11px] font-semibold text-rose-700 group-hover:translate-x-0.5 transition-transform">
+            <span>Lihat Rekap Tudin Tusift</span>
             <ArrowRight className="h-3 w-3" aria-hidden="true" />
           </span>
         </button>
@@ -918,36 +951,236 @@ export function OverviewDashboardPage({
             )}
           </div>
         </div>
+      </section>
 
-        {/* Live Tudin & Tusift Summary Strip */}
-        <button
-          type="button"
-          onClick={() => onOpenLiveView('tudin-tushift')}
-          className="w-full text-left bg-white border border-slate-200 hover:border-indigo-300 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all hover:shadow-xs"
-        >
-          <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-sm font-semibold text-slate-900">
-                Rekap Tudin &amp; Tusift (Januari – November 2026)
-              </span>
-              {resume.tudin.available && resume.tudin.uniqueViolationPersonnel > 0 && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-50 border border-rose-200 text-rose-800 text-[11px] font-semibold">
-                  <AlertTriangle className="h-3 w-3 text-rose-600" aria-hidden="true" />
-                  {resume.tudin.uniqueViolationPersonnel} org &gt; 2x
+      {/* 5B. Section: Resume Rekap Tudin & Tusift QC2 */}
+      <section className="space-y-3.5">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="h-1.5 w-6 rounded-full bg-rose-600 shrink-0" />
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 truncate">
+              Resume Rekap Tudin &amp; Tusift QC2
+            </h3>
+          </div>
+          <button
+            type="button"
+            onClick={() => onOpenLiveView('tudin-tushift')}
+            className="text-xs font-semibold text-rose-700 hover:underline whitespace-nowrap shrink-0"
+          >
+            Detail Tudin &amp; Tusift →
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          {/* Left: 4 Category Breakdown + Monthly Tudin vs Tusift Bars */}
+          <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between gap-4">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h4 className="text-sm font-semibold text-slate-900">
+                  Aktivitas Tukar Dinas &amp; Tukar Shift ({resume.tudin.monthsCount || 11} Bulan)
+                </h4>
+                <p className="text-xs text-slate-500 mt-0.5 font-mono tabular-nums">
+                  {resume.tudin.available
+                    ? `${resume.tudin.totalSubmissions} entri form (Tudin ${resume.tudin.tudinCount} · Tusift ${resume.tudin.tusiftCount}) · ${resume.tudin.totalPersonnel} personel terdata`
+                    : 'Menunggu sinkronisasi folder Google Drive Tudin & Tusift...'}
+                </p>
+              </div>
+              <div className="flex items-center gap-3 text-[11px] text-slate-600 shrink-0">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-xs bg-blue-600" />
+                  Tudin
                 </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-xs bg-teal-600" />
+                  Tusift
+                </span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              {(
+                [
+                  {
+                    key: 'tudinMengajukan' as const,
+                    label: 'Tudin (Mengajukan)',
+                    total: resume.tudin.tudinMengajukanTotal,
+                    viol: resume.tudin.categoryViolations.tudinMengajukan,
+                    boxCls: 'border-blue-100 bg-blue-50/50',
+                    labelCls: 'text-blue-800',
+                  },
+                  {
+                    key: 'tudinDiajukan' as const,
+                    label: 'Tudin (Diajukan)',
+                    total: resume.tudin.tudinDiajukanTotal,
+                    viol: resume.tudin.categoryViolations.tudinDiajukan,
+                    boxCls: 'border-blue-100 bg-blue-50/50',
+                    labelCls: 'text-blue-800',
+                  },
+                  {
+                    key: 'tusiftMengajukan' as const,
+                    label: 'Tusift (Mengajukan)',
+                    total: resume.tudin.tusiftMengajukanTotal,
+                    viol: resume.tudin.categoryViolations.tusiftMengajukan,
+                    boxCls: 'border-teal-100 bg-teal-50/50',
+                    labelCls: 'text-teal-800',
+                  },
+                  {
+                    key: 'tusiftDiajukan' as const,
+                    label: 'Tusift (Diajukan)',
+                    total: resume.tudin.tusiftDiajukanTotal,
+                    viol: resume.tudin.categoryViolations.tusiftDiajukan,
+                    boxCls: 'border-teal-100 bg-teal-50/50',
+                    labelCls: 'text-teal-800',
+                  },
+                ] as const
+              ).map((cat) => (
+                <div
+                  key={cat.key}
+                  className={`rounded-lg border p-2.5 ${cat.boxCls}`}
+                >
+                  <p className={`text-[11px] font-medium ${cat.labelCls}`}>
+                    {cat.label}
+                  </p>
+                  <p className="mt-1 text-lg font-bold font-mono tabular-nums text-slate-900">
+                    {cat.total}x
+                  </p>
+                  <p
+                    className={`mt-0.5 text-[10px] font-mono tabular-nums font-semibold ${
+                      cat.viol > 0 ? 'text-rose-700' : 'text-slate-500'
+                    }`}
+                  >
+                    Maks 2x/bln ·{' '}
+                    {cat.viol > 0 ? `${cat.viol} kasus >2x` : 'Aman (≤2x)'}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            {resume.tudin.monthlyBreakdown.length > 0 ? (
+              <div className="space-y-2 pt-1">
+                {resume.tudin.monthlyBreakdown.map((m) => {
+                  const tudinPct = Math.round((m.tudinTotal / maxTudinMonth) * 100);
+                  const tusiftPct = Math.round(
+                    (m.tusiftTotal / maxTudinMonth) * 100
+                  );
+                  return (
+                    <div key={m.month} className="space-y-1">
+                      <div className="flex flex-wrap items-center justify-between text-xs gap-2">
+                        <span className="inline-flex items-center gap-1.5 font-medium text-slate-800">
+                          <span>{m.shortLabel}</span>
+                          {m.violationPersonnelCount > 0 && (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-rose-100 border border-rose-200 text-rose-800 text-[10px] font-bold">
+                              <AlertTriangle className="h-2.5 w-2.5" aria-hidden="true" />
+                              {m.violationPersonnelCount} org (&gt;2x)
+                            </span>
+                          )}
+                        </span>
+                        <span className="font-mono tabular-nums text-[11px] text-slate-600">
+                          Tudin {m.tudinTotal} · Tusift {m.tusiftTotal} ({m.detailCount} form)
+                        </span>
+                      </div>
+                      <div className="h-2 w-full rounded bg-slate-100 overflow-hidden flex">
+                        {m.tudinTotal > 0 && (
+                          <div
+                            className="h-full bg-blue-600"
+                            style={{ width: `${Math.max(3, tudinPct)}%` }}
+                          />
+                        )}
+                        {m.tusiftTotal > 0 && (
+                          <div
+                            className="h-full bg-teal-600"
+                            style={{ width: `${Math.max(3, tusiftPct)}%` }}
+                          />
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="text-xs text-slate-400 py-8 text-center">
+                {resume.tudin.available
+                  ? 'Tidak ada catatan Tudin & Tusift pada periode yang dipilih.'
+                  : 'Menunggu sinkronisasi 11 file folder Google Drive Tudin & Tusift...'}
+              </p>
+            )}
+          </div>
+
+          {/* Right: Rule Compliance Summary & >2x Personnel Highlights */}
+          <div className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between gap-4">
+            <div className="space-y-3">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <h4 className="text-sm font-semibold text-slate-900">
+                    Notifikasi Batas Maks 2x per Kategori / Bulan
+                  </h4>
+                  <p className="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
+                    Setiap bulan masing-masing maks 2x: Tudin (Mengajukan), Tudin (Diajukan), Tusift (Mengajukan), dan Tusift (Diajukan).
+                  </p>
+                </div>
+                {resume.tudin.available && (
+                  <span
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-bold shrink-0 ${
+                      resume.tudin.uniqueViolationPersonnel > 0
+                        ? 'bg-rose-100 border border-rose-200 text-rose-800'
+                        : 'bg-emerald-50 border border-emerald-200 text-emerald-700'
+                    }`}
+                  >
+                    {resume.tudin.uniqueViolationPersonnel > 0 ? (
+                      <>
+                        <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{resume.tudin.uniqueViolationPersonnel} org &gt;2x</span>
+                      </>
+                    ) : (
+                      <>
+                        <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Semua ≤ 2x</span>
+                      </>
+                    )}
+                  </span>
+                )}
+              </div>
+
+              {resume.tudin.violationHighlights.length > 0 ? (
+                <div className="divide-y divide-rose-100 border border-rose-200 rounded-lg bg-rose-50/40 overflow-hidden">
+                  {resume.tudin.violationHighlights.map((item) => (
+                    <div
+                      key={`${item.month}-${item.nama}`}
+                      className="px-3 py-2.5 flex items-center justify-between gap-2 text-xs"
+                    >
+                      <div className="min-w-0">
+                        <p className="font-semibold text-rose-950 truncate">
+                          {item.nama}
+                        </p>
+                        <p className="text-[11px] text-rose-800/80 truncate">
+                          {item.shortMonth} · {item.categoriesLabel} · TL: {item.tl}
+                        </p>
+                      </div>
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-600 text-white font-mono tabular-nums text-[11px] font-bold shrink-0">
+                        {item.maxCount}x / maks 2x
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-4 text-xs text-slate-600">
+                  {resume.tudin.available
+                    ? 'Seluruh personel mematuhi batas maksimal 2x per kategori pada periode ini.'
+                    : 'Menunggu data Resume Tudin & Tusift dari Google Drive...'}
+                </div>
               )}
             </div>
-            <p className="text-xs text-slate-600 font-mono tabular-nums">
-              {resume.tudin.available
-                ? `${resume.tudin.monthsCount} bulan aktif · ${resume.tudin.totalSubmissions} entri form (Tudin ${resume.tudin.tudinCount} · Tusift ${resume.tudin.tusiftCount}) · ${resume.tudin.totalViolationCases} kasus melebihi batas 2x`
-                : 'Menunggu sinkronisasi 11 file folder Google Drive Tudin & Tusift...'}
-            </p>
+
+            <button
+              type="button"
+              onClick={() => onOpenLiveView('tudin-tushift')}
+              className="w-full h-9 px-3.5 rounded-lg bg-[#0f295c] text-white hover:bg-[#173a7d] text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+            >
+              <span>Buka Dashboard Rekap Tudin &amp; Tusift</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
           </div>
-          <span className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 shrink-0">
-            <span>Buka Rekap Tudin Tushift</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </span>
-        </button>
+        </div>
       </section>
 
       {/* 6. PRESERVED AT BOTTOM: Direct Access to 4 Divisions & Sub-menus */}

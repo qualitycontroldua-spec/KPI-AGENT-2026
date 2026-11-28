@@ -4,7 +4,11 @@ import { RekapCutiDataset } from '../services/cutiSheetParser';
 import { DivisionKpiDataset } from '../services/divisionKpiParser';
 import { PnpSheetDataset, PnpGroupAggregate } from '../services/pnpSheetParser';
 import { SdmBreakdownItem, SdmSheetDataset } from '../services/sdmSheetParser';
-import { TudinTusifDataset } from '../services/tudinTusifParser';
+import {
+  TUDIN_TUSIF_CATEGORY_LABELS,
+  TudinTusifCategoryKey,
+  TudinTusifDataset,
+} from '../services/tudinTusifParser';
 import { DivisionId } from '../data/divisionsConfig';
 
 export interface OverviewSliceItem {
@@ -145,11 +149,37 @@ export interface OverviewResumeResult {
   tudin: {
     available: boolean;
     monthsCount: number;
+    totalPersonnel: number;
     totalSubmissions: number;
     tudinCount: number;
     tusiftCount: number;
+    tudinMengajukanTotal: number;
+    tudinDiajukanTotal: number;
+    tusiftMengajukanTotal: number;
+    tusiftDiajukanTotal: number;
+    totalTudinResume: number;
+    totalTusiftResume: number;
+    totalAllResume: number;
     uniqueViolationPersonnel: number;
     totalViolationCases: number;
+    categoryViolations: Record<TudinTusifCategoryKey, number>;
+    monthlyBreakdown: {
+      month: string;
+      label: string;
+      shortLabel: string;
+      tudinTotal: number;
+      tusiftTotal: number;
+      detailCount: number;
+      violationPersonnelCount: number;
+    }[];
+    violationHighlights: {
+      nama: string;
+      tl: string;
+      month: string;
+      shortMonth: string;
+      categoriesLabel: string;
+      maxCount: number;
+    }[];
   };
 }
 
@@ -759,15 +789,136 @@ export function buildOverviewResume(
       statusSlices,
       topGroupsByUsage,
     },
-    tudin: {
-      available: Boolean(tudinDataset && tudinDataset.personSummaries.length > 0),
-      monthsCount: tudinDataset?.availableMonths.length ?? 0,
-      totalSubmissions: tudinDataset?.totals.totalDetailSubmissions ?? 0,
-      tudinCount: tudinDataset?.totals.totalTudinSubmissions ?? 0,
-      tusiftCount: tudinDataset?.totals.totalTusiftSubmissions ?? 0,
-      uniqueViolationPersonnel:
-        tudinDataset?.totals.uniqueViolationPersonnel ?? 0,
-      totalViolationCases: tudinDataset?.totals.totalViolationCases ?? 0,
-    },
+    tudin: (() => {
+      if (!tudinDataset || tudinDataset.personSummaries.length === 0) {
+        return {
+          available: false,
+          monthsCount: 0,
+          totalPersonnel: 0,
+          totalSubmissions: 0,
+          tudinCount: 0,
+          tusiftCount: 0,
+          tudinMengajukanTotal: 0,
+          tudinDiajukanTotal: 0,
+          tusiftMengajukanTotal: 0,
+          tusiftDiajukanTotal: 0,
+          totalTudinResume: 0,
+          totalTusiftResume: 0,
+          totalAllResume: 0,
+          uniqueViolationPersonnel: 0,
+          totalViolationCases: 0,
+          categoryViolations: {
+            tudinMengajukan: 0,
+            tudinDiajukan: 0,
+            tusiftMengajukan: 0,
+            tusiftDiajukan: 0,
+          },
+          monthlyBreakdown: [],
+          violationHighlights: [],
+        };
+      }
+
+      const activeMonthSet = new Set<string>(activeMonths);
+      const filteredSummaries = tudinDataset.monthlySummaries.filter((m) =>
+        activeMonthSet.has(m.month)
+      );
+
+      const tudinMengajukanTotal = filteredSummaries.reduce(
+        (s, m) => s + m.tudinMengajukanTotal,
+        0
+      );
+      const tudinDiajukanTotal = filteredSummaries.reduce(
+        (s, m) => s + m.tudinDiajukanTotal,
+        0
+      );
+      const tusiftMengajukanTotal = filteredSummaries.reduce(
+        (s, m) => s + m.tusiftMengajukanTotal,
+        0
+      );
+      const tusiftDiajukanTotal = filteredSummaries.reduce(
+        (s, m) => s + m.tusiftDiajukanTotal,
+        0
+      );
+      const totalTudinResume = tudinMengajukanTotal + tudinDiajukanTotal;
+      const totalTusiftResume = tusiftMengajukanTotal + tusiftDiajukanTotal;
+      const totalAllResume = totalTudinResume + totalTusiftResume;
+
+      const violationHighlights: {
+        nama: string;
+        tl: string;
+        month: string;
+        shortMonth: string;
+        categoriesLabel: string;
+        maxCount: number;
+      }[] = [];
+      const violationPeopleKeys = new Set<string>();
+      const categoryViolations: Record<TudinTusifCategoryKey, number> = {
+        tudinMengajukan: 0,
+        tudinDiajukan: 0,
+        tusiftMengajukan: 0,
+        tusiftDiajukan: 0,
+      };
+
+      for (const m of filteredSummaries) {
+        const rows = tudinDataset.resumeByMonth[m.month] ?? [];
+        for (const rec of rows) {
+          if (rec.counts.hasViolation) {
+            violationPeopleKeys.add(rec.personKey);
+            for (const catKey of rec.counts.exceededCategories) {
+              categoryViolations[catKey]++;
+            }
+            violationHighlights.push({
+              nama: rec.nama,
+              tl: rec.tl,
+              month: m.month,
+              shortMonth: MONTH_SHORT[m.month] ?? m.label.slice(0, 3),
+              categoriesLabel: rec.counts.exceededCategories
+                .map((k) => `${TUDIN_TUSIF_CATEGORY_LABELS[k]} (${rec.counts[k]}x)`)
+                .join(', '),
+              maxCount: rec.counts.maxCount,
+            });
+          }
+        }
+      }
+
+      violationHighlights.sort(
+        (a, b) => b.maxCount - a.maxCount || a.nama.localeCompare(b.nama)
+      );
+
+      return {
+        available: true,
+        monthsCount: filteredSummaries.length,
+        totalPersonnel: tudinDataset.personSummaries.length,
+        totalSubmissions: filteredSummaries.reduce(
+          (s, m) => s + m.detailCount,
+          0
+        ),
+        tudinCount: filteredSummaries.reduce((s, m) => s + m.tudinCount, 0),
+        tusiftCount: filteredSummaries.reduce((s, m) => s + m.tusiftCount, 0),
+        tudinMengajukanTotal,
+        tudinDiajukanTotal,
+        tusiftMengajukanTotal,
+        tusiftDiajukanTotal,
+        totalTudinResume,
+        totalTusiftResume,
+        totalAllResume,
+        uniqueViolationPersonnel: violationPeopleKeys.size,
+        totalViolationCases: filteredSummaries.reduce(
+          (s, m) => s + m.violationPersonnelCount,
+          0
+        ),
+        categoryViolations,
+        monthlyBreakdown: filteredSummaries.map((m) => ({
+          month: m.month,
+          label: m.label,
+          shortLabel: MONTH_SHORT[m.month] ?? m.label.slice(0, 3),
+          tudinTotal: m.tudinMengajukanTotal + m.tudinDiajukanTotal,
+          tusiftTotal: m.tusiftMengajukanTotal + m.tusiftDiajukanTotal,
+          detailCount: m.detailCount,
+          violationPersonnelCount: m.violationPersonnelCount,
+        })),
+        violationHighlights,
+      };
+    })(),
   };
 }

@@ -133,6 +133,7 @@ export function TudinTusifDashboardView({
       perner: string;
       posisi: string;
       counts: TudinTusifCounts;
+      monthlyCategoryPeaks: Record<TudinTusifCategoryKey, number>;
       hasMonthlyViolation: boolean;
       exceededCategoriesAcrossPeriod: TudinTusifCategoryKey[];
       violationMonthsLabel: string;
@@ -149,27 +150,44 @@ export function TudinTusifDashboardView({
             perner: rec.perner,
             posisi: rec.posisi,
             counts: rec.counts,
+            monthlyCategoryPeaks: {
+              tudinMengajukan: rec.counts.tudinMengajukan,
+              tudinDiajukan: rec.counts.tudinDiajukan,
+              tusiftMengajukan: rec.counts.tusiftMengajukan,
+              tusiftDiajukan: rec.counts.tusiftDiajukan,
+            },
             hasMonthlyViolation: rec.counts.hasViolation,
             exceededCategoriesAcrossPeriod: rec.counts.exceededCategories,
             violationMonthsLabel: rec.counts.hasViolation
-              ? `${getShortMonth(activeMonth)}: ${formatExceededCategories(
-                  rec.counts.exceededCategories
-                )}`
+              ? `${getShortMonth(activeMonth)}: ${rec.counts.exceededCategories
+                  .map(
+                    (c) =>
+                      `${TUDIN_TUSIF_CATEGORY_LABELS[c]} (${rec.counts[c]}x)`
+                  )
+                  .join(', ')}`
               : '',
             highestMonthlyCount: rec.counts.maxCount,
           }))
         : dataset.personSummaries.map((person) => {
             const catSet = new Set<TudinTusifCategoryKey>();
+            const peaks: Record<TudinTusifCategoryKey, number> = {
+              tudinMengajukan: 0,
+              tudinDiajukan: 0,
+              tusiftMengajukan: 0,
+              tusiftDiajukan: 0,
+            };
+            for (const mc of Object.values(person.monthlyCounts)) {
+              for (const k of CATEGORY_KEYS) {
+                if (mc[k] > peaks[k]) peaks[k] = mc[k];
+              }
+            }
             for (const v of person.violationMonths) {
               for (const c of v.categories) {
                 catSet.add(c);
               }
             }
             const monthLabels = person.violationMonths
-              .map(
-                (v) =>
-                  `${getShortMonth(v.month)} (${v.maxCount}x)`
-              )
+              .map((v) => `${getShortMonth(v.month)} (${v.maxCount}x)`)
               .join(', ');
             return {
               personKey: person.personKey,
@@ -179,6 +197,7 @@ export function TudinTusifDashboardView({
               perner: person.perner,
               posisi: person.posisi,
               counts: person.cumulative,
+              monthlyCategoryPeaks: peaks,
               hasMonthlyViolation: person.hasMonthlyViolation,
               exceededCategoriesAcrossPeriod: Array.from(catSet),
               violationMonthsLabel: monthLabels,
@@ -317,6 +336,20 @@ export function TudinTusifDashboardView({
     const totalTusift = tusiftMengajukan + tusiftDiajukan;
     const totalAll = totalTudin + totalTusift;
 
+    const categoryViolations: Record<TudinTusifCategoryKey, number> = {
+      tudinMengajukan: 0,
+      tudinDiajukan: 0,
+      tusiftMengajukan: 0,
+      tusiftDiajukan: 0,
+    };
+    for (const r of resumeTableRows) {
+      for (const k of CATEGORY_KEYS) {
+        if (r.monthlyCategoryPeaks[k] > MAX_TUDIN_TUSIF_PER_CATEGORY) {
+          categoryViolations[k]++;
+        }
+      }
+    }
+
     return {
       totalPersonnel,
       violationCount,
@@ -327,6 +360,7 @@ export function TudinTusifDashboardView({
       totalTudin,
       totalTusift,
       totalAll,
+      categoryViolations,
     };
   }, [resumeTableRows]);
 
@@ -591,68 +625,84 @@ export function TudinTusifDashboardView({
       {dataset && (
         <>
           {/* Max 2x Policy Banner */}
-          <section className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div className="flex items-start gap-3">
-              <div className="h-9 w-9 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 flex items-center justify-center shrink-0 mt-0.5">
-                <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+          <section className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div className="flex items-start gap-3">
+                <div className="h-9 w-9 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 flex items-center justify-center shrink-0 mt-0.5">
+                  <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+                </div>
+                <div className="space-y-0.5">
+                  <p className="text-xs font-bold text-slate-900">
+                    Notifikasi Batas Maksimal {MAX_TUDIN_TUSIF_PER_CATEGORY}x per Kategori di Setiap Bulan
+                  </p>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    Masing-masing kategori dihitung terpisah setiap bulan — aman hingga{' '}
+                    <span className="font-semibold text-slate-800">2x/bulan</span>, dan diberi penanda merah jika{' '}
+                    <span className="font-semibold text-rose-700">&gt; 2x dalam satu bulan</span>.
+                  </p>
+                </div>
               </div>
-              <div className="space-y-0.5">
-                <p className="text-xs font-bold text-slate-900">
-                  Aturan Batas Maksimal {MAX_TUDIN_TUSIF_PER_CATEGORY}x per Kategori per Bulan
-                </p>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  Setiap kategori —{' '}
-                  <span className="font-semibold text-slate-800">
-                    Tudin (Mengajukan)
+
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setRuleFilter((prev) =>
+                      prev === 'violation' ? 'ALL' : 'violation'
+                    )
+                  }
+                  className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-semibold border transition-colors whitespace-nowrap ${
+                    ruleFilter === 'violation'
+                      ? 'bg-rose-600 text-white border-rose-600'
+                      : 'bg-rose-50 text-rose-800 border-rose-200 hover:bg-rose-100'
+                  }`}
+                >
+                  <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>
+                    {ruleFilter === 'violation'
+                      ? 'Tampilkan Semua'
+                      : `Filter Pelanggar >2x (${
+                          activeMonth === 'ALL'
+                            ? dataset.totals.uniqueViolationPersonnel
+                            : activeMonthSummary?.violationPersonnelCount ?? 0
+                        } org)`}
                   </span>
-                  ,{' '}
-                  <span className="font-semibold text-slate-800">
-                    Tudin (Diajukan)
-                  </span>
-                  ,{' '}
-                  <span className="font-semibold text-slate-800">
-                    Tusift (Mengajukan)
-                  </span>
-                  , dan{' '}
-                  <span className="font-semibold text-slate-800">
-                    Tusift (Diajukan)
-                  </span>{' '}
-                  — dibatasi maksimal 2x dalam satu bulan. Nilai{' '}
-                  <span className="font-semibold text-rose-700">&gt; 2x</span>{' '}
-                  ditandai otomatis dengan sorotan merah dan label{' '}
-                  <span className="font-mono font-bold text-rose-700">
-                    &gt;2x Batas
-                  </span>
-                  .
-                </p>
+                </button>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() =>
-                  setRuleFilter((prev) =>
-                    prev === 'violation' ? 'ALL' : 'violation'
-                  )
-                }
-                className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-semibold border transition-colors whitespace-nowrap ${
-                  ruleFilter === 'violation'
-                    ? 'bg-rose-600 text-white border-rose-600'
-                    : 'bg-rose-50 text-rose-800 border-rose-200 hover:bg-rose-100'
-                }`}
-              >
-                <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>
-                  {ruleFilter === 'violation'
-                    ? 'Tampilkan Semua'
-                    : `Filter Pelanggar >2x (${
-                        activeMonth === 'ALL'
-                          ? dataset.totals.uniqueViolationPersonnel
-                          : activeMonthSummary?.violationPersonnelCount ?? 0
-                      } org)`}
-                </span>
-              </button>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 pt-1">
+              {CATEGORY_KEYS.map((catKey) => {
+                const violCount = kpiStats.categoryViolations[catKey];
+                return (
+                  <div
+                    key={catKey}
+                    className={`rounded-lg border px-3 py-2 flex items-center justify-between gap-2 text-xs ${
+                      violCount > 0
+                        ? 'bg-rose-50/70 border-rose-200'
+                        : 'bg-slate-50/70 border-slate-200/80'
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <p className="font-semibold text-slate-800 truncate">
+                        {TUDIN_TUSIF_CATEGORY_LABELS[catKey]}
+                      </p>
+                      <p className="text-[11px] text-slate-500">
+                        Maks {MAX_TUDIN_TUSIF_PER_CATEGORY}x / bulan
+                      </p>
+                    </div>
+                    <span
+                      className={`font-mono tabular-nums text-[11px] font-bold px-2 py-0.5 rounded shrink-0 ${
+                        violCount > 0
+                          ? 'bg-rose-600 text-white'
+                          : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                      }`}
+                    >
+                      {violCount > 0 ? `${violCount} >2x` : 'Aman'}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
           </section>
 
@@ -691,14 +741,14 @@ export function TudinTusifDashboardView({
                     <span>{getShortMonth(m.month)}</span>
                     {hasViol && (
                       <span
-                        className={`font-mono tabular-nums text-[10px] font-bold px-1 rounded ${
+                        className={`font-mono tabular-nums text-[10px] font-bold px-1.5 py-0.2 rounded ${
                           isSelected
                             ? 'bg-rose-500 text-white'
                             : 'bg-rose-600 text-white'
                         }`}
                         title={`${m.violationPersonnelCount} personel melebihi batas 2x pada ${m.label}`}
                       >
-                        {m.violationPersonnelCount}&gt;2x
+                        {m.violationPersonnelCount} org (&gt;2x)
                       </span>
                     )}
                   </button>
@@ -871,7 +921,7 @@ export function TudinTusifDashboardView({
                         {m.violationPersonnelCount > 0 && (
                           <span className="inline-flex items-center gap-1 text-[10px] font-bold text-rose-700 bg-rose-100 border border-rose-200 px-1.5 py-0.5 rounded">
                             <AlertTriangle className="h-2.5 w-2.5" aria-hidden="true" />
-                            {m.violationPersonnelCount} org &gt;2x
+                            {m.violationPersonnelCount} org (&gt;2x)
                           </span>
                         )}
                       </span>
@@ -1294,6 +1344,7 @@ export function TudinTusifDashboardView({
 
                             {CATEGORY_KEYS.map((catKey) => {
                               const val = row.counts[catKey];
+                              const peakVal = row.monthlyCategoryPeaks[catKey];
                               const isCellOver =
                                 activeMonth !== 'ALL'
                                   ? val > MAX_TUDIN_TUSIF_PER_CATEGORY
@@ -1307,9 +1358,15 @@ export function TudinTusifDashboardView({
                                 >
                                   {isCellOver ? (
                                     <span className="inline-flex items-center justify-end gap-1 px-2 py-0.5 rounded bg-rose-600 text-white font-bold">
-                                      <span>{val}x</span>
-                                      <span className="text-[10px] opacity-90">
-                                        &gt;2x
+                                      <span>
+                                        {activeMonth !== 'ALL'
+                                          ? `${val}x`
+                                          : `${val}`}
+                                      </span>
+                                      <span className="text-[10px] opacity-95">
+                                        {activeMonth !== 'ALL'
+                                          ? '(>2x)'
+                                          : `(bln: ${peakVal}x)`}
                                       </span>
                                     </span>
                                   ) : (

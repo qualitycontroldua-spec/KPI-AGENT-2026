@@ -7,6 +7,7 @@ import { parseFormatCreateNikCsv } from '../services/sdmSheetParser';
 import { parsePnpSheetCsv } from '../services/pnpSheetParser';
 import { parseDetailCutiCsv } from '../services/cutiSheetParser';
 import { parseDivisionKpiCsv } from '../services/divisionKpiParser';
+import { buildTudinTusifDataset } from '../services/tudinTusifParser';
 
 test('calculateAgeYears parses ISO and slash dates accurately and rejects placeholders', () => {
   const ref = new Date('2026-11-27T00:00:00Z');
@@ -86,6 +87,24 @@ test('buildOverviewResume aggregates SDM gender, age buckets, KPI divisions, PNP
     'supervisor'
   );
 
+  const tudinDataset = buildTudinTusifDataset([
+    {
+      month: 'NOVEMBER',
+      label: 'November',
+      fileId: 'id-nov',
+      fileUrl: 'https://drive.google.com/file/d/id-nov/view',
+      resumeCsv: [
+        'No,NAMA,TL,PERNER,POSISI,November Tudin (Mengajukan),Tudin (Diajukan),Tusift (Mengajukan),Tusift (Diajukan)',
+        '1,Nurul Fauziah,Erwin Syahrier,226804,QUALITY CONTROL 2,0,0,0,4',
+        '2,Ani,Rizal,222,Support,1,1,2,1',
+      ].join('\n'),
+      rekapCsv: [
+        'Bulan,Timestamp,NAMA LENGKAP (SESUAI ROOSTER),TUDIN / TUSIFT,JABATAN,PERNER,TUDIN/TUSIFT DENGAN,TANGGAL TUDIN/TUSHIFT,TUDIN/TUSHIFT KE TANGGAL,TUSHIFT,ALASAN TUDIN/TUSHIFT,EVIDENCE APPROVAL TUDIN/TUSIF',
+        'November,01/11/2026 10:00:00,Ani,TUSIFT,Support,222,Nurul Fauziah,02/11/2026,02/11/2026,A-F,Keperluan,https://drive.google.com/open?id=abc',
+      ].join('\n'),
+    },
+  ]);
+
   const kpiSummary = buildDashboardSummary(parseKpiCsv(DEFAULT_KPI_CSV).rows);
 
   const resume = buildOverviewResume({
@@ -97,6 +116,7 @@ test('buildOverviewResume aggregates SDM gender, age buckets, KPI divisions, PNP
     supportKpiDataset,
     qadKpiDataset: null,
     supervisorKpiDataset,
+    tudinDataset,
     kpiSummary,
     divisionFilter: 'ALL',
     selectedPeriod: 'ALL',
@@ -123,4 +143,11 @@ test('buildOverviewResume aggregates SDM gender, age buckets, KPI divisions, PNP
   assert.equal(spvCard?.viewTarget, 'kpi-supervisor');
   assert.equal(spvCard?.avgScore, 99.1);
   assert.ok(resume.kpi.monthlySeries.length > 0);
+  assert.equal(resume.tudin.available, true);
+  assert.equal(resume.tudin.totalAllResume, 9);
+  assert.equal(resume.tudin.uniqueViolationPersonnel, 1);
+  assert.equal(resume.tudin.categoryViolations.tusiftDiajukan, 1);
+  assert.equal(resume.tudin.categoryViolations.tusiftMengajukan, 0);
+  assert.equal(resume.tudin.violationHighlights[0]?.nama, 'Nurul Fauziah');
+  assert.equal(resume.tudin.violationHighlights[0]?.maxCount, 4);
 });
