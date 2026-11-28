@@ -8,6 +8,13 @@ import { parsePnpSheetCsv } from '../services/pnpSheetParser';
 import { parseDetailCutiCsv } from '../services/cutiSheetParser';
 import { parseDivisionKpiCsv } from '../services/divisionKpiParser';
 import { buildTudinTusifDataset } from '../services/tudinTusifParser';
+import {
+  REKAP_ABSEN_MONTHLY_FILES,
+  buildRekapAbsenDataset,
+  parseAbsenRealCsv,
+  parseAbsenRekapCsv,
+  parseRekapTidakHadirCsv,
+} from '../services/rekapAbsenParser';
 
 test('calculateAgeYears parses ISO and slash dates accurately and rejects placeholders', () => {
   const ref = new Date('2026-11-27T00:00:00Z');
@@ -105,6 +112,38 @@ test('buildOverviewResume aggregates SDM gender, age buckets, KPI divisions, PNP
     },
   ]);
 
+  const rekapAbsenDataset = buildRekapAbsenDataset([
+    {
+      file: REKAP_ABSEN_MONTHLY_FILES[10],
+      rekapRows: parseAbsenRekapCsv(
+        [
+          ',,30,,TOTAL HK,,PRODUKTIVITAS,,LIBUR,CTF,ALPHA,CUDAK,CIK,CUTI,OPNAME,CM,WIO,WFH,ROTASI,RESIGN,SHIFT ALLOWANCE',
+          'NO.,NAMA,PERNER,POSISI,ROSTER,REALISASI,ROSTER,REALISASI,,,,,,,,,,,,,',
+          'BAYU,Budi,111,AGENT,21,20,21,20,9,1,,,,0,,,20,,,,8',
+          'ROY,Ani,222,NON AGENT,21,19,21,20,9,1,,,1,,,,20,,,,9',
+        ].join('\n'),
+        'NOVEMBER'
+      ),
+      realMonth: parseAbsenRealCsv(
+        [
+          ',NAMA,11,,Min,Sen,Sel',
+          ',,,POSISI,1,2,3',
+          '1,Budi,111,AGENT,-,E,CTF',
+          '2,Ani,222,NON AGENT,A,CDK,F',
+        ].join('\n'),
+        'NOVEMBER',
+        3
+      ),
+      tidakHadirRows: parseRekapTidakHadirCsv(
+        [
+          'TGL,NAMA,PERNER,TIDAK HADIR,REASON,STATUS,KODE,UBAH,LINK UPLOAD',
+          '2,Ani,222,CDK,Acara keluarga,OK,2-222,CDK,',
+        ].join('\n'),
+        'NOVEMBER'
+      ),
+    },
+  ]);
+
   const kpiSummary = buildDashboardSummary(parseKpiCsv(DEFAULT_KPI_CSV).rows);
 
   const resume = buildOverviewResume({
@@ -117,6 +156,7 @@ test('buildOverviewResume aggregates SDM gender, age buckets, KPI divisions, PNP
     qadKpiDataset: null,
     supervisorKpiDataset,
     tudinDataset,
+    rekapAbsenDataset,
     kpiSummary,
     divisionFilter: 'ALL',
     selectedPeriod: 'ALL',
@@ -150,4 +190,10 @@ test('buildOverviewResume aggregates SDM gender, age buckets, KPI divisions, PNP
   assert.equal(resume.tudin.categoryViolations.tusiftMengajukan, 0);
   assert.equal(resume.tudin.violationHighlights[0]?.nama, 'Nurul Fauziah');
   assert.equal(resume.tudin.violationHighlights[0]?.maxCount, 4);
+  assert.equal(resume.absen.available, true);
+  assert.equal(resume.absen.hkRoster, 42);
+  assert.equal(resume.absen.hkRealisasi, 39);
+  assert.equal(resume.absen.totalKetidakhadiran, 3);
+  assert.equal(resume.absen.tidakHadirLogCount, 1);
+  assert.equal(resume.absen.absenceSlices.length, 2);
 });

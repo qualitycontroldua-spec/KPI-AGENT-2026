@@ -125,6 +125,12 @@ test('Support Rekap Tudin Tushift routes to live tudin-tushift view', () => {
   assert.equal(tudin?.item.module, 'attendance');
 });
 
+test('Support Rekap Absen QC2 routes to live rekap-absen view', () => {
+  const absen = findDivisionAndSubmenu('support', 'sup-rekap-absen');
+  assert.equal(absen?.item.kind, 'rekap-absen');
+  assert.equal(absen?.item.module, 'attendance');
+});
+
 test('All submenu IDs are unique across all divisions', () => {
   const ids = DIVISIONS_CONFIG.flatMap((d) => d.items.map((i) => i.id));
   assert.equal(new Set(ids).size, ids.length);

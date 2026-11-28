@@ -9,6 +9,7 @@ import {
   TudinTusifCategoryKey,
   TudinTusifDataset,
 } from '../services/tudinTusifParser';
+import { RekapAbsenDataset } from '../services/rekapAbsenParser';
 import { DivisionId } from '../data/divisionsConfig';
 
 export interface OverviewSliceItem {
@@ -72,6 +73,7 @@ export interface OverviewResumeInput {
   qadKpiDataset: DivisionKpiDataset | null;
   supervisorKpiDataset: DivisionKpiDataset | null;
   tudinDataset?: TudinTusifDataset | null;
+  rekapAbsenDataset?: RekapAbsenDataset | null;
   kpiSummary: DashboardSummary;
   divisionFilter: 'ALL' | DivisionId;
   selectedPeriod: string;
@@ -179,6 +181,57 @@ export interface OverviewResumeResult {
       shortMonth: string;
       categoriesLabel: string;
       maxCount: number;
+    }[];
+  };
+  absen: {
+    available: boolean;
+    monthsCount: number;
+    totalPersonnel: number;
+    hkRoster: number;
+    hkRealisasi: number;
+    attendanceRatePct: number;
+    prodRoster: number;
+    prodRealisasi: number;
+    productivityRatePct: number;
+    libur: number;
+    wio: number;
+    wfh: number;
+    shiftAllowance: number;
+    totalKetidakhadiran: number;
+    ctf: number;
+    alpha: number;
+    cudak: number;
+    cik: number;
+    cuti: number;
+    opname: number;
+    cm: number;
+    tidakHadirLogCount: number;
+    absenceSlices: OverviewSliceItem[];
+    monthlyTrend: {
+      month: string;
+      label: string;
+      shortLabel: string;
+      hkRoster: number;
+      hkRealisasi: number;
+      attendanceRatePct: number;
+      totalKetidakhadiran: number;
+      cuti: number;
+      ctf: number;
+      cudak: number;
+      opname: number;
+      cik: number;
+      cm: number;
+      alpha: number;
+      shiftAllowance: number;
+    }[];
+    byTeamLeader: {
+      tl: string;
+      personnelCount: number;
+      hkRoster: number;
+      hkRealisasi: number;
+      attendanceRatePct: number;
+      totalKetidakhadiran: number;
+      shiftAllowance: number;
     }[];
   };
 }
@@ -348,6 +401,7 @@ export function buildOverviewResume(
     qadKpiDataset,
     supervisorKpiDataset,
     tudinDataset = null,
+    rekapAbsenDataset = null,
     kpiSummary,
     selectedPeriod,
     referenceDate = new Date(),
@@ -365,6 +419,7 @@ export function buildOverviewResume(
     Boolean(cutiDataset && cutiDataset.records.length > 0),
     Boolean(sdmDataset && sdmDataset.records.length > 0),
     Boolean(tudinDataset && tudinDataset.personSummaries.length > 0),
+    Boolean(rekapAbsenDataset && rekapAbsenDataset.personSummaries.length > 0),
   ];
   const connectedSourceCount = connectedSourcesList.filter(Boolean).length;
 
@@ -918,6 +973,175 @@ export function buildOverviewResume(
           violationPersonnelCount: m.violationPersonnelCount,
         })),
         violationHighlights,
+      };
+    })(),
+    absen: (() => {
+      if (!rekapAbsenDataset || rekapAbsenDataset.monthlySummaries.length === 0) {
+        return {
+          available: false,
+          monthsCount: 0,
+          totalPersonnel: 0,
+          hkRoster: 0,
+          hkRealisasi: 0,
+          attendanceRatePct: 0,
+          prodRoster: 0,
+          prodRealisasi: 0,
+          productivityRatePct: 0,
+          libur: 0,
+          wio: 0,
+          wfh: 0,
+          shiftAllowance: 0,
+          totalKetidakhadiran: 0,
+          ctf: 0,
+          alpha: 0,
+          cudak: 0,
+          cik: 0,
+          cuti: 0,
+          opname: 0,
+          cm: 0,
+          tidakHadirLogCount: 0,
+          absenceSlices: [],
+          monthlyTrend: [],
+          byTeamLeader: [],
+        };
+      }
+
+      const activeMonthSet = new Set<string>(activeMonths);
+      const filteredSummaries = rekapAbsenDataset.monthlySummaries.filter((m) =>
+        activeMonthSet.has(m.month)
+      );
+
+      const sumM = (pick: (m: (typeof filteredSummaries)[number]) => number) =>
+        filteredSummaries.reduce((acc, m) => acc + pick(m), 0);
+
+      const hkRoster = sumM((m) => m.hkRoster);
+      const hkRealisasi = sumM((m) => m.hkRealisasi);
+      const prodRoster = sumM((m) => m.prodRoster);
+      const prodRealisasi = sumM((m) => m.prodRealisasi);
+      const libur = sumM((m) => m.libur);
+      const wio = sumM((m) => m.wio);
+      const wfh = sumM((m) => m.wfh);
+      const shiftAllowance = sumM((m) => m.shiftAllowance);
+      const ctf = sumM((m) => m.ctf);
+      const alpha = sumM((m) => m.alpha);
+      const cudak = sumM((m) => m.cudak);
+      const cik = sumM((m) => m.cik);
+      const cuti = sumM((m) => m.cuti);
+      const opname = sumM((m) => m.opname);
+      const cm = sumM((m) => m.cm);
+      const totalKetidakhadiran = sumM((m) => m.totalKetidakhadiran);
+      const tidakHadirLogCount = sumM((m) => m.tidakHadirLogCount);
+
+      const absenceSlices = buildSlices(
+        [
+          { label: 'Cuti Tahunan (CT)', count: cuti, sublabel: 'Cuti terencana' },
+          { label: 'Cuti Melahirkan (CM)', count: cm, sublabel: 'Melahirkan' },
+          { label: 'Sakit / CTF', count: ctf, sublabel: 'Surat dokter / CTF' },
+          { label: 'Cuti Mendadak (CDK)', count: cudak, sublabel: 'Keperluan mendadak' },
+          { label: 'Opname (OP)', count: opname, sublabel: 'Rawat inap' },
+          { label: 'Izin Khusus (CIK)', count: cik, sublabel: 'Izin khusus' },
+          { label: 'Alpha', count: alpha, sublabel: 'Tanpa keterangan' },
+        ],
+        totalKetidakhadiran,
+        ['#4f46e5', '#db2777', '#d97706', '#e11d48', '#0284c7', '#0d9488', '#475569']
+      );
+
+      // TL breakdown across filtered active months
+      const tlAcc = new Map<
+        string,
+        {
+          peopleKeys: Set<string>;
+          hkRoster: number;
+          hkRealisasi: number;
+          totalKetidakhadiran: number;
+          shiftAllowance: number;
+        }
+      >();
+      for (const m of filteredSummaries) {
+        const rows = rekapAbsenDataset.rekapByMonth[m.month] ?? [];
+        for (const r of rows) {
+          if (!r.tl || r.tl === '—') continue;
+          const prev = tlAcc.get(r.tl) ?? {
+            peopleKeys: new Set<string>(),
+            hkRoster: 0,
+            hkRealisasi: 0,
+            totalKetidakhadiran: 0,
+            shiftAllowance: 0,
+          };
+          prev.peopleKeys.add(r.personKey);
+          prev.hkRoster += r.hkRoster;
+          prev.hkRealisasi += r.hkRealisasi;
+          prev.totalKetidakhadiran += r.totalKetidakhadiran;
+          prev.shiftAllowance += r.shiftAllowance;
+          tlAcc.set(r.tl, prev);
+        }
+      }
+
+      const byTeamLeader = Array.from(tlAcc.entries())
+        .map(([tl, v]) => ({
+          tl,
+          personnelCount: v.peopleKeys.size,
+          hkRoster: v.hkRoster,
+          hkRealisasi: v.hkRealisasi,
+          attendanceRatePct:
+            v.hkRoster > 0
+              ? Math.round((v.hkRealisasi / v.hkRoster) * 1000) / 10
+              : 0,
+          totalKetidakhadiran: v.totalKetidakhadiran,
+          shiftAllowance: v.shiftAllowance,
+        }))
+        .sort(
+          (a, b) =>
+            b.totalKetidakhadiran - a.totalKetidakhadiran ||
+            b.personnelCount - a.personnelCount
+        );
+
+      return {
+        available: true,
+        monthsCount: filteredSummaries.length,
+        totalPersonnel: rekapAbsenDataset.personSummaries.length,
+        hkRoster,
+        hkRealisasi,
+        attendanceRatePct:
+          hkRoster > 0 ? Math.round((hkRealisasi / hkRoster) * 1000) / 10 : 0,
+        prodRoster,
+        prodRealisasi,
+        productivityRatePct:
+          prodRoster > 0
+            ? Math.round((prodRealisasi / prodRoster) * 1000) / 10
+            : 0,
+        libur,
+        wio,
+        wfh,
+        shiftAllowance,
+        totalKetidakhadiran,
+        ctf,
+        alpha,
+        cudak,
+        cik,
+        cuti,
+        opname,
+        cm,
+        tidakHadirLogCount,
+        absenceSlices,
+        monthlyTrend: filteredSummaries.map((m) => ({
+          month: m.month,
+          label: m.label,
+          shortLabel: MONTH_SHORT[m.month] ?? m.label.slice(0, 3),
+          hkRoster: m.hkRoster,
+          hkRealisasi: m.hkRealisasi,
+          attendanceRatePct: m.attendanceRatePct,
+          totalKetidakhadiran: m.totalKetidakhadiran,
+          cuti: m.cuti,
+          ctf: m.ctf,
+          cudak: m.cudak,
+          opname: m.opname,
+          cik: m.cik,
+          cm: m.cm,
+          alpha: m.alpha,
+          shiftAllowance: m.shiftAllowance,
+        })),
+        byTeamLeader,
       };
     })(),
   };

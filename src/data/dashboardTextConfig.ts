@@ -91,6 +91,11 @@ export interface DashboardTextConfig {
   tudinBreadcrumbName: string;
   tudinSectionTitle: string;
   tudinSectionSubtitle: string;
+
+  // Rekap Absen QC2 Dashboard
+  absenBreadcrumbName: string;
+  absenSectionTitle: string;
+  absenSectionSubtitle: string;
 }
 
 function buildDefaultSubmenuLabels(): Record<string, string> {
@@ -217,6 +222,11 @@ export function createDefaultDashboardTextConfig(): DashboardTextConfig {
     tudinSectionTitle: 'Rekap Tudin & Tusift QC2 (Januari – November 2026)',
     tudinSectionSubtitle:
       'Monitoring pengajuan Tukar Dinas (Tudin) & Tukar Shift (Tusift) dari sheet "Resume" dan "Rekap Tudin & Tusift" seluruh bulan dengan penandaan otomatis batas maksimal 2x per kategori.',
+
+    absenBreadcrumbName: 'Rekap Absen QC2',
+    absenSectionTitle: 'Rekap Absensi & Jadwal Kehadiran QC2 (Januari – November 2026)',
+    absenSectionSubtitle:
+      'Ringkasan kehadiran bulanan, jadwal harian tanggal 1 hingga akhir bulan (REAL), serta log Rekap Tidak Hadir seluruh personel QC2.',
   };
 }
 
@@ -468,6 +478,19 @@ export function mergeDashboardTextConfig(
     tudinSectionSubtitle: pickString(
       raw.tudinSectionSubtitle,
       defaults.tudinSectionSubtitle
+    ),
+
+    absenBreadcrumbName: pickString(
+      raw.absenBreadcrumbName,
+      defaults.absenBreadcrumbName
+    ),
+    absenSectionTitle: pickString(
+      raw.absenSectionTitle,
+      defaults.absenSectionTitle
+    ),
+    absenSectionSubtitle: pickString(
+      raw.absenSectionSubtitle,
+      defaults.absenSectionSubtitle
     ),
   };
 }
