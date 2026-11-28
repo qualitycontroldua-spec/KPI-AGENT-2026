@@ -1,31 +1,51 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   ArrowRight,
+  Award,
   BarChart3,
-  CheckCircle2,
+  CalendarClock,
   ChevronDown,
   ChevronRight,
   FileSpreadsheet,
-  FolderKanban,
-  Layers,
+  TrendingUp,
+  Users,
 } from 'lucide-react';
 import {
-  ANALYTICS_MODULES,
   DIVISIONS_CONFIG,
   DivisionConfig,
   DivisionId,
-  ModuleId,
   SubmenuItem,
   getAllSubmenus,
-  getSubmenusByModule,
   isLiveBuiltInSubmenu,
 } from '../../data/divisionsConfig';
 import { DIVISION_THEMES, MODULE_THEMES } from '../../data/moduleThemes';
 import { DashboardTextConfig } from '../../data/dashboardTextConfig';
+import { DashboardSummary } from '../../types/kpi';
+import { AgentSheetDataset } from '../../services/agentSheetParser';
+import { RekapCutiDataset } from '../../services/cutiSheetParser';
+import { DivisionKpiDataset } from '../../services/divisionKpiParser';
+import { PnpSheetDataset } from '../../services/pnpSheetParser';
+import { SdmSheetDataset } from '../../services/sdmSheetParser';
+import { buildOverviewResume } from '../../utils/overviewResume';
 import { EditableText } from '../EditableText';
+import {
+  AgeDistributionColumnChart,
+  InteractiveDonutChart,
+  MonthlyComparisonChart,
+} from '../charts/OverviewCharts';
+
+export type OverviewLiveTarget =
+  | 'kpi-agent'
+  | 'agent-list'
+  | 'kpi-support'
+  | 'kpi-qad'
+  | 'pnp-list'
+  | 'sisa-cuti'
+  | 'kelengkapan-sdm';
 
 interface OverviewDashboardPageProps {
   divisionFilter: 'ALL' | DivisionId;
+  selectedPeriod: string;
   savedLinks: Record<string, string>;
   expandedDivisions: Record<DivisionId, boolean>;
   onToggleDivision: (divisionId: DivisionId) => void;
@@ -39,6 +59,15 @@ interface OverviewDashboardPageProps {
       | 'reporting'
       | 'settings'
   ) => void;
+  onOpenLiveView: (target: OverviewLiveTarget) => void;
+  sdmDataset: SdmSheetDataset | null;
+  cutiDataset: RekapCutiDataset | null;
+  pnpDataset: PnpSheetDataset | null;
+  agentDataset: AgentSheetDataset | null;
+  supportKpiDataset: DivisionKpiDataset | null;
+  qadKpiDataset: DivisionKpiDataset | null;
+  kpiSummary: DashboardSummary;
+  loadingLiveSheets?: boolean;
   texts: DashboardTextConfig;
   isEditMode: boolean;
   onUpdateText: <K extends keyof DashboardTextConfig>(
@@ -49,13 +78,26 @@ interface OverviewDashboardPageProps {
   onUpdateSubmenuLabel: (submenuId: string, label: string) => void;
 }
 
+type DemographicDonutTab = 'gender' | 'education' | 'marital';
+type KpiVisualTab = 'monthly' | 'tl-ranking';
+
 export function OverviewDashboardPage({
   divisionFilter,
+  selectedPeriod,
   savedLinks,
   expandedDivisions,
   onToggleDivision,
   onSelectSubmenu,
   onNavigateModule,
+  onOpenLiveView,
+  sdmDataset,
+  cutiDataset,
+  pnpDataset,
+  agentDataset,
+  supportKpiDataset,
+  qadKpiDataset,
+  kpiSummary,
+  loadingLiveSheets = false,
   texts,
   isEditMode,
   onUpdateText,
@@ -63,77 +105,111 @@ export function OverviewDashboardPage({
   onUpdateSubmenuLabel,
 }: OverviewDashboardPageProps) {
   const [kpiDropdownOpen, setKpiDropdownOpen] = useState<Record<string, boolean>>({});
+  const [demographicTab, setDemographicTab] =
+    useState<DemographicDonutTab>('gender');
+  const [kpiVisualTab, setKpiVisualTab] = useState<KpiVisualTab>('monthly');
+
+  const resume = useMemo(
+    () =>
+      buildOverviewResume({
+        sdmDataset,
+        cutiDataset,
+        pnpDataset,
+        agentDataset,
+        supportKpiDataset,
+        qadKpiDataset,
+        kpiSummary,
+        divisionFilter,
+        selectedPeriod,
+      }),
+    [
+      sdmDataset,
+      cutiDataset,
+      pnpDataset,
+      agentDataset,
+      supportKpiDataset,
+      qadKpiDataset,
+      kpiSummary,
+      divisionFilter,
+      selectedPeriod,
+    ]
+  );
 
   const allSubmenus = getAllSubmenus();
   const connectedCount = allSubmenus.filter(
     ({ item }) => isLiveBuiltInSubmenu(item) || Boolean(savedLinks[item.id])
   ).length;
-  const readinessPct = Math.round((connectedCount / allSubmenus.length) * 100);
 
   const visibleDivisions =
     divisionFilter === 'ALL'
       ? DIVISIONS_CONFIG
       : DIVISIONS_CONFIG.filter((d) => d.id === divisionFilter);
 
-  const operationalModules = ANALYTICS_MODULES.filter(
-    (m) => m.id !== 'overview' && m.id !== 'settings'
-  );
-
-  const moduleChartRows = operationalModules.map((mod) => {
-    const modId = mod.id as Exclude<typeof mod.id, 'overview' | 'settings'>;
-    const entries = getSubmenusByModule(modId);
-    const filtered =
-      divisionFilter === 'ALL'
-        ? entries
-        : entries.filter((e) => e.division.id === divisionFilter);
-    const linked = filtered.filter(
-      ({ item }) => isLiveBuiltInSubmenu(item) || Boolean(savedLinks[item.id])
-    ).length;
-    return {
-      id: modId,
-      code: mod.code,
-      title: texts.moduleTitles[mod.id] ?? mod.title,
-      total: filtered.length,
-      linked,
-    };
-  });
-  const maxModTotal = Math.max(1, ...moduleChartRows.map((r) => r.total));
-
   const theme = MODULE_THEMES.overview;
+
+  const activeDonutSlices =
+    demographicTab === 'gender'
+      ? resume.sdm.genderSlices
+      : demographicTab === 'education'
+        ? resume.sdm.educationSlices
+        : resume.sdm.maritalSlices;
+
+  const maxPositionCount = Math.max(
+    1,
+    ...resume.sdm.positionBars.map((p) => p.count)
+  );
+  const maxTlScore = Math.max(
+    100,
+    ...resume.kpi.teamLeaderRanking.map((tl) => tl.avgHasilYtd ?? 0)
+  );
+  const maxCutiUsage = Math.max(
+    1,
+    ...resume.cuti.topGroupsByUsage.map((g) => g.totalTerpakai)
+  );
 
   return (
     <div className="space-y-6">
-      {/* Executive Header Card */}
-      <section
-        className={`${theme.headerSurfaceClass} border ${theme.headerBorderClass} rounded-xl p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 shadow-2xs`}
-      >
-        <div className="flex items-start gap-3.5 min-w-0 flex-1">
-          <div
-            className={`h-10 w-10 rounded-xl ${theme.iconBoxClass} flex items-center justify-center shrink-0 mt-0.5`}
-          >
-            <BarChart3 className="h-5 w-5" aria-hidden="true" />
-          </div>
-          <div className="space-y-1 min-w-0 flex-1">
-            <div>
+      {/* 1. Executive Hero Summary Banner */}
+      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0f295c] via-[#153675] to-[#1d4ed8] text-white p-5 sm:p-6 shadow-sm">
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+          <div className="space-y-1.5 min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-blue-200 font-medium">
               <EditableText
-                as="p"
+                as="span"
                 value={texts.hubEyebrow}
                 onChange={(v) => onUpdateText('hubEyebrow', v)}
                 isEditing={isEditMode}
-                className={`text-xs font-semibold ${theme.eyebrowTextClass}`}
+                className={`text-xs font-semibold uppercase tracking-wider text-blue-200 ${
+                  isEditMode ? 'border-blue-300/60 bg-white/10' : ''
+                }`}
                 ariaLabel="Edit label atas Executive Overview"
               />
+              <span aria-hidden="true" className="text-blue-300/60">
+                ·
+              </span>
+              <span className="font-mono tabular-nums text-blue-100">
+                {resume.connectedSourceCount}/{resume.totalLiveSources} Sumber Live Terhubung
+              </span>
+              {loadingLiveSheets && (
+                <span className="text-blue-200 text-[11px]">
+                  (Menyinkronkan...)
+                </span>
+              )}
             </div>
+
             <div>
               <EditableText
                 as="h2"
                 value={texts.hubTitle}
                 onChange={(v) => onUpdateText('hubTitle', v)}
                 isEditing={isEditMode}
-                className="text-xl font-bold tracking-tight text-slate-900"
+                className={`text-xl sm:text-2xl font-bold tracking-tight text-white ${
+                  isEditMode ? 'border-blue-300/70 bg-white/10' : ''
+                }`}
                 ariaLabel="Edit judul Main Dashboard"
               />
             </div>
+
             <div>
               <EditableText
                 as="p"
@@ -141,227 +217,697 @@ export function OverviewDashboardPage({
                 value={texts.hubSubtitle}
                 onChange={(v) => onUpdateText('hubSubtitle', v)}
                 isEditing={isEditMode}
-                className="text-xs text-slate-600"
+                className={`text-xs sm:text-sm text-blue-100/90 max-w-3xl leading-relaxed ${
+                  isEditMode ? 'border-blue-300/70 bg-white/10' : ''
+                }`}
                 ariaLabel="Edit subjudul Main Dashboard"
               />
             </div>
           </div>
-        </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => onNavigateModule('settings')}
-            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors whitespace-nowrap"
-          >
-            <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
-            <span>
-              {connectedCount}/{allSubmenus.length} Sumber Sheets
-            </span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => onNavigateModule('settings')}
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-white/25 bg-white/10 text-xs font-medium text-white hover:bg-white/20 transition-colors whitespace-nowrap"
+            >
+              <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
+              <span className="font-mono tabular-nums">
+                {connectedCount}/{allSubmenus.length} Sumber Sheets
+              </span>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => onNavigateModule('performance')}
-            className={`inline-flex items-center gap-2 h-9 px-4 rounded-lg ${theme.primaryButtonClass} text-xs font-semibold transition-colors whitespace-nowrap`}
-          >
-            <span>{texts.hubQuickKpiLabel}</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
+            <button
+              type="button"
+              onClick={() => onNavigateModule('performance')}
+              className="inline-flex items-center gap-2 h-9 px-4 rounded-lg bg-white text-[#0f295c] hover:bg-blue-50 text-xs font-semibold transition-colors whitespace-nowrap shadow-xs"
+            >
+              <span>{texts.hubQuickKpiLabel}</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </section>
 
-      {/* 4 Portal Executive KPI Cards (No KPI Agent 2026 split data) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white border border-slate-200 rounded-xl p-4">
-          <div className="flex items-center justify-between text-xs text-slate-500">
-            <span>Divisi QC2 Aktif</span>
-            <FolderKanban className="h-4 w-4 text-blue-600" aria-hidden="true" />
-          </div>
-          <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900">
-            {visibleDivisions.length}
-          </p>
-          <p className="mt-1 text-xs text-slate-500">
-            Supervisor · Team Leader · Support · QAD
-          </p>
-        </div>
-
-        <div className="bg-white border border-slate-200 rounded-xl p-4">
-          <div className="flex items-center justify-between text-xs text-slate-500">
-            <span>Total Sub-Menu Portal</span>
-            <Layers className="h-4 w-4 text-blue-600" aria-hidden="true" />
-          </div>
-          <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900">
-            {visibleDivisions.reduce((acc, d) => acc + d.items.length, 0)}
-          </p>
-          <p className="mt-1 text-xs text-slate-500">
-            Tersebar di {operationalModules.length} modul analitik
-          </p>
-        </div>
-
-        <div className="bg-white border border-slate-200 rounded-xl p-4">
-          <div className="flex items-center justify-between text-xs text-slate-500">
-            <span>Sumber Sheets Terhubung</span>
-            <FileSpreadsheet className="h-4 w-4 text-emerald-700" aria-hidden="true" />
-          </div>
-          <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900">
-            {connectedCount}/{allSubmenus.length}
-          </p>
-          <p className="mt-1 text-xs text-slate-500 font-mono tabular-nums">
-            {readinessPct}% kesiapan koneksi data
-          </p>
-        </div>
-
-        <div className="bg-white border border-slate-200 rounded-xl p-4">
-          <div className="flex items-center justify-between text-xs text-slate-500">
-            <span>Modul Analisis</span>
-            <BarChart3 className="h-4 w-4 text-blue-600" aria-hidden="true" />
-          </div>
-          <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900">
-            {operationalModules.length}
-          </p>
-          <p className="mt-1 text-xs text-slate-500">
-            Activity · Performance · Attendance · HR · Report
-          </p>
-        </div>
-      </div>
-
-      {/* Looker Studio Multi-Chart Analytics Grid */}
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 items-start">
-        <section className="xl:col-span-2 bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+      {/* 2. 4 Executive Resume KPI Cards (Clickable to Live Dashboards) */}
+      <section
+        aria-label="Ringkasan Metrik Utama QC2"
+        className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"
+      >
+        <button
+          type="button"
+          onClick={() => onOpenLiveView('kelengkapan-sdm')}
+          className="group text-left bg-white border border-slate-200 hover:border-blue-300 rounded-xl p-4 transition-all hover:shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+        >
           <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-slate-500">
+              Total SDM QC2
+            </span>
+            <span className="h-8 w-8 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center shrink-0">
+              <Users className="h-4 w-4" aria-hidden="true" />
+            </span>
+          </div>
+          <p className="mt-2.5 text-2xl font-bold font-mono tabular-nums text-slate-900">
+            {resume.sdm.available ? resume.sdm.total : '—'}
+          </p>
+          <p className="mt-1.5 text-xs text-slate-600 font-mono tabular-nums leading-snug">
+            {resume.sdm.available
+              ? `${resume.sdm.maleCount} Pria · ${resume.sdm.femaleCount} Wanita${
+                  resume.sdm.avgAgeYears !== null
+                    ? ` · Avg ${resume.sdm.avgAgeYears} thn`
+                    : ''
+                }`
+              : 'Menunggu data SDM QC2'}
+          </p>
+          <span className="mt-2.5 inline-flex items-center gap-1 text-[11px] font-semibold text-blue-700 group-hover:translate-x-0.5 transition-transform">
+            <span>Detail SDM &amp; NIK</span>
+            <ArrowRight className="h-3 w-3" aria-hidden="true" />
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onNavigateModule('performance')}
+          className="group text-left bg-white border border-slate-200 hover:border-amber-300 rounded-xl p-4 transition-all hover:shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-slate-500">
+              Rata-Rata KPI Divisi
+            </span>
+            <span className="h-8 w-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
+              <TrendingUp className="h-4 w-4" aria-hidden="true" />
+            </span>
+          </div>
+          <p className="mt-2.5 text-2xl font-bold font-mono tabular-nums text-slate-900">
+            {resume.kpi.overallAvgDisplay}
+          </p>
+          <p className="mt-1.5 text-xs text-slate-600 font-mono tabular-nums leading-snug">
+            Agent {resume.kpi.agentAvgYtd !== null ? `${resume.kpi.agentAvgYtd}%` : '—'} · Sup{' '}
+            {resume.kpi.supportAvg !== null ? `${resume.kpi.supportAvg}%` : '—'} · QAD{' '}
+            {resume.kpi.qadAvg !== null ? `${resume.kpi.qadAvg}%` : '—'}
+          </p>
+          <span className="mt-2.5 inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 group-hover:translate-x-0.5 transition-transform">
+            <span>Buka 03. Performance</span>
+            <ArrowRight className="h-3 w-3" aria-hidden="true" />
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onOpenLiveView('pnp-list')}
+          className="group text-left bg-white border border-slate-200 hover:border-emerald-300 rounded-xl p-4 transition-all hover:shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-slate-500">
+              Evaluasi PNP QC2
+            </span>
+            <span className="h-8 w-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+              <Award className="h-4 w-4" aria-hidden="true" />
+            </span>
+          </div>
+          <p className="mt-2.5 text-2xl font-bold font-mono tabular-nums text-slate-900">
+            {resume.pnp.avgScore !== null ? `${resume.pnp.avgScore}%` : '—'}
+          </p>
+          <p className="mt-1.5 text-xs text-slate-600 font-mono tabular-nums truncate">
+            {resume.pnp.available
+              ? `${resume.pnp.totalParticipants} peserta · Kelulusan ${resume.pnp.passRate ?? 0}%`
+              : 'Menunggu data PNP'}
+          </p>
+          <span className="mt-2.5 inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 group-hover:translate-x-0.5 transition-transform">
+            <span>Lihat Hasil PNP</span>
+            <ArrowRight className="h-3 w-3" aria-hidden="true" />
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onOpenLiveView('sisa-cuti')}
+          className="group text-left bg-white border border-slate-200 hover:border-indigo-300 rounded-xl p-4 transition-all hover:shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-slate-500">
+              Saldo Sisa Cuti QC2
+            </span>
+            <span className="h-8 w-8 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0">
+              <CalendarClock className="h-4 w-4" aria-hidden="true" />
+            </span>
+          </div>
+          <p className="mt-2.5 text-2xl font-bold font-mono tabular-nums text-slate-900">
+            {resume.cuti.available ? `${resume.cuti.totalSisa} hari` : '—'}
+          </p>
+          <p className="mt-1.5 text-xs text-slate-600 font-mono tabular-nums truncate">
+            {resume.cuti.available
+              ? `${resume.cuti.totalTerpakai} terpakai · ${resume.cuti.totalPersonnel} personel`
+              : 'Menunggu data Rekap Cuti'}
+          </p>
+          <span className="mt-2.5 inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-700 group-hover:translate-x-0.5 transition-transform">
+            <span>Lihat Rekap Cuti</span>
+            <ArrowRight className="h-3 w-3" aria-hidden="true" />
+          </span>
+        </button>
+      </section>
+
+      {/* 3. Section: Demografi & Profil SDM QC2 */}
+      <section className="space-y-3.5">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="h-1.5 w-6 rounded-full bg-blue-600 shrink-0" />
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 truncate">
+              Demografi &amp; Kesiapan SDM QC2
+            </h3>
+          </div>
+          <button
+            type="button"
+            onClick={() => onOpenLiveView('kelengkapan-sdm')}
+            className="text-xs font-semibold text-blue-700 hover:underline whitespace-nowrap shrink-0"
+          >
+            Detail SDM QC2 →
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch">
+          {/* Card 1: Donut Chart (Gender / Pendidikan / Status Nikah) */}
+          <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 className="text-sm font-semibold text-slate-900">
+                  Proporsi SDM QC2
+                </h4>
+                <p className="text-xs text-slate-500">
+                  Arahkan kursor atau klik kategori untuk rincian.
+                </p>
+              </div>
+              <div
+                role="tablist"
+                aria-label="Pilih kategori proporsi SDM"
+                className="inline-flex items-center p-0.5 bg-slate-100 rounded-lg"
+              >
+                {(
+                  [
+                    { id: 'gender', label: 'Gender' },
+                    { id: 'education', label: 'Pendidikan' },
+                    { id: 'marital', label: 'Status' },
+                  ] as const
+                ).map((tab) => {
+                  const active = demographicTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setDemographicTab(tab.id)}
+                      className={`px-2.5 py-1 text-[11px] font-medium rounded-md transition-colors ${
+                        active
+                          ? 'bg-white text-slate-900 shadow-2xs'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <InteractiveDonutChart
+              slices={activeDonutSlices}
+              centerValue={resume.sdm.total}
+              centerLabel="Total SDM"
+            />
+          </div>
+
+          {/* Card 2: Age Distribution Stacked Column Chart */}
+          <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between gap-3">
             <div>
-              <h3 className="text-base font-semibold text-slate-900">
-                Distribusi Sub-Menu per Modul Analitik (02 – 06)
-              </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Klik modul di bawah untuk langsung membuka halaman dashboard terkait.
+              <h4 className="text-sm font-semibold text-slate-900">
+                Distribusi Usia Personel QC2
+              </h4>
+              <p className="text-xs text-slate-500">
+                Sebaran kelompok usia &amp; rasio Laki-Laki vs Perempuan.
+              </p>
+            </div>
+
+            <AgeDistributionColumnChart
+              buckets={resume.sdm.ageBuckets}
+              avgAgeYears={resume.sdm.avgAgeYears}
+              minAgeYears={resume.sdm.minAgeYears}
+              maxAgeYears={resume.sdm.maxAgeYears}
+              ageValidCount={resume.sdm.ageValidCount}
+            />
+          </div>
+
+          {/* Card 3: Position Composition + Create NIK Readiness */}
+          <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between gap-4">
+            <div>
+              <h4 className="text-sm font-semibold text-slate-900">
+                Komposisi Jabatan &amp; Kesiapan NIK
+              </h4>
+              <p className="text-xs text-slate-500">
+                Distribusi posisi operasional &amp; kelengkapan berkas HR.
+              </p>
+            </div>
+
+            <div className="space-y-2.5">
+              {resume.sdm.positionBars.length > 0 ? (
+                resume.sdm.positionBars.slice(0, 5).map((pos) => {
+                  const pct = Math.round((pos.count / maxPositionCount) * 100);
+                  return (
+                    <div key={pos.name} className="space-y-1">
+                      <div className="flex items-center justify-between text-xs gap-2">
+                        <span className="font-medium text-slate-700 truncate">
+                          {pos.name}
+                        </span>
+                        <span className="font-mono tabular-nums text-slate-600 shrink-0">
+                          {pos.count} org ({pos.readyCount} siap)
+                        </span>
+                      </div>
+                      <div className="h-2 w-full rounded bg-slate-100 overflow-hidden">
+                        <div
+                          className="h-full bg-[#0f295c] rounded transition-all duration-200"
+                          style={{ width: `${Math.max(5, pct)}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })
+              ) : (
+                <p className="text-xs text-slate-400 py-6 text-center">
+                  Menunggu data jabatan SDM QC2...
+                </p>
+              )}
+            </div>
+
+            <div className="pt-3 border-t border-slate-100 space-y-1.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-medium text-slate-700">
+                  Kesiapan Dokumen Create NIK
+                </span>
+                <span className="font-mono tabular-nums font-semibold text-emerald-700">
+                  {resume.sdm.readyCount}/{resume.sdm.total} ({resume.sdm.readyPct}%)
+                </span>
+              </div>
+              <div className="h-2 w-full rounded bg-slate-100 overflow-hidden">
+                <div
+                  className="h-full bg-emerald-600 rounded transition-all duration-200"
+                  style={{ width: `${Math.max(4, resume.sdm.readyPct)}%` }}
+                />
+              </div>
+              <p className="text-[11px] text-slate-500 font-mono tabular-nums">
+                Rata-rata kelengkapan kolom: {resume.sdm.avgCompletenessPct}% ·{' '}
+                {resume.sdm.incompleteCount} perlu dilengkapi
               </p>
             </div>
           </div>
+        </div>
+      </section>
 
-          <div className="space-y-2">
-            {moduleChartRows.map((row) => {
-              const rowTheme = MODULE_THEMES[row.id as ModuleId];
-              return (
-                <button
-                  key={row.id}
-                  type="button"
-                  onClick={() =>
-                    onNavigateModule(
-                      row.id as
-                        | 'activity'
-                        | 'performance'
-                        | 'attendance'
-                        | 'divisions'
-                        | 'reporting'
-                    )
-                  }
-                  className="w-full text-left rounded-lg px-2.5 py-2 border border-transparent hover:border-slate-200 hover:bg-slate-50/80 transition-all space-y-1.5"
-                >
-                  <div className="flex items-center justify-between text-xs gap-2">
-                    <span className="font-semibold text-slate-800 flex items-center gap-2">
-                      <span
-                        className={`inline-flex items-center justify-center w-6 h-5 rounded text-[10px] font-mono tabular-nums font-semibold ${rowTheme.codeBadgeActiveClass}`}
-                      >
-                        {row.code}
-                      </span>
-                      <span>{row.title}</span>
-                    </span>
-                    <span className="font-mono tabular-nums text-slate-600 whitespace-nowrap">
-                      {row.total} menu · {row.linked} terhubung
-                    </span>
-                  </div>
-                  <div className="h-2.5 w-full rounded bg-slate-100 overflow-hidden">
-                    <div
-                      className={`h-full ${rowTheme.barFillClass} rounded transition-all duration-200`}
-                      style={{
-                        width: `${Math.max(5, Math.round((row.total / maxModTotal) * 100))}%`,
-                      }}
-                    />
-                  </div>
-                </button>
-              );
-            })}
+      {/* 4. Section: Perbandingan KPI & Performa 4 Divisi */}
+      <section className="space-y-3.5">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="h-1.5 w-6 rounded-full bg-amber-500 shrink-0" />
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 truncate">
+              Perbandingan KPI &amp; Performa Lintas Divisi
+            </h3>
           </div>
-        </section>
+          <button
+            type="button"
+            onClick={() => onNavigateModule('performance')}
+            className="text-xs font-semibold text-blue-700 hover:underline whitespace-nowrap shrink-0"
+          >
+            Buka 03. Performance →
+          </button>
+        </div>
 
-        <div className="space-y-4">
-          {/* Division Sub-menu Connectivity Chart */}
-          <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="text-sm font-semibold text-slate-900">
-                Koneksi Google Sheets Divisi
-              </h3>
+        {/* 4 Division Comparison Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+          {resume.kpi.divisionCards.map((card) => {
+            const divTheme = DIVISION_THEMES[card.id];
+            const isHighlighted =
+              divisionFilter === 'ALL' || divisionFilter === card.id;
+            return (
               <button
+                key={card.id}
                 type="button"
-                onClick={() => onNavigateModule('divisions')}
-                className="text-xs font-medium text-blue-700 hover:underline"
+                onClick={() => onOpenLiveView(card.viewTarget)}
+                className={`group text-left bg-white border rounded-xl p-4 flex flex-col justify-between gap-3 transition-all hover:shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
+                  divisionFilter === card.id
+                    ? 'border-blue-500 ring-2 ring-blue-500/20'
+                    : 'border-slate-200 hover:border-slate-300'
+                } ${!isHighlighted ? 'opacity-65 hover:opacity-100' : ''}`}
               >
-                Detail Divisi
-              </button>
-            </div>
+                <div className="space-y-2.5 w-full">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-2 min-w-0">
+                      <span
+                        className={`h-2.5 w-2.5 rounded-xs ${divTheme.barFillClass} shrink-0`}
+                        aria-hidden="true"
+                      />
+                      <span className="text-xs font-semibold text-slate-900 truncate">
+                        {card.divisionName}
+                      </span>
+                    </span>
+                    <span className="text-[11px] font-mono tabular-nums text-slate-500 shrink-0">
+                      {card.personnelCount} org
+                    </span>
+                  </div>
 
-            <div className="space-y-3">
-              {DIVISIONS_CONFIG.map((division) => {
-                const divName = texts.divisionNames[division.id] ?? division.name;
-                const divTheme = DIVISION_THEMES[division.id];
-                const linked = division.items.filter(
-                  (item) =>
-                    isLiveBuiltInSubmenu(item) || Boolean(savedLinks[item.id])
-                ).length;
-                const pct = Math.round((linked / division.items.length) * 100);
-                return (
-                  <div key={division.id} className="space-y-1">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-medium text-slate-700">{divName}</span>
-                      <span className="font-mono tabular-nums text-slate-500">
-                        {linked}/{division.items.length} menu
+                  <div>
+                    <p className="text-2xl font-bold font-mono tabular-nums text-slate-900">
+                      {card.scoreLabel}
+                    </p>
+                    <p className="text-[11px] text-slate-500 mt-0.5">
+                      {card.unitLabel}
+                    </p>
+                  </div>
+
+                  <div className="pt-2 border-t border-slate-100 space-y-1 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-slate-500 shrink-0">Top</span>
+                      {card.topPerformerName ? (
+                        <span className="inline-flex items-center justify-end gap-1 min-w-0 font-medium text-slate-800">
+                          <span className="truncate">{card.topPerformerName}</span>
+                          <span className="font-mono tabular-nums text-slate-600 shrink-0">
+                            ({card.topPerformerScore ?? '—'}%)
+                          </span>
+                        </span>
+                      ) : (
+                        <span className="text-slate-400">—</span>
+                      )}
+                    </div>
+                    <div className="flex items-center justify-between gap-2 font-mono tabular-nums">
+                      <span className="text-slate-500 font-sans">Skor PNP</span>
+                      <span className="font-semibold text-emerald-700">
+                        {card.pnpAvg !== null ? `${card.pnpAvg}%` : '—'}
                       </span>
                     </div>
-                    <div className="h-2 w-full rounded bg-slate-100 overflow-hidden">
+                  </div>
+                </div>
+
+                <div className="pt-1 flex items-center justify-between gap-2 w-full">
+                  <span className="text-[11px] text-slate-500 line-clamp-2 leading-snug">
+                    {card.note}
+                  </span>
+                  <ArrowRight
+                    className="h-3.5 w-3.5 text-slate-400 group-hover:text-blue-700 group-hover:translate-x-0.5 transition-all shrink-0"
+                    aria-hidden="true"
+                  />
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Interactive Chart Switcher: Monthly Cross-Division Trend vs 5 Team Leader Ranking */}
+        <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h4 className="text-sm font-semibold text-slate-900">
+                {kpiVisualTab === 'monthly'
+                  ? 'Tren Bulanan KPI & PNP Lintas Divisi'
+                  : 'Peringkat Performa 5 Team Leader (KPI Agent Detail)'}
+              </h4>
+              <p className="text-xs text-slate-500 mt-0.5">
+                {kpiVisualTab === 'monthly'
+                  ? 'Bandingkan tren kepatuhan KPI Agent, KPI Support, KPI QAD, dan skor PNP per bulan.'
+                  : 'Rata-rata hasil YTD seluruh agent binaan masing-masing Team Leader.'}
+              </p>
+            </div>
+
+            <div
+              role="tablist"
+              aria-label="Pilih tampilan grafik perbandingan KPI"
+              className="inline-flex items-center p-1 bg-slate-100 rounded-lg self-start sm:self-auto"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={kpiVisualTab === 'monthly'}
+                onClick={() => setKpiVisualTab('monthly')}
+                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                  kpiVisualTab === 'monthly'
+                    ? 'bg-white text-slate-900 shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Tren Bulanan Lintas Divisi
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={kpiVisualTab === 'tl-ranking'}
+                onClick={() => setKpiVisualTab('tl-ranking')}
+                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                  kpiVisualTab === 'tl-ranking'
+                    ? 'bg-white text-slate-900 shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Performa 5 Team Leader
+              </button>
+            </div>
+          </div>
+
+          {kpiVisualTab === 'monthly' ? (
+            <MonthlyComparisonChart
+              series={resume.kpi.monthlySeries}
+              divisionFilter={divisionFilter}
+            />
+          ) : resume.kpi.teamLeaderRanking.length > 0 ? (
+            <div className="space-y-3 pt-1">
+              {resume.kpi.teamLeaderRanking.map((tl, idx) => {
+                const score = tl.avgHasilYtd ?? 0;
+                const widthPct = Math.round((score / maxTlScore) * 100);
+                return (
+                  <div
+                    key={tl.tl}
+                    className="rounded-lg border border-slate-100 bg-slate-50/60 p-3 space-y-2"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span
+                          className={`inline-flex items-center justify-center h-5 w-5 rounded font-mono tabular-nums text-[11px] font-bold shrink-0 ${
+                            idx === 0
+                              ? 'bg-amber-500 text-white'
+                              : 'bg-blue-600 text-white'
+                          }`}
+                        >
+                          {idx + 1}
+                        </span>
+                        <span className="font-semibold text-slate-900 truncate">
+                          {tl.tl}
+                        </span>
+                        <span className="text-slate-500 font-mono tabular-nums shrink-0">
+                          · {tl.agentCount} agent
+                        </span>
+                        {tl.topAgentName && (
+                          <span className="hidden md:inline text-slate-500 truncate">
+                            · Top: <strong className="font-medium text-slate-700">{tl.topAgentName}</strong> ({tl.topAgentHasil ?? '—'}%)
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-3 font-mono tabular-nums shrink-0">
+                        <span className="text-slate-600">
+                          Consume/hr:{' '}
+                          <strong className="text-slate-900">
+                            {tl.avgConsumeYtd !== null
+                              ? tl.avgConsumeYtd.toFixed(1)
+                              : '—'}
+                          </strong>
+                        </span>
+                        <span className="font-bold text-blue-700">
+                          {tl.avgHasilYtd !== null
+                            ? `${tl.avgHasilYtd.toFixed(2)}%`
+                            : '—'}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="h-2.5 w-full rounded bg-slate-200/70 overflow-hidden">
                       <div
-                        className={`h-full ${divTheme.barFillClass} rounded transition-all duration-200`}
-                        style={{ width: `${Math.max(4, pct)}%` }}
+                        className="h-full bg-blue-600 rounded transition-all duration-200"
+                        style={{ width: `${Math.max(8, widthPct)}%` }}
                       />
                     </div>
                   </div>
                 );
               })}
+              <div className="flex justify-end pt-1">
+                <button
+                  type="button"
+                  onClick={() => onOpenLiveView('agent-list')}
+                  className="text-xs font-semibold text-blue-700 hover:underline"
+                >
+                  Lihat Rincian {resume.kpi.agentCount} Agent →
+                </button>
+              </div>
             </div>
-          </section>
-
-          {/* Portal Structure Guide */}
-          <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-2.5">
-            <h3 className="text-sm font-semibold text-slate-900">
-              Navigasi KPI &amp; Sumber Data
-            </h3>
-            <ul className="space-y-2 text-xs text-slate-600 leading-relaxed">
-              <li className="flex items-start gap-2">
-                <CheckCircle2
-                  className="h-3.5 w-3.5 text-emerald-600 mt-0.5 shrink-0"
-                  aria-hidden="true"
-                />
-                <span>
-                  Dashboard lengkap <strong>{texts.kpiBreadcrumbName}</strong> tersimpan utuh di dalam dropdown{' '}
-                  <strong>{texts.performanceKpiDropdownLabel}</strong> (pada menu 03. Performance atau divisi Team Leader).
-                </span>
-              </li>
-              <li className="flex items-start gap-2">
-                <CheckCircle2
-                  className="h-3.5 w-3.5 text-blue-600 mt-0.5 shrink-0"
-                  aria-hidden="true"
-                />
-                <span>
-                  Setiap sub-menu divisi dapat dihubungkan langsung ke Google Spreadsheets masing-masing melalui kartu di bawah atau halaman 07. Settings.
-                </span>
-              </li>
-            </ul>
-          </section>
+          ) : (
+            <div className="py-10 text-center text-xs text-slate-400">
+              Menunggu data sheet KPI Agent Detail...
+            </div>
+          )}
         </div>
-      </div>
+      </section>
 
-      {/* Direct Access to 4 Divisions & Sub-menus */}
+      {/* 5. Section: Ringkasan Evaluasi PNP & Saldo Cuti QC2 */}
+      <section className="space-y-3.5">
+        <div className="flex items-center gap-2.5">
+          <span className="h-1.5 w-6 rounded-full bg-emerald-600 shrink-0" />
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 whitespace-nowrap">
+            Evaluasi PNP &amp; Saldo Sisa Cuti QC2
+          </h3>
+          <div className="h-px flex-1 bg-slate-200" />
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+          {/* Left: PNP by Position */}
+          <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between gap-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h4 className="text-sm font-semibold text-slate-900">
+                  Capaian Skor PNP per Posisi
+                </h4>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Rata-rata nilai evaluasi pengetahuan produk &amp; prosedur seluruh divisi.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onOpenLiveView('pnp-list')}
+                className="text-xs font-semibold text-emerald-700 hover:underline whitespace-nowrap shrink-0"
+              >
+                Detail PNP →
+              </button>
+            </div>
+
+            {resume.pnp.byPosition.length > 0 ? (
+              <div className="space-y-3">
+                {resume.pnp.byPosition.map((pos) => {
+                  const score = pos.avgScore ?? 0;
+                  const pct = Math.min(100, Math.max(0, score));
+                  return (
+                    <div key={pos.name} className="space-y-1">
+                      <div className="flex items-center justify-between text-xs gap-2">
+                        <span className="font-medium text-slate-800">
+                          {pos.name}{' '}
+                          <span className="text-slate-400 font-mono tabular-nums">
+                            ({pos.memberCount} org)
+                          </span>
+                        </span>
+                        <span className="font-mono tabular-nums font-semibold text-emerald-700">
+                          {pos.avgScore !== null ? `${pos.avgScore}%` : '—'}
+                        </span>
+                      </div>
+                      <div className="h-2.5 w-full rounded bg-slate-100 overflow-hidden">
+                        <div
+                          className="h-full bg-emerald-600 rounded transition-all duration-200"
+                          style={{ width: `${Math.max(4, pct)}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="text-xs text-slate-400 py-8 text-center">
+                Menunggu data sheet PNP...
+              </p>
+            )}
+
+            <div className="pt-3 border-t border-slate-100 grid grid-cols-3 gap-2 text-center">
+              <div>
+                <p className="text-[10px] uppercase tracking-wide text-slate-400">
+                  Peserta
+                </p>
+                <p className="text-xs font-bold font-mono tabular-nums text-slate-900">
+                  {resume.pnp.totalParticipants}
+                </p>
+              </div>
+              <div>
+                <p className="text-[10px] uppercase tracking-wide text-slate-400">
+                  Rata-Rata Skor
+                </p>
+                <p className="text-xs font-bold font-mono tabular-nums text-emerald-700">
+                  {resume.pnp.avgScore !== null ? `${resume.pnp.avgScore}%` : '—'}
+                </p>
+              </div>
+              <div>
+                <p className="text-[10px] uppercase tracking-wide text-slate-400">
+                  Kelulusan
+                </p>
+                <p className="text-xs font-bold font-mono tabular-nums text-slate-900">
+                  {resume.pnp.passRate !== null ? `${resume.pnp.passRate}%` : '—'}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Right: Cuti Balance Donut + Top Group Usage */}
+          <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between gap-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h4 className="text-sm font-semibold text-slate-900">
+                  Status Kuota &amp; Pemakaian Cuti QC2
+                </h4>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Total jatah {resume.cuti.totalJatah} hari · Terpakai{' '}
+                  {resume.cuti.totalTerpakai} hari ({resume.cuti.usagePct}%)
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onOpenLiveView('sisa-cuti')}
+                className="text-xs font-semibold text-indigo-700 hover:underline whitespace-nowrap shrink-0"
+              >
+                Detail Cuti →
+              </button>
+            </div>
+
+            <InteractiveDonutChart
+              slices={resume.cuti.statusSlices}
+              centerValue={resume.cuti.totalSisa}
+              centerLabel="Hari Tersisa"
+              emptyText="Menunggu data Rekap Sisa Cuti..."
+            />
+
+            {resume.cuti.topGroupsByUsage.length > 0 && (
+              <div className="pt-3 border-t border-slate-100 space-y-2">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  Pemakaian Cuti Tertinggi per Tim / Atasan
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2">
+                  {resume.cuti.topGroupsByUsage.slice(0, 4).map((grp) => {
+                    const widthPct = Math.round(
+                      (grp.totalTerpakai / maxCutiUsage) * 100
+                    );
+                    return (
+                      <div key={grp.name} className="space-y-1">
+                        <div className="flex items-center justify-between text-xs gap-2">
+                          <span className="font-medium text-slate-700 truncate">
+                            {grp.name}
+                          </span>
+                          <span className="font-mono tabular-nums text-slate-600 shrink-0">
+                            {grp.totalTerpakai} hr · sisa {grp.totalSisa}
+                          </span>
+                        </div>
+                        <div className="h-1.5 w-full rounded bg-slate-100 overflow-hidden">
+                          <div
+                            className="h-full bg-indigo-600 rounded transition-all duration-200"
+                            style={{ width: `${Math.max(5, widthPct)}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* 6. PRESERVED AT BOTTOM: Direct Access to 4 Divisions & Sub-menus */}
       <section className="space-y-3 pt-1">
         <div className="flex items-center gap-3">
           <span className={`h-1.5 w-6 rounded-full ${theme.dividerAccentClass} shrink-0`} />

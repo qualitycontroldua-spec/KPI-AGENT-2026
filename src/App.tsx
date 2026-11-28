@@ -70,7 +70,10 @@ import { GlobalFilterBar } from './components/GlobalFilterBar';
 import { KpiAgentDashboardView } from './components/KpiAgentDashboardView';
 import { AppView, NavTab, Sidebar } from './components/Sidebar';
 import { SubmenuWorkspaceView } from './components/SubmenuWorkspaceView';
-import { OverviewDashboardPage } from './components/pages/OverviewDashboardPage';
+import {
+  OverviewDashboardPage,
+  OverviewLiveTarget,
+} from './components/pages/OverviewDashboardPage';
 import { ActivityDashboardPage } from './components/pages/ActivityDashboardPage';
 import { PerformanceDashboardPage } from './components/pages/PerformanceDashboardPage';
 import { AttendanceDashboardPage } from './components/pages/AttendanceDashboardPage';
@@ -165,7 +168,7 @@ export default function App() {
     submenuId: string;
   } | null>(null);
   const [activeLiveOrigin, setActiveLiveOrigin] = useState<{
-    source: 'performance' | 'division' | 'divisions-module' | 'attendance';
+    source: 'overview' | 'performance' | 'division' | 'divisions-module' | 'attendance';
     divisionId?: DivisionId;
     submenuId?: string;
   }>({ source: 'performance' });
@@ -849,6 +852,17 @@ export default function App() {
     [activeView]
   );
 
+  const handleOpenLiveViewFromOverview = useCallback(
+    (target: OverviewLiveTarget) => {
+      setActiveLiveOrigin({ source: 'overview' });
+      if (target === 'kpi-agent') {
+        setKpiAgentTab('overview');
+      }
+      setActiveView(target);
+    },
+    []
+  );
+
   const handleSelectDivisionFromSidebar = useCallback(
     (divisionId: DivisionId) => {
       setActiveView('divisions');
@@ -895,6 +909,9 @@ export default function App() {
                       texts.submenuLabels[activeLiveOrigin.submenuId]) ??
                     texts.pnpBreadcrumbName;
 
+    if (activeLiveOrigin.source === 'overview') {
+      return `01. ${texts.moduleTitles.overview} · Ringkasan Live · ${viewName}`;
+    }
     if (activeView === 'kelengkapan-sdm') {
       const prefix =
         activeLiveOrigin.source === 'divisions-module'
@@ -927,15 +944,21 @@ export default function App() {
   })();
 
   const liveBackLabel =
-    activeLiveOrigin.source === 'attendance'
-      ? `Kembali ke 04. ${texts.moduleTitles.attendance}`
-      : activeLiveOrigin.source === 'divisions-module'
-        ? `Kembali ke 05. ${texts.moduleTitles.divisions}`
-        : activeLiveOrigin.source === 'division' && originDivisionName
-          ? `Kembali ke ${originDivisionName}`
-          : `Kembali ke 03. ${texts.moduleTitles.performance}`;
+    activeLiveOrigin.source === 'overview'
+      ? `Kembali ke 01. ${texts.moduleTitles.overview}`
+      : activeLiveOrigin.source === 'attendance'
+        ? `Kembali ke 04. ${texts.moduleTitles.attendance}`
+        : activeLiveOrigin.source === 'divisions-module'
+          ? `Kembali ke 05. ${texts.moduleTitles.divisions}`
+          : activeLiveOrigin.source === 'division' && originDivisionName
+            ? `Kembali ke ${originDivisionName}`
+            : `Kembali ke 03. ${texts.moduleTitles.performance}`;
 
   const handleLiveBack = useCallback(() => {
+    if (activeLiveOrigin.source === 'overview') {
+      setActiveView('overview');
+      return;
+    }
     if (activeLiveOrigin.source === 'attendance') {
       setActiveView('attendance');
       return;
@@ -963,25 +986,27 @@ export default function App() {
     activeLiveOrigin.divisionId !== 'team-leader';
 
   const breadcrumbPrefix = isLiveSheetView
-    ? activeView === 'kelengkapan-sdm'
-      ? activeLiveOrigin.source === 'divisions-module'
-        ? `05. ${texts.moduleTitles.divisions}`
-        : originDivisionName ?? `05. ${texts.moduleTitles.divisions}`
-      : activeView === 'sisa-cuti'
-        ? activeLiveOrigin.source === 'attendance'
-          ? `04. ${texts.moduleTitles.attendance}`
-          : originDivisionName ?? `04. ${texts.moduleTitles.attendance}`
-        : activeView === 'pnp-list'
-          ? originDivisionName ?? `05. ${texts.moduleTitles.divisions}`
-          : (activeLiveOrigin.source === 'division' ||
-                activeLiveOrigin.source === 'divisions-module') &&
-              originDivisionName
-            ? `${originDivisionName} · ${
-                activeLiveOrigin.divisionId === 'team-leader'
-                  ? texts.performanceKpiDropdownLabel
-                  : 'KPI 2026'
-              }`
-            : `03. ${texts.moduleTitles.performance} · ${texts.performanceKpiDropdownLabel}`
+    ? activeLiveOrigin.source === 'overview'
+      ? `01. ${texts.moduleTitles.overview}`
+      : activeView === 'kelengkapan-sdm'
+        ? activeLiveOrigin.source === 'divisions-module'
+          ? `05. ${texts.moduleTitles.divisions}`
+          : originDivisionName ?? `05. ${texts.moduleTitles.divisions}`
+        : activeView === 'sisa-cuti'
+          ? activeLiveOrigin.source === 'attendance'
+            ? `04. ${texts.moduleTitles.attendance}`
+            : originDivisionName ?? `04. ${texts.moduleTitles.attendance}`
+          : activeView === 'pnp-list'
+            ? originDivisionName ?? `05. ${texts.moduleTitles.divisions}`
+            : (activeLiveOrigin.source === 'division' ||
+                  activeLiveOrigin.source === 'divisions-module') &&
+                originDivisionName
+              ? `${originDivisionName} · ${
+                  activeLiveOrigin.divisionId === 'team-leader'
+                    ? texts.performanceKpiDropdownLabel
+                    : 'KPI 2026'
+                }`
+              : `03. ${texts.moduleTitles.performance} · ${texts.performanceKpiDropdownLabel}`
     : activeView === 'submenu' && resolvedSubmenu
       ? texts.divisionNames[resolvedSubmenu.division.id]
       : texts.brandTitle;
@@ -1216,11 +1241,21 @@ export default function App() {
           {activeView === 'overview' && (
             <OverviewDashboardPage
               divisionFilter={filters.division}
+              selectedPeriod={filters.period}
               savedLinks={savedLinks}
               expandedDivisions={expandedDivisions}
               onToggleDivision={handleToggleDivision}
               onSelectSubmenu={handleSelectSubmenu}
               onNavigateModule={(modId) => setActiveView(modId)}
+              onOpenLiveView={handleOpenLiveViewFromOverview}
+              sdmDataset={sdmDataset}
+              cutiDataset={cutiDataset}
+              pnpDataset={pnpDataset}
+              agentDataset={agentDataset}
+              supportKpiDataset={supportKpiDataset}
+              qadKpiDataset={qadKpiDataset}
+              kpiSummary={summary}
+              loadingLiveSheets={anySheetSyncing}
               texts={texts}
               isEditMode={effectiveEditMode}
               onUpdateText={handleUpdateText}
