@@ -8,6 +8,7 @@ import {
   Pencil,
   RefreshCw,
   RotateCcw,
+  Search,
   Sun,
   Zap,
   ZapOff,
@@ -98,6 +99,8 @@ import {
   useAnimationMode,
 } from './components/DashboardMotion';
 import { ThemeModeProvider, useThemeMode } from './components/ThemeModeContext';
+import { AgentGlobalSearchModal } from './components/AgentGlobalSearchModal';
+import { buildUnifiedAgentIndex } from './utils/agentGlobalIndex';
 import { openProtectedUrl } from './utils/urlMasking';
 import {
   OverviewDashboardPage,
@@ -286,10 +289,52 @@ function AppContent() {
 
   const [activeParameter, setActiveParameter] = useState<string>('CONSUME ORDER');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [globalSearchOpen, setGlobalSearchOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const activeInputRef = useRef<string>(getInitialSheetInput());
   const lastFetchedAtMsRef = useRef<number>(0);
+
+  const unifiedAgentProfiles = useMemo(
+    () =>
+      buildUnifiedAgentIndex({
+        agentDataset,
+        teamLeaderKpiDataset,
+        supervisorKpiDataset,
+        supportKpiDataset,
+        qadKpiDataset,
+        pnpDataset,
+        cutiDataset,
+        sdmDataset,
+        tudinDataset,
+        rekapAbsenDataset,
+        ccmDataset,
+      }),
+    [
+      agentDataset,
+      teamLeaderKpiDataset,
+      supervisorKpiDataset,
+      supportKpiDataset,
+      qadKpiDataset,
+      pnpDataset,
+      cutiDataset,
+      sdmDataset,
+      tudinDataset,
+      rekapAbsenDataset,
+      ccmDataset,
+    ]
+  );
+
+  useEffect(() => {
+    const handleGlobalShortcut = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setGlobalSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleGlobalShortcut);
+    return () => window.removeEventListener('keydown', handleGlobalShortcut);
+  }, []);
 
   const summary = useMemo(() => buildDashboardSummary(rows), [rows]);
 
@@ -1508,18 +1553,18 @@ function AppContent() {
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Top Bar Contract: Clean breadcrumb on left + Edit Teks, Mode Animasi, Mode Light/Dark, Overview & Refresh on right */}
         <header
-          className={`sticky top-0 z-30 h-16 bg-white/75 dark:bg-slate-900/75 backdrop-blur-md ${activeTheme.topBarBorderClass} px-4 sm:px-6 flex items-center justify-between gap-2.5 transition-colors`}
+          className={`sticky top-0 z-30 h-16 bg-white/75 dark:bg-slate-900/75 backdrop-blur-md ${activeTheme.topBarBorderClass} px-3 sm:px-6 flex items-center justify-between gap-1.5 sm:gap-2.5 transition-colors`}
         >
           <TopRouteLoadingBar
             routeKey={pageTransitionKey}
             isSyncing={anySheetSyncing}
           />
-          <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Buka menu navigasi"
-              className="lg:hidden inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200/90 dark:border-slate-700 bg-white/75 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 shrink-0"
+              className="lg:hidden inline-flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-lg border border-slate-200/90 dark:border-slate-700 bg-white/75 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 shrink-0"
             >
               <Menu className="h-4 w-4" />
             </button>
@@ -1543,7 +1588,24 @@ function AppContent() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setGlobalSearchOpen(true)}
+              aria-label="Cari Profil Agent atau PERNER (Ctrl+K)"
+              title="Pencarian Cepat Profil Agent Lintas Divisi (Ctrl+K)"
+              className="inline-flex items-center gap-1.5 sm:gap-2 h-8 sm:h-9 px-2 sm:px-3 rounded-lg border border-slate-200/90 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100 whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+            >
+              <Search className="h-3.5 w-3.5 text-blue-600 dark:text-sky-400" aria-hidden="true" />
+              <span className="hidden xl:inline text-slate-500 dark:text-slate-400">
+                Cari Agent / PERNER...
+              </span>
+              <span className="hidden md:inline xl:hidden">Cari</span>
+              <kbd className="hidden lg:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono rounded bg-slate-100 dark:bg-slate-700/80 text-slate-500 dark:text-slate-300 border border-slate-200/80 dark:border-slate-600">
+                Ctrl+K
+              </kbd>
+            </button>
+
             {activeView !== 'overview' && (
               <button
                 type="button"
@@ -1551,11 +1613,11 @@ function AppContent() {
                   setFilters((prev) => ({ ...prev, division: 'ALL' }));
                   setActiveView('overview');
                 }}
-                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200/90 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                className="inline-flex items-center gap-1.5 h-8 sm:h-9 px-2 sm:px-3 rounded-lg border border-slate-200/90 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
               >
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 <span className="hidden sm:inline">01. {texts.moduleTitles.overview}</span>
-                <span className="sm:hidden">Overview</span>
+                <span className="sm:hidden">01</span>
               </button>
             )}
 
@@ -1563,7 +1625,7 @@ function AppContent() {
               type="button"
               aria-pressed={effectiveEditMode}
               onClick={handleToggleEditMode}
-              className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border text-xs font-medium whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
+              className={`inline-flex items-center gap-1 sm:gap-1.5 h-8 sm:h-9 px-2 sm:px-3 rounded-lg border text-[11px] sm:text-xs font-medium whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
                 effectiveEditMode
                   ? 'border-blue-600 bg-blue-600 text-white hover:bg-blue-700'
                   : 'border-slate-200/90 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800'
@@ -1576,7 +1638,7 @@ function AppContent() {
               ) : (
                 <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
               )}
-              <span>{effectiveEditMode ? 'Selesai Edit' : 'Edit Teks'}</span>
+              <span>{effectiveEditMode ? 'Selesai' : 'Edit Teks'}</span>
             </button>
 
             <button
@@ -1600,7 +1662,7 @@ function AppContent() {
                     : 'Mode Animasi Non-Aktif: tampilan kembali ke versi klasik tanpa animasi.'
                 );
               }}
-              className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border text-xs font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
+              className={`inline-flex items-center gap-1 sm:gap-1.5 h-8 sm:h-9 px-2 sm:px-3 rounded-lg border text-[11px] sm:text-xs font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
                 animationEnabled
                   ? 'border-indigo-200/90 bg-indigo-50/90 text-indigo-800 hover:bg-indigo-100/80 dark:border-indigo-500/40 dark:bg-indigo-500/20 dark:text-indigo-200 dark:hover:bg-indigo-500/30'
                   : 'border-slate-200/90 bg-white/80 text-slate-600 hover:bg-white dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-800'
@@ -1640,7 +1702,7 @@ function AppContent() {
                     : 'Mode Light aktif: Frosted Slate Mist.'
                 );
               }}
-              className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border text-xs font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
+              className={`inline-flex items-center gap-1 sm:gap-1.5 h-8 sm:h-9 px-2 sm:px-3 rounded-lg border text-[11px] sm:text-xs font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
                 themeMode === 'dark'
                   ? 'border-sky-500/40 bg-slate-800/90 text-sky-200 hover:bg-slate-700/90'
                   : 'border-slate-200/90 bg-white/80 text-slate-700 hover:bg-white'
@@ -1663,7 +1725,7 @@ function AppContent() {
               type="button"
               disabled={anySheetSyncing}
               onClick={() => refreshAllLiveSheets(true)}
-              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200/90 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+              className="inline-flex items-center gap-1.5 h-8 sm:h-9 px-2 sm:px-3 rounded-lg border border-slate-200/90 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${anySheetSyncing ? 'animate-spin' : ''}`}
@@ -2218,6 +2280,14 @@ function AppContent() {
           </AnimatedPageViewport>
         </main>
       </div>
+
+      <AgentGlobalSearchModal
+        open={globalSearchOpen}
+        onClose={() => setGlobalSearchOpen(false)}
+        profiles={unifiedAgentProfiles}
+        isSyncing={anySheetSyncing}
+        onNavigateTarget={handleOpenLiveViewFromOverview}
+      />
 
       <OwnerAuthModal
         open={authModalState.open}
