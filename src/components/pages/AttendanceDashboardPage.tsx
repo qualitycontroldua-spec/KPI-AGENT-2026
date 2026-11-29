@@ -10,6 +10,7 @@ import {
 import { DIVISION_THEMES, MODULE_THEMES } from '../../data/moduleThemes';
 import { DashboardTextConfig } from '../../data/dashboardTextConfig';
 import { TudinTusifDataset } from '../../services/tudinTusifParser';
+import { RekapAbsenDataset } from '../../services/rekapAbsenParser';
 import { EditableText } from '../EditableText';
 import { SubmenuModuleGrid } from '../SubmenuModuleGrid';
 
@@ -19,6 +20,8 @@ interface AttendanceDashboardPageProps {
   onSelectSubmenu: (division: DivisionConfig, item: SubmenuItem) => void;
   onOpenTudinTusif?: () => void;
   tudinDataset?: TudinTusifDataset | null;
+  onOpenRekapAbsen?: () => void;
+  rekapAbsenDataset?: RekapAbsenDataset | null;
   texts: DashboardTextConfig;
   isEditMode: boolean;
   onUpdateModuleTitle: (title: string) => void;
@@ -34,6 +37,8 @@ export function AttendanceDashboardPage({
   onSelectSubmenu,
   onOpenTudinTusif,
   tudinDataset,
+  onOpenRekapAbsen,
+  rekapAbsenDataset,
   texts,
   isEditMode,
   onUpdateModuleTitle,
@@ -61,8 +66,10 @@ export function AttendanceDashboardPage({
   const monthlyCutiCount = filteredEntries.filter(
     ({ item }) =>
       item.cadence === 'Monthly' ||
+      item.cadence === 'Live Absen' ||
       item.cadence === 'Cuti' ||
-      item.kind === 'sisa-cuti'
+      item.kind === 'sisa-cuti' ||
+      item.kind === 'rekap-absen'
   ).length;
 
   const cadenceBars = [
@@ -81,7 +88,12 @@ export function AttendanceDashboardPage({
     },
     {
       label: 'Rekap Absen Bulanan QC2',
-      count: filteredEntries.filter(({ item }) => item.cadence === 'Monthly').length,
+      count: filteredEntries.filter(
+        ({ item }) =>
+          item.cadence === 'Monthly' ||
+          item.cadence === 'Live Absen' ||
+          item.kind === 'rekap-absen'
+      ).length,
     },
     {
       label: 'Rekap Sisa Cuti',
@@ -221,6 +233,33 @@ export function AttendanceDashboardPage({
             className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#0f295c] text-white text-xs font-semibold hover:bg-[#173a7d] whitespace-nowrap shrink-0 self-start sm:self-auto"
           >
             <span>Buka Rekap Tudin Tushift</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </section>
+      )}
+
+      {/* Live Rekap Absen QC2 Banner */}
+      {rekapAbsenDataset && onOpenRekapAbsen && (
+        <section className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <span className="text-xs font-semibold text-emerald-700">
+              Live Folder Drive · Rekap Absen QC2 (Jan–Nov 2026)
+            </span>
+            <p className="text-xs text-slate-600 font-mono tabular-nums">
+              Realisasi HK {rekapAbsenDataset.totals.attendanceRatePct}% (
+              {rekapAbsenDataset.totals.hkRealisasi.toLocaleString('id-ID')}/
+              {rekapAbsenDataset.totals.hkRoster.toLocaleString('id-ID')}) ·{' '}
+              {rekapAbsenDataset.totals.totalKetidakhadiran} hr tidak hadir ·{' '}
+              {rekapAbsenDataset.totals.tidakHadirLogCount} log Rekap Tidak Hadir
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={onOpenRekapAbsen}
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800 whitespace-nowrap shrink-0 self-start sm:self-auto"
+          >
+            <span>Buka Rekap Absen &amp; Jadwal REAL</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </section>

@@ -5,10 +5,12 @@ import {
   ArrowRight,
   Award,
   BarChart3,
+  CalendarCheck,
   CalendarClock,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
+  FileCheck2,
   FileSpreadsheet,
   TrendingUp,
   Users,
@@ -30,6 +32,8 @@ import { DivisionKpiDataset } from '../../services/divisionKpiParser';
 import { PnpSheetDataset } from '../../services/pnpSheetParser';
 import { SdmSheetDataset } from '../../services/sdmSheetParser';
 import { TudinTusifDataset } from '../../services/tudinTusifParser';
+import { RekapAbsenDataset } from '../../services/rekapAbsenParser';
+import { CcmDataset } from '../../services/ccmDriveParser';
 import { buildOverviewResume } from '../../utils/overviewResume';
 import { EditableText } from '../EditableText';
 import {
@@ -48,7 +52,9 @@ export type OverviewLiveTarget =
   | 'pnp-list'
   | 'sisa-cuti'
   | 'kelengkapan-sdm'
-  | 'tudin-tushift';
+  | 'tudin-tushift'
+  | 'rekap-absen'
+  | 'ccm-drive';
 
 interface OverviewDashboardPageProps {
   divisionFilter: 'ALL' | DivisionId;
@@ -76,6 +82,8 @@ interface OverviewDashboardPageProps {
   qadKpiDataset: DivisionKpiDataset | null;
   supervisorKpiDataset: DivisionKpiDataset | null;
   tudinDataset?: TudinTusifDataset | null;
+  rekapAbsenDataset?: RekapAbsenDataset | null;
+  ccmDataset?: CcmDataset | null;
   kpiSummary: DashboardSummary;
   loadingLiveSheets?: boolean;
   texts: DashboardTextConfig;
@@ -109,6 +117,8 @@ export function OverviewDashboardPage({
   qadKpiDataset,
   supervisorKpiDataset,
   tudinDataset = null,
+  rekapAbsenDataset = null,
+  ccmDataset = null,
   kpiSummary,
   loadingLiveSheets = false,
   texts,
@@ -134,6 +144,8 @@ export function OverviewDashboardPage({
         qadKpiDataset,
         supervisorKpiDataset,
         tudinDataset,
+        rekapAbsenDataset,
+        ccmDataset,
         kpiSummary,
         divisionFilter,
         selectedPeriod,
@@ -148,6 +160,8 @@ export function OverviewDashboardPage({
       qadKpiDataset,
       supervisorKpiDataset,
       tudinDataset,
+      rekapAbsenDataset,
+      ccmDataset,
       kpiSummary,
       divisionFilter,
       selectedPeriod,
@@ -183,6 +197,16 @@ export function OverviewDashboardPage({
   const maxTudinMonth = Math.max(
     1,
     ...resume.tudin.monthlyBreakdown.map((m) => m.tudinTotal + m.tusiftTotal)
+  );
+  const maxAbsenMonth = Math.max(
+    1,
+    ...resume.absen.monthlyTrend.map((m) => m.totalKetidakhadiran)
+  );
+  const maxCcmMonth = Math.max(
+    1,
+    ...resume.ccm.monthlyTrend.map((m) =>
+      Math.max(m.konselingCount, m.verifikasiCount)
+    )
   );
 
   return (
@@ -267,10 +291,10 @@ export function OverviewDashboardPage({
         </div>
       </section>
 
-      {/* 2. 5 Executive Resume KPI Cards (Clickable to Live Dashboards) */}
+      {/* 2. 6 Executive Resume KPI Cards (Clickable to Live Dashboards) */}
       <section
         aria-label="Ringkasan Metrik Utama QC2"
-        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3.5"
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"
       >
         <button
           type="button"
@@ -388,7 +412,7 @@ export function OverviewDashboardPage({
         <button
           type="button"
           onClick={() => onOpenLiveView('tudin-tushift')}
-          className="group text-left bg-white border border-slate-200 hover:border-rose-300 rounded-xl p-4 transition-all hover:shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:col-span-2 lg:col-span-1"
+          className="group text-left bg-white border border-slate-200 hover:border-rose-300 rounded-xl p-4 transition-all hover:shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
         >
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-medium text-slate-500">
@@ -408,6 +432,33 @@ export function OverviewDashboardPage({
           </p>
           <span className="mt-2.5 inline-flex items-center gap-1 text-[11px] font-semibold text-rose-700 group-hover:translate-x-0.5 transition-transform">
             <span>Lihat Rekap Tudin Tusift</span>
+            <ArrowRight className="h-3 w-3" aria-hidden="true" />
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onOpenLiveView('rekap-absen')}
+          className="group text-left bg-white border border-slate-200 hover:border-teal-300 rounded-xl p-4 transition-all hover:shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-slate-500">
+              Rekap Absen QC2
+            </span>
+            <span className="h-8 w-8 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
+              <CalendarCheck className="h-4 w-4" aria-hidden="true" />
+            </span>
+          </div>
+          <p className="mt-2.5 text-2xl font-bold font-mono tabular-nums text-slate-900">
+            {resume.absen.available ? `${resume.absen.attendanceRatePct}%` : '—'}
+          </p>
+          <p className="mt-1.5 text-xs text-slate-600 font-mono tabular-nums leading-snug">
+            {resume.absen.available
+              ? `HK ${resume.absen.hkRealisasi.toLocaleString('id-ID')}/${resume.absen.hkRoster.toLocaleString('id-ID')} · ${resume.absen.totalKetidakhadiran} hr tidak hadir`
+              : 'Menunggu data Drive Jan–Nov'}
+          </p>
+          <span className="mt-2.5 inline-flex items-center gap-1 text-[11px] font-semibold text-teal-700 group-hover:translate-x-0.5 transition-transform">
+            <span>Lihat Absen &amp; Jadwal REAL</span>
             <ArrowRight className="h-3 w-3" aria-hidden="true" />
           </span>
         </button>
@@ -1179,6 +1230,337 @@ export function OverviewDashboardPage({
               <span>Buka Dashboard Rekap Tudin &amp; Tusift</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
+          </div>
+        </div>
+      </section>
+
+      {/* 5C. Section: Resume Rekap Absensi & Kehadiran QC2 */}
+      <section className="space-y-3.5">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="h-1.5 w-6 rounded-full bg-teal-600 shrink-0" />
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 truncate">
+              Resume Rekap Absensi &amp; Kehadiran QC2
+            </h3>
+          </div>
+          <button
+            type="button"
+            onClick={() => onOpenLiveView('rekap-absen')}
+            className="text-xs font-semibold text-teal-700 hover:underline whitespace-nowrap shrink-0"
+          >
+            Detail Rekap Absen &amp; Jadwal REAL →
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          {/* Left: Monthly Attendance Rate % & Stacked Ketidakhadiran Diagram */}
+          <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between gap-4">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h4 className="text-sm font-semibold text-slate-900">
+                  Grafik Kehadiran HK &amp; Ketidakhadiran Bulanan ({resume.absen.monthsCount || 11} Bulan)
+                </h4>
+                <p className="text-xs text-slate-500 mt-0.5 font-mono tabular-nums">
+                  {resume.absen.available
+                    ? `Realisasi HK ${resume.absen.attendanceRatePct}% (${resume.absen.hkRealisasi.toLocaleString('id-ID')}/${resume.absen.hkRoster.toLocaleString('id-ID')}) · Produktivitas ${resume.absen.productivityRatePct}%`
+                    : 'Menunggu sinkronisasi 11 file folder Google Drive Rekap Absen...'}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-600 shrink-0">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-xs bg-indigo-600" />
+                  Cuti
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-xs bg-amber-500" />
+                  CTF
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-xs bg-pink-600" />
+                  CM
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-xs bg-rose-600" />
+                  CDK/OP/CIK
+                </span>
+              </div>
+            </div>
+
+            {resume.absen.monthlyTrend.length > 0 ? (
+              <div className="space-y-2.5">
+                {resume.absen.monthlyTrend.map((m) => {
+                  const cutiW = Math.round((m.cuti / maxAbsenMonth) * 100);
+                  const ctfW = Math.round((m.ctf / maxAbsenMonth) * 100);
+                  const cmW = Math.round((m.cm / maxAbsenMonth) * 100);
+                  const otherAbs = m.cudak + m.opname + m.cik + m.alpha;
+                  const otherW = Math.round((otherAbs / maxAbsenMonth) * 100);
+
+                  return (
+                    <div key={m.month} className="space-y-1">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span className="font-medium text-slate-800">
+                          {m.shortLabel}{' '}
+                          <span className="font-mono tabular-nums text-[11px] text-teal-700 font-semibold">
+                            · {m.attendanceRatePct}% HK
+                          </span>
+                        </span>
+                        <span className="font-mono tabular-nums text-[11px] text-slate-600">
+                          {m.totalKetidakhadiran} hr (CT {m.cuti} · CTF {m.ctf} · CM {m.cm} · Lain {otherAbs})
+                        </span>
+                      </div>
+                      <div className="h-2 w-full rounded bg-slate-100 overflow-hidden flex">
+                        {m.cuti > 0 && (
+                          <div
+                            className="h-full bg-indigo-600"
+                            style={{ width: `${Math.max(2, cutiW)}%` }}
+                          />
+                        )}
+                        {m.ctf > 0 && (
+                          <div
+                            className="h-full bg-amber-500"
+                            style={{ width: `${Math.max(2, ctfW)}%` }}
+                          />
+                        )}
+                        {m.cm > 0 && (
+                          <div
+                            className="h-full bg-pink-600"
+                            style={{ width: `${Math.max(2, cmW)}%` }}
+                          />
+                        )}
+                        {otherAbs > 0 && (
+                          <div
+                            className="h-full bg-rose-600"
+                            style={{ width: `${Math.max(2, otherW)}%` }}
+                          />
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="text-xs text-slate-400 py-8 text-center">
+                {resume.absen.available
+                  ? 'Tidak ada data absensi pada periode ini.'
+                  : 'Menunggu sinkronisasi 11 file folder Google Drive Rekap Absen...'}
+              </p>
+            )}
+          </div>
+
+          {/* Right: Interactive Absence Composition Donut + Key Metrics + CTA */}
+          <div className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between gap-4">
+            <div className="space-y-3">
+              <div>
+                <h4 className="text-sm font-semibold text-slate-900">
+                  Diagram Komposisi Ketidakhadiran QC2
+                </h4>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Proporsi Cuti, CTF, CM, Cuti Mendadak, Opname, &amp; Izin Khusus.
+                </p>
+              </div>
+
+              <InteractiveDonutChart
+                slices={resume.absen.absenceSlices}
+                centerValue={resume.absen.totalKetidakhadiran}
+                centerLabel="Hari Absen"
+                emptyText="Menunggu data Rekap Absen QC2..."
+              />
+            </div>
+
+            <div className="space-y-3">
+              <div className="pt-3 border-t border-slate-100 grid grid-cols-3 gap-2 text-center">
+                <div>
+                  <p className="text-[10px] uppercase tracking-wide text-slate-400">
+                    Total WIO
+                  </p>
+                  <p className="text-xs font-bold font-mono tabular-nums text-slate-900">
+                    {resume.absen.wio.toLocaleString('id-ID')} hr
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[10px] uppercase tracking-wide text-slate-400">
+                    Shift Allowance
+                  </p>
+                  <p className="text-xs font-bold font-mono tabular-nums text-teal-700">
+                    {resume.absen.shiftAllowance.toLocaleString('id-ID')}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[10px] uppercase tracking-wide text-slate-400">
+                    Log Tidak Hadir
+                  </p>
+                  <p className="text-xs font-bold font-mono tabular-nums text-amber-700">
+                    {resume.absen.tidakHadirLogCount} entri
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => onOpenLiveView('rekap-absen')}
+                className="w-full h-9 px-3.5 rounded-lg bg-teal-700 text-white hover:bg-teal-800 text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+              >
+                <span>Buka Dashboard Rekap Absen &amp; Jadwal REAL</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5D. Section: Resume CCM (Konseling & Verifikasi PDF QC2) */}
+      <section className="space-y-3.5">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="h-1.5 w-6 rounded-full bg-indigo-600 shrink-0" />
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 truncate">
+              Resume CCM — Arsip Konseling &amp; Verifikasi PDF QC2
+            </h3>
+          </div>
+          <button
+            type="button"
+            onClick={() => onOpenLiveView('ccm-drive')}
+            className="text-xs font-semibold text-indigo-700 hover:underline whitespace-nowrap shrink-0"
+          >
+            Detail CCM &amp; Preview PDF →
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          {/* Left: Monthly Konseling vs Verifikasi PDF Bar Chart */}
+          <div className="lg:col-span-7 min-w-0 bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h4 className="text-sm font-semibold text-slate-900">
+                  Grafik Dokumen CCM per Bulan (Konseling vs Verifikasi)
+                </h4>
+                <p className="text-xs text-slate-500 mt-0.5 font-mono tabular-nums">
+                  {resume.ccm.available
+                    ? `${resume.ccm.totalDocuments} file PDF (${resume.ccm.konselingCount} Konseling · ${resume.ccm.verifikasiCount} Verifikasi) · Kelengkapan ${resume.ccm.verificationRatePct}%`
+                    : 'Menunggu sinkronisasi folder Google Drive CCM...'}
+                </p>
+              </div>
+              <div className="flex items-center gap-3 text-[11px] text-slate-600 shrink-0">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-xs bg-indigo-600" />
+                  Konseling
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-xs bg-emerald-600" />
+                  Verifikasi
+                </span>
+              </div>
+            </div>
+
+            {resume.ccm.monthlyTrend.length > 0 ? (
+              <div className="space-y-2.5">
+                {resume.ccm.monthlyTrend.map((m) => {
+                  const kW = Math.round((m.konselingCount / maxCcmMonth) * 100);
+                  const vW = Math.round((m.verifikasiCount / maxCcmMonth) * 100);
+
+                  return (
+                    <div key={m.month} className="space-y-1">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span className="font-medium text-slate-800">
+                          {m.shortLabel}
+                          {m.belumVerifikasiCount > 0 && (
+                            <span className="ml-1.5 text-[11px] font-medium text-amber-700">
+                              · {m.belumVerifikasiCount} belum verif
+                            </span>
+                          )}
+                        </span>
+                        <span className="font-mono tabular-nums text-[11px] text-slate-600">
+                          K: <strong className="text-indigo-700">{m.konselingCount}</strong> · V:{' '}
+                          <strong className="text-emerald-700">{m.verifikasiCount}</strong>
+                        </span>
+                      </div>
+                      <div className="space-y-1">
+                        <div className="h-1.5 w-full rounded bg-slate-100 overflow-hidden">
+                          {m.konselingCount > 0 && (
+                            <div
+                              className="h-full bg-indigo-600 rounded"
+                              style={{ width: `${Math.max(4, kW)}%` }}
+                            />
+                          )}
+                        </div>
+                        <div className="h-1.5 w-full rounded bg-slate-100 overflow-hidden">
+                          {m.verifikasiCount > 0 && (
+                            <div
+                              className="h-full bg-emerald-600 rounded"
+                              style={{ width: `${Math.max(4, vW)}%` }}
+                            />
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="text-xs text-slate-400 py-8 text-center">
+                Tidak ada dokumen CCM pada periode yang dipilih.
+              </p>
+            )}
+          </div>
+
+          {/* Right: CCM Status Donut + Key Metrics + CTA */}
+          <div className="lg:col-span-5 min-w-0 bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between gap-4">
+            <div className="space-y-3">
+              <div>
+                <h4 className="text-sm font-semibold text-slate-900">
+                  Diagram Kelengkapan Verifikasi CCM
+                </h4>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Perbandingan berkas Konseling yang sudah memiliki PDF Verifikasi.
+                </p>
+              </div>
+
+              <InteractiveDonutChart
+                slices={resume.ccm.statusSlices}
+                centerValue={resume.ccm.totalDocuments}
+                centerLabel="File PDF"
+                emptyText="Menunggu data CCM PDF..."
+              />
+            </div>
+
+            <div className="space-y-3">
+              <div className="pt-3 border-t border-slate-100 grid grid-cols-3 gap-2 text-center">
+                <div>
+                  <p className="text-[10px] uppercase tracking-wide text-slate-400">
+                    Total Agent
+                  </p>
+                  <p className="text-xs font-bold font-mono tabular-nums text-slate-900">
+                    {resume.ccm.uniqueAgents} org
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[10px] uppercase tracking-wide text-slate-400">
+                    Terverifikasi
+                  </p>
+                  <p className="text-xs font-bold font-mono tabular-nums text-emerald-700">
+                    {resume.ccm.verificationRatePct}%
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[10px] uppercase tracking-wide text-slate-400">
+                    Belum Verif
+                  </p>
+                  <p className="text-xs font-bold font-mono tabular-nums text-amber-700">
+                    {resume.ccm.belumVerifikasiCount} kasus
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => onOpenLiveView('ccm-drive')}
+                className="w-full h-9 px-3.5 rounded-lg bg-indigo-700 text-white hover:bg-indigo-800 text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+              >
+                <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Buka Dashboard CCM &amp; Preview PDF</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </div>
           </div>
         </div>
       </section>

@@ -21,6 +21,7 @@ export type SubmenuKind =
   | 'kelengkapan-sdm'
   | 'tudin-tushift'
   | 'rekap-absen'
+  | 'ccm-drive'
   | 'kpi-division'
   | 'workspace';
 
@@ -65,7 +66,8 @@ export function isLiveBuiltInSubmenu(item: SubmenuItem): boolean {
     item.kind === 'sisa-cuti' ||
     item.kind === 'kelengkapan-sdm' ||
     item.kind === 'tudin-tushift' ||
-    item.kind === 'rekap-absen'
+    item.kind === 'rekap-absen' ||
+    item.kind === 'ccm-drive'
   );
 }
 
@@ -198,7 +200,7 @@ export const DIVISIONS_CONFIG: DivisionConfig[] = [
       { id: 'sup-kpi-qad', label: 'KPI QAD', kind: 'kpi-qad', module: 'performance', cadence: 'Live KPI', parentGroup: 'support-kpi' },
       { id: 'sup-interval', label: 'Interval', kind: 'workspace', module: 'attendance', cadence: 'Daily' },
       { id: 'sup-report-weekly-monthly', label: 'Report Weekly & Monthly', kind: 'workspace', module: 'reporting', cadence: 'Weekly & Monthly' },
-      { id: 'sup-ccm', label: 'CCM', kind: 'workspace', module: 'divisions', cadence: 'HR' },
+      { id: 'sup-ccm', label: 'CCM', kind: 'ccm-drive', module: 'divisions', cadence: 'Live PDF' },
       { id: 'sup-pnp', label: 'PnP', kind: 'pnp-list', module: 'divisions', cadence: 'Live PNP' },
       { id: 'sup-support-monpros', label: 'Link MonPros 2026', kind: 'workspace', module: 'reporting', cadence: 'MonPros' },
     ],

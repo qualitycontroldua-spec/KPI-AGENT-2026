@@ -40,7 +40,9 @@ export type AppView =
   | 'pnp-list'
   | 'sisa-cuti'
   | 'kelengkapan-sdm'
-  | 'tudin-tushift';
+  | 'tudin-tushift'
+  | 'rekap-absen'
+  | 'ccm-drive';
 
 interface SidebarProps {
   activeView: AppView;
@@ -190,10 +192,12 @@ export function Sidebar({
                 (mod.id === 'performance' && isKpiViewActive) ||
                 (mod.id === 'attendance' &&
                   (activeView === 'sisa-cuti' ||
-                    activeView === 'tudin-tushift')) ||
+                    activeView === 'tudin-tushift' ||
+                    activeView === 'rekap-absen')) ||
                 (mod.id === 'divisions' &&
                   (activeView === 'kelengkapan-sdm' ||
-                    activeView === 'pnp-list'));
+                    activeView === 'pnp-list' ||
+                    activeView === 'ccm-drive'));
               const modTitle = texts.moduleTitles[mod.id] ?? mod.title;
               const isPerformance = mod.id === 'performance';
 

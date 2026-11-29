@@ -5,6 +5,7 @@ import {
   ChevronDown,
   ChevronRight,
   ChevronUp,
+  FileCheck2,
   Users,
 } from 'lucide-react';
 import {
@@ -18,6 +19,7 @@ import {
 } from '../../data/divisionsConfig';
 import { DIVISION_THEMES, MODULE_THEMES } from '../../data/moduleThemes';
 import { DashboardTextConfig } from '../../data/dashboardTextConfig';
+import { CcmDataset } from '../../services/ccmDriveParser';
 import { EditableText } from '../EditableText';
 import { SubmenuModuleGrid } from '../SubmenuModuleGrid';
 
@@ -37,6 +39,8 @@ interface DivisionHrDashboardPageProps {
   onUpdateSubmenuLabel: (submenuId: string, label: string) => void;
   isOwnerVerified: boolean;
   onRequestOpenSheetUrl: (url: string) => void;
+  ccmDataset?: CcmDataset | null;
+  onOpenCcm?: () => void;
 }
 
 export function DivisionHrDashboardPage({
@@ -55,6 +59,8 @@ export function DivisionHrDashboardPage({
   onUpdateSubmenuLabel,
   isOwnerVerified,
   onRequestOpenSheetUrl,
+  ccmDataset = null,
+  onOpenCcm,
 }: DivisionHrDashboardPageProps) {
   const [kpiDropdownOpen, setKpiDropdownOpen] = useState<Record<string, boolean>>({});
 
@@ -490,10 +496,50 @@ export function DivisionHrDashboardPage({
         </div>
       </section>
 
+      {/* Live CCM PDF Drive Highlight Banner */}
+      {onOpenCcm && (
+        <section className="bg-indigo-50/70 border border-indigo-200 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <div className="h-10 w-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+              <FileCheck2 className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <span className="font-semibold text-indigo-800">
+                  Live PDF Drive · Divisi Support
+                </span>
+                <span className="text-indigo-500">·</span>
+                <span className="font-mono tabular-nums text-indigo-700">
+                  {ccmDataset
+                    ? `${ccmDataset.totals.totalDocuments} PDF (${ccmDataset.totals.konselingCount} Konseling · ${ccmDataset.totals.verifikasiCount} Verifikasi)`
+                    : 'Folder Drive Jan–Okt'}
+                </span>
+              </div>
+              <h3 className="text-sm font-bold text-slate-900">
+                CCM QC2 — Arsip Konseling &amp; Verifikasi PDF
+              </h3>
+              <p className="text-xs text-slate-600">
+                {ccmDataset
+                  ? `${ccmDataset.totals.uniqueAgents} agent tercatat · Kelengkapan verifikasi ${ccmDataset.totals.verificationRatePct}% (${ccmDataset.totals.belumVerifikasiCount} kasus belum ada PDF verifikasi).`
+                  : 'Pantau seluruh arsip PDF Konseling & Verifikasi per bulan lengkap dengan preview dokumen.'}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenCcm}
+            className="inline-flex items-center justify-center gap-2 h-9 px-4 rounded-lg bg-indigo-700 text-white text-xs font-semibold hover:bg-indigo-800 transition-colors whitespace-nowrap shrink-0"
+          >
+            <span>Buka Dashboard CCM</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </section>
+      )}
+
       {/* HR & SDM Sub-menu Connectors */}
       <SubmenuModuleGrid
         title="Sub-Menu SDM, HR &amp; Regulasi (PnP / CCM)"
-        subtitle="Kelengkapan Data SDM QC2 sudah terhubung permanen ke Google Sheets; sub-menu lainnya siap ditempel link Google Sheets."
+        subtitle="Kelengkapan Data SDM QC2 & CCM (PDF Drive) sudah terhubung permanen; sub-menu lainnya siap ditempel link Google Sheets."
         entries={filteredHrEntries}
         savedLinks={savedLinks}
         onSelectSubmenu={onSelectSubmenu}

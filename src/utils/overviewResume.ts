@@ -10,6 +10,7 @@ import {
   TudinTusifDataset,
 } from '../services/tudinTusifParser';
 import { RekapAbsenDataset } from '../services/rekapAbsenParser';
+import { CcmDataset } from '../services/ccmDriveParser';
 import { DivisionId } from '../data/divisionsConfig';
 
 export interface OverviewSliceItem {
@@ -74,6 +75,7 @@ export interface OverviewResumeInput {
   supervisorKpiDataset: DivisionKpiDataset | null;
   tudinDataset?: TudinTusifDataset | null;
   rekapAbsenDataset?: RekapAbsenDataset | null;
+  ccmDataset?: CcmDataset | null;
   kpiSummary: DashboardSummary;
   divisionFilter: 'ALL' | DivisionId;
   selectedPeriod: string;
@@ -232,6 +234,37 @@ export interface OverviewResumeResult {
       attendanceRatePct: number;
       totalKetidakhadiran: number;
       shiftAllowance: number;
+    }[];
+  };
+  ccm: {
+    available: boolean;
+    sourceMode: 'live-drive' | 'verified-snapshot';
+    monthsCount: number;
+    totalDocuments: number;
+    konselingCount: number;
+    verifikasiCount: number;
+    uniqueAgents: number;
+    lengkapCount: number;
+    belumVerifikasiCount: number;
+    tanpaKonselingCount: number;
+    repeatAgentsCount: number;
+    verificationRatePct: number;
+    statusSlices: OverviewSliceItem[];
+    monthlyTrend: {
+      month: string;
+      label: string;
+      shortLabel: string;
+      konselingCount: number;
+      verifikasiCount: number;
+      totalDocuments: number;
+      belumVerifikasiCount: number;
+      lengkapCount: number;
+    }[];
+    pendingHighlights: {
+      agentName: string;
+      monthLabel: string;
+      stage: string;
+      status: 'belum-verifikasi' | 'tanpa-konseling';
     }[];
   };
 }
@@ -402,6 +435,7 @@ export function buildOverviewResume(
     supervisorKpiDataset,
     tudinDataset = null,
     rekapAbsenDataset = null,
+    ccmDataset = null,
     kpiSummary,
     selectedPeriod,
     referenceDate = new Date(),
@@ -420,6 +454,7 @@ export function buildOverviewResume(
     Boolean(sdmDataset && sdmDataset.records.length > 0),
     Boolean(tudinDataset && tudinDataset.personSummaries.length > 0),
     Boolean(rekapAbsenDataset && rekapAbsenDataset.personSummaries.length > 0),
+    Boolean(ccmDataset && ccmDataset.documents.length > 0),
   ];
   const connectedSourceCount = connectedSourcesList.filter(Boolean).length;
 
@@ -1142,6 +1177,121 @@ export function buildOverviewResume(
           shiftAllowance: m.shiftAllowance,
         })),
         byTeamLeader,
+      };
+    })(),
+    ccm: (() => {
+      if (!ccmDataset || ccmDataset.documents.length === 0) {
+        return {
+          available: false,
+          sourceMode: 'verified-snapshot' as const,
+          monthsCount: 0,
+          totalDocuments: 0,
+          konselingCount: 0,
+          verifikasiCount: 0,
+          uniqueAgents: 0,
+          lengkapCount: 0,
+          belumVerifikasiCount: 0,
+          tanpaKonselingCount: 0,
+          repeatAgentsCount: 0,
+          verificationRatePct: 0,
+          statusSlices: [],
+          monthlyTrend: [],
+          pendingHighlights: [],
+        };
+      }
+
+      const activeMonthSet = new Set<string>(activeMonths);
+      const filteredMonths = ccmDataset.months.filter((m) =>
+        activeMonthSet.has(m.month)
+      );
+      const filteredCases = ccmDataset.cases.filter((c) =>
+        activeMonthSet.has(c.month)
+      );
+      const filteredDocs = ccmDataset.documents.filter((d) =>
+        activeMonthSet.has(d.month)
+      );
+
+      const konselingCount = filteredDocs.filter(
+        (d) => d.category === 'KONSELING'
+      ).length;
+      const verifikasiCount = filteredDocs.filter(
+        (d) => d.category === 'VERIFIKASI'
+      ).length;
+      const lengkapCount = filteredCases.filter(
+        (c) => c.status === 'lengkap'
+      ).length;
+      const belumVerifikasiCount = filteredCases.filter(
+        (c) => c.status === 'belum-verifikasi'
+      ).length;
+      const tanpaKonselingCount = filteredCases.filter(
+        (c) => c.status === 'tanpa-konseling'
+      ).length;
+      const expectedVerif = lengkapCount + belumVerifikasiCount;
+      const totalCases = filteredCases.length;
+
+      const statusSlices = buildSlices(
+        [
+          {
+            label: 'Lengkap (Konseling + Verifikasi)',
+            count: lengkapCount,
+            sublabel: 'Pasangan PDF lengkap',
+          },
+          {
+            label: 'Belum Verifikasi',
+            count: belumVerifikasiCount,
+            sublabel: 'Ada PDF Konseling, belum ada Verifikasi',
+          },
+          {
+            label: 'Tanpa File Konseling',
+            count: tanpaKonselingCount,
+            sublabel: 'Hanya ada PDF di folder Verifikasi',
+          },
+        ],
+        totalCases,
+        ['#059669', '#d97706', '#2563eb']
+      );
+
+      const uniqueFilteredAgents = new Set(
+        filteredDocs.map((d) => d.agentKey)
+      ).size;
+
+      return {
+        available: true,
+        sourceMode: ccmDataset.sourceMode,
+        monthsCount: filteredMonths.length,
+        totalDocuments: filteredDocs.length,
+        konselingCount,
+        verifikasiCount,
+        uniqueAgents: uniqueFilteredAgents,
+        lengkapCount,
+        belumVerifikasiCount,
+        tanpaKonselingCount,
+        repeatAgentsCount: ccmDataset.totals.repeatAgentsCount,
+        verificationRatePct:
+          expectedVerif > 0
+            ? Math.round((lengkapCount / expectedVerif) * 1000) / 10
+            : verifikasiCount > 0
+              ? 100
+              : 0,
+        statusSlices,
+        monthlyTrend: filteredMonths.map((m) => ({
+          month: m.month,
+          label: m.label,
+          shortLabel: m.shortLabel,
+          konselingCount: m.konselingCount,
+          verifikasiCount: m.verifikasiCount,
+          totalDocuments: m.totalDocuments,
+          belumVerifikasiCount: m.belumVerifikasiCount,
+          lengkapCount: m.lengkapCount,
+        })),
+        pendingHighlights: filteredCases
+          .filter((c) => c.status !== 'lengkap')
+          .map((c) => ({
+            agentName: c.agentName,
+            monthLabel: c.monthLabel,
+            stage: c.stage,
+            status: c.status as 'belum-verifikasi' | 'tanpa-konseling',
+          })),
       };
     })(),
   };

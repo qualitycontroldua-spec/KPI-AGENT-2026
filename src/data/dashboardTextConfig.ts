@@ -96,6 +96,11 @@ export interface DashboardTextConfig {
   absenBreadcrumbName: string;
   absenSectionTitle: string;
   absenSectionSubtitle: string;
+
+  // CCM QC2 Dashboard
+  ccmBreadcrumbName: string;
+  ccmSectionTitle: string;
+  ccmSectionSubtitle: string;
 }
 
 function buildDefaultSubmenuLabels(): Record<string, string> {
@@ -227,6 +232,11 @@ export function createDefaultDashboardTextConfig(): DashboardTextConfig {
     absenSectionTitle: 'Rekap Absensi & Jadwal Kehadiran QC2 (Januari – November 2026)',
     absenSectionSubtitle:
       'Ringkasan kehadiran bulanan, jadwal harian tanggal 1 hingga akhir bulan (REAL), serta log Rekap Tidak Hadir seluruh personel QC2.',
+
+    ccmBreadcrumbName: 'CCM QC2 (PDF)',
+    ccmSectionTitle: 'CCM QC2 — Arsip Konseling & Verifikasi PDF (2026)',
+    ccmSectionSubtitle:
+      'Monitoring berkas Coaching, Counseling & Mentoring (Konseling & Verifikasi) per bulan dari folder Google Drive CCM QC2 lengkap dengan preview PDF.',
   };
 }
 
@@ -491,6 +501,16 @@ export function mergeDashboardTextConfig(
     absenSectionSubtitle: pickString(
       raw.absenSectionSubtitle,
       defaults.absenSectionSubtitle
+    ),
+
+    ccmBreadcrumbName: pickString(
+      raw.ccmBreadcrumbName,
+      defaults.ccmBreadcrumbName
+    ),
+    ccmSectionTitle: pickString(raw.ccmSectionTitle, defaults.ccmSectionTitle),
+    ccmSectionSubtitle: pickString(
+      raw.ccmSectionSubtitle,
+      defaults.ccmSectionSubtitle
     ),
   };
 }

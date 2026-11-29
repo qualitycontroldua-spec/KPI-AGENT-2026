@@ -15,6 +15,11 @@ import {
   parseAbsenRekapCsv,
   parseRekapTidakHadirCsv,
 } from '../services/rekapAbsenParser';
+import {
+  CCM_VERIFIED_FALLBACK_FILES,
+  CCM_VERIFIED_MONTH_FOLDERS,
+  buildCcmDataset,
+} from '../services/ccmDriveParser';
 
 test('calculateAgeYears parses ISO and slash dates accurately and rejects placeholders', () => {
   const ref = new Date('2026-11-27T00:00:00Z');
@@ -144,6 +149,11 @@ test('buildOverviewResume aggregates SDM gender, age buckets, KPI divisions, PNP
     },
   ]);
 
+  const ccmDataset = buildCcmDataset(
+    CCM_VERIFIED_FALLBACK_FILES,
+    CCM_VERIFIED_MONTH_FOLDERS
+  );
+
   const kpiSummary = buildDashboardSummary(parseKpiCsv(DEFAULT_KPI_CSV).rows);
 
   const resume = buildOverviewResume({
@@ -157,6 +167,7 @@ test('buildOverviewResume aggregates SDM gender, age buckets, KPI divisions, PNP
     supervisorKpiDataset,
     tudinDataset,
     rekapAbsenDataset,
+    ccmDataset,
     kpiSummary,
     divisionFilter: 'ALL',
     selectedPeriod: 'ALL',
@@ -196,4 +207,9 @@ test('buildOverviewResume aggregates SDM gender, age buckets, KPI divisions, PNP
   assert.equal(resume.absen.totalKetidakhadiran, 3);
   assert.equal(resume.absen.tidakHadirLogCount, 1);
   assert.equal(resume.absen.absenceSlices.length, 2);
+  assert.equal(resume.ccm.available, true);
+  assert.equal(resume.ccm.totalDocuments, 69);
+  assert.equal(resume.ccm.konselingCount, 36);
+  assert.equal(resume.ccm.verifikasiCount, 33);
+  assert.equal(resume.ccm.belumVerifikasiCount, 5);
 });

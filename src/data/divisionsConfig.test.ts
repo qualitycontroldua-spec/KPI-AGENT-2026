@@ -131,6 +131,12 @@ test('Support Rekap Absen QC2 routes to live rekap-absen view', () => {
   assert.equal(absen?.item.module, 'attendance');
 });
 
+test('Support CCM routes to live ccm-drive view under divisions module', () => {
+  const ccm = findDivisionAndSubmenu('support', 'sup-ccm');
+  assert.equal(ccm?.item.kind, 'ccm-drive');
+  assert.equal(ccm?.item.module, 'divisions');
+});
+
 test('All submenu IDs are unique across all divisions', () => {
   const ids = DIVISIONS_CONFIG.flatMap((d) => d.items.map((i) => i.id));
   assert.equal(new Set(ids).size, ids.length);

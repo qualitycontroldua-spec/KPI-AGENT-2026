@@ -574,9 +574,13 @@ export function SettingsDashboardPage({
                                 ? 'Terhubung permanen ke Sheet "Resume ALL" & "Detail Cuti Fresh 2026"'
                                 : item.kind === 'tudin-tushift'
                                   ? 'Terhubung permanen ke 11 File Drive (Sheet "Resume" & "Rekap Tudin & Tusift")'
-                                  : item.kind === 'kelengkapan-sdm'
-                                    ? 'Terhubung permanen ke Sheet "FORMAT CREATE NIK" & Tabel Referensi'
-                                    : 'Terhubung permanen ke Sheet "PNP"';
+                                  : item.kind === 'rekap-absen'
+                                    ? 'Terhubung permanen ke 11 File Drive (Sheet "REKAP", "REAL", & "Rekap Tidak Hadir")'
+                                    : item.kind === 'ccm-drive'
+                                      ? 'Terhubung permanen ke Folder Drive CCM (Konseling & Verifikasi PDF)'
+                                      : item.kind === 'kelengkapan-sdm'
+                                        ? 'Terhubung permanen ke Sheet "FORMAT CREATE NIK" & Tabel Referensi'
+                                        : 'Terhubung permanen ke Sheet "PNP"';
 
                 return (
                   <tr key={item.id} className="hover:bg-slate-50/70">

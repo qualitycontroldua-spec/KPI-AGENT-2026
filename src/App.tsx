@@ -58,6 +58,14 @@ import {
   TudinTusifDataset,
   fetchTudinTusifSheets,
 } from './services/tudinTusifParser';
+import {
+  RekapAbsenDataset,
+  fetchRekapAbsenSheets,
+} from './services/rekapAbsenParser';
+import {
+  CcmDataset,
+  fetchCcmDriveDataset,
+} from './services/ccmDriveParser';
 import { MODULE_THEMES } from './data/moduleThemes';
 import {
   OwnerSession,
@@ -72,6 +80,8 @@ import { KelengkapanSdmDashboardView } from './components/KelengkapanSdmDashboar
 import { PnpDashboardView } from './components/PnpDashboardView';
 import { RekapCutiDashboardView } from './components/RekapCutiDashboardView';
 import { TudinTusifDashboardView } from './components/TudinTusifDashboardView';
+import { RekapAbsenDashboardView } from './components/RekapAbsenDashboardView';
+import { CcmDashboardView } from './components/CcmDashboardView';
 import { GlobalFilterBar } from './components/GlobalFilterBar';
 import { KpiAgentDashboardView } from './components/KpiAgentDashboardView';
 import { OwnerAuthModal } from './components/OwnerAuthModal';
@@ -197,6 +207,19 @@ export default function App() {
   const [tudinLastSyncedAt, setTudinLastSyncedAt] = useState<string | null>(
     null
   );
+
+  const [rekapAbsenDataset, setRekapAbsenDataset] =
+    useState<RekapAbsenDataset | null>(null);
+  const [loadingRekapAbsen, setLoadingRekapAbsen] = useState(false);
+  const [rekapAbsenError, setRekapAbsenError] = useState<string | null>(null);
+  const [rekapAbsenLastSyncedAt, setRekapAbsenLastSyncedAt] = useState<
+    string | null
+  >(null);
+
+  const [ccmDataset, setCcmDataset] = useState<CcmDataset | null>(null);
+  const [loadingCcm, setLoadingCcm] = useState(false);
+  const [ccmError, setCcmError] = useState<string | null>(null);
+  const [ccmLastSyncedAt, setCcmLastSyncedAt] = useState<string | null>(null);
 
   const [activeView, setActiveView] = useState<AppView>('overview');
   const [kpiAgentTab, setKpiAgentTab] = useState<NavTab>('overview');
@@ -808,6 +831,52 @@ export default function App() {
     }
   }, []);
 
+  const loadRekapAbsenSheets = useCallback(async () => {
+    setLoadingRekapAbsen(true);
+    setRekapAbsenError(null);
+    try {
+      const res = await fetchRekapAbsenSheets();
+      setRekapAbsenDataset(res.dataset);
+      setRekapAbsenLastSyncedAt(
+        new Date().toLocaleTimeString('id-ID', {
+          hour: '2-digit',
+          minute: '2-digit',
+        })
+      );
+    } catch (err) {
+      setRekapAbsenError(
+        err instanceof Error
+          ? err.message
+          : 'Gagal memuat data Rekap Absen QC2 dari folder Google Drive.'
+      );
+    } finally {
+      setLoadingRekapAbsen(false);
+    }
+  }, []);
+
+  const loadCcmDrive = useCallback(async (forceRefresh = false) => {
+    setLoadingCcm(true);
+    setCcmError(null);
+    try {
+      const res = await fetchCcmDriveDataset(forceRefresh);
+      setCcmDataset(res.dataset);
+      setCcmLastSyncedAt(
+        new Date().toLocaleTimeString('id-ID', {
+          hour: '2-digit',
+          minute: '2-digit',
+        })
+      );
+    } catch (err) {
+      setCcmError(
+        err instanceof Error
+          ? err.message
+          : 'Gagal memuat data PDF CCM dari folder Google Drive.'
+      );
+    } finally {
+      setLoadingCcm(false);
+    }
+  }, []);
+
   const refreshAllLiveSheets = useCallback(
     (showToast: boolean) => {
       const target = activeInputRef.current;
@@ -821,6 +890,8 @@ export default function App() {
       loadCutiSheets();
       loadSdmSheets();
       loadTudinSheets();
+      loadRekapAbsenSheets();
+      loadCcmDrive(showToast);
     },
     [
       loadFromPublicSheet,
@@ -833,6 +904,8 @@ export default function App() {
       loadCutiSheets,
       loadSdmSheets,
       loadTudinSheets,
+      loadRekapAbsenSheets,
+      loadCcmDrive,
     ]
   );
 
@@ -1043,6 +1116,27 @@ export default function App() {
         setActiveView('tudin-tushift');
         return;
       }
+      if (item.kind === 'rekap-absen') {
+        setActiveLiveOrigin({
+          source: originSource === 'attendance' ? 'attendance' : 'division',
+          divisionId: division.id,
+          submenuId: item.id,
+        });
+        setActiveView('rekap-absen');
+        return;
+      }
+      if (item.kind === 'ccm-drive') {
+        setActiveLiveOrigin({
+          source:
+            originSource === 'divisions-module'
+              ? 'divisions-module'
+              : 'division',
+          divisionId: division.id,
+          submenuId: item.id,
+        });
+        setActiveView('ccm-drive');
+        return;
+      }
       setActiveSubmenu({ divisionId: division.id, submenuId: item.id });
       setActiveView('submenu');
     },
@@ -1085,7 +1179,9 @@ export default function App() {
     activeView === 'pnp-list' ||
     activeView === 'sisa-cuti' ||
     activeView === 'kelengkapan-sdm' ||
-    activeView === 'tudin-tushift';
+    activeView === 'tudin-tushift' ||
+    activeView === 'rekap-absen' ||
+    activeView === 'ccm-drive';
 
   const originDivisionName = activeLiveOrigin.divisionId
     ? texts.divisionNames[activeLiveOrigin.divisionId]
@@ -1111,9 +1207,13 @@ export default function App() {
                       ? texts.sdmBreadcrumbName
                       : activeView === 'tudin-tushift'
                         ? texts.tudinBreadcrumbName
-                        : (activeLiveOrigin.submenuId &&
-                            texts.submenuLabels[activeLiveOrigin.submenuId]) ??
-                          texts.pnpBreadcrumbName;
+                        : activeView === 'rekap-absen'
+                          ? texts.absenBreadcrumbName
+                          : activeView === 'ccm-drive'
+                            ? texts.ccmBreadcrumbName
+                            : (activeLiveOrigin.submenuId &&
+                                texts.submenuLabels[activeLiveOrigin.submenuId]) ??
+                              texts.pnpBreadcrumbName;
 
     if (activeLiveOrigin.source === 'overview') {
       return `01. ${texts.moduleTitles.overview} · Ringkasan Live · ${viewName}`;
@@ -1124,6 +1224,13 @@ export default function App() {
           ? `05. ${texts.moduleTitles.divisions}`
           : originDivisionName ?? `05. ${texts.moduleTitles.divisions}`;
       return `${prefix} · Sheet "FORMAT CREATE NIK" · ${viewName}`;
+    }
+    if (activeView === 'ccm-drive') {
+      const prefix =
+        activeLiveOrigin.source === 'divisions-module'
+          ? `05. ${texts.moduleTitles.divisions}`
+          : originDivisionName ?? `05. ${texts.moduleTitles.divisions}`;
+      return `${prefix} · Folder Drive CCM (Konseling & Verifikasi PDF) · ${viewName}`;
     }
     if (activeView === 'sisa-cuti') {
       const prefix =
@@ -1138,6 +1245,13 @@ export default function App() {
           ? `04. ${texts.moduleTitles.attendance}`
           : originDivisionName ?? `04. ${texts.moduleTitles.attendance}`;
       return `${prefix} · Folder Drive Jan–Nov (Sheet "Resume" & "Rekap Tudin & Tusift") · ${viewName}`;
+    }
+    if (activeView === 'rekap-absen') {
+      const prefix =
+        activeLiveOrigin.source === 'attendance'
+          ? `04. ${texts.moduleTitles.attendance}`
+          : originDivisionName ?? `04. ${texts.moduleTitles.attendance}`;
+      return `${prefix} · Folder Drive Jan–Nov (Sheet "REKAP", "REAL", & "Rekap Tidak Hadir") · ${viewName}`;
     }
     if (activeView === 'pnp-list') {
       return `${originDivisionName ?? texts.moduleTitles.divisions} · Sheet "PNP" · ${viewName}`;
@@ -1201,11 +1315,13 @@ export default function App() {
   const breadcrumbPrefix = isLiveSheetView
     ? activeLiveOrigin.source === 'overview'
       ? `01. ${texts.moduleTitles.overview}`
-      : activeView === 'kelengkapan-sdm'
+      : activeView === 'kelengkapan-sdm' || activeView === 'ccm-drive'
         ? activeLiveOrigin.source === 'divisions-module'
           ? `05. ${texts.moduleTitles.divisions}`
           : originDivisionName ?? `05. ${texts.moduleTitles.divisions}`
-        : activeView === 'sisa-cuti' || activeView === 'tudin-tushift'
+        : activeView === 'sisa-cuti' ||
+            activeView === 'tudin-tushift' ||
+            activeView === 'rekap-absen'
           ? activeLiveOrigin.source === 'attendance'
             ? `04. ${texts.moduleTitles.attendance}`
             : originDivisionName ?? `04. ${texts.moduleTitles.attendance}`
@@ -1241,21 +1357,25 @@ export default function App() {
                   ? texts.cutiBreadcrumbName
                   : activeView === 'tudin-tushift'
                     ? texts.tudinBreadcrumbName
-                    : activeView === 'kelengkapan-sdm'
-                      ? texts.sdmBreadcrumbName
-                      : activeView === 'pnp-list'
-                        ? (activeLiveOrigin.submenuId &&
-                            texts.submenuLabels[activeLiveOrigin.submenuId]) ??
-                          texts.pnpBreadcrumbName
-                        : activeView === 'submenu' && resolvedSubmenu
-                          ? texts.submenuLabels[resolvedSubmenu.item.id] ??
-                            resolvedSubmenu.item.label
-                          : activeModuleMeta
-                            ? `${activeModuleMeta.code}. ${
-                                texts.moduleTitles[activeModuleMeta.id] ??
-                                activeModuleMeta.title
-                              }`
-                            : texts.hubBreadcrumbTitle;
+                    : activeView === 'rekap-absen'
+                      ? texts.absenBreadcrumbName
+                      : activeView === 'ccm-drive'
+                        ? texts.ccmBreadcrumbName
+                        : activeView === 'kelengkapan-sdm'
+                          ? texts.sdmBreadcrumbName
+                          : activeView === 'pnp-list'
+                            ? (activeLiveOrigin.submenuId &&
+                                texts.submenuLabels[activeLiveOrigin.submenuId]) ??
+                              texts.pnpBreadcrumbName
+                            : activeView === 'submenu' && resolvedSubmenu
+                              ? texts.submenuLabels[resolvedSubmenu.item.id] ??
+                                resolvedSubmenu.item.label
+                              : activeModuleMeta
+                                ? `${activeModuleMeta.code}. ${
+                                    texts.moduleTitles[activeModuleMeta.id] ??
+                                    activeModuleMeta.title
+                                  }`
+                                : texts.hubBreadcrumbTitle;
 
   const activeDivisionId: DivisionId | null =
     isLiveSheetView &&
@@ -1276,9 +1396,13 @@ export default function App() {
     activeView === 'kpi-support' ||
     activeView === 'kpi-qad'
       ? 'performance'
-      : activeView === 'sisa-cuti' || activeView === 'tudin-tushift'
+      : activeView === 'sisa-cuti' ||
+          activeView === 'tudin-tushift' ||
+          activeView === 'rekap-absen'
         ? 'attendance'
-        : activeView === 'pnp-list' || activeView === 'kelengkapan-sdm'
+        : activeView === 'pnp-list' ||
+            activeView === 'kelengkapan-sdm' ||
+            activeView === 'ccm-drive'
           ? 'divisions'
           : activeView === 'submenu'
             ? resolvedSubmenu?.item.module ?? 'divisions'
@@ -1298,7 +1422,9 @@ export default function App() {
     loadingQadKpi ||
     loadingCutiSheet ||
     loadingSdmSheet ||
-    loadingTudinSheet;
+    loadingTudinSheet ||
+    loadingRekapAbsen ||
+    loadingCcm;
 
   return (
     <div className="min-h-screen flex bg-slate-100/75 text-slate-900">
@@ -1497,6 +1623,8 @@ export default function App() {
               qadKpiDataset={qadKpiDataset}
               supervisorKpiDataset={supervisorKpiDataset}
               tudinDataset={tudinDataset}
+              rekapAbsenDataset={rekapAbsenDataset}
+              ccmDataset={ccmDataset}
               kpiSummary={summary}
               loadingLiveSheets={anySheetSyncing}
               texts={texts}
@@ -1775,6 +1903,28 @@ export default function App() {
             />
           )}
 
+          {activeView === 'rekap-absen' && (
+            <RekapAbsenDashboardView
+              dataset={rekapAbsenDataset}
+              loading={loadingRekapAbsen}
+              error={rekapAbsenError}
+              selectedPeriod={filters.period}
+              onSelectMonth={handleSelectMonthFromChart}
+              contextEyebrow={liveContextEyebrow}
+              backLabel={liveBackLabel}
+              onBack={handleLiveBack}
+              onOpenAttendance={() => setActiveView('attendance')}
+              onRefresh={loadRekapAbsenSheets}
+              texts={texts}
+              isEditMode={effectiveEditMode}
+              onUpdateText={handleUpdateText}
+              lastSyncedAt={rekapAbsenLastSyncedAt}
+              isOwnerVerified={Boolean(ownerSession)}
+              onRequireOwner={requestOwnerAction}
+              onRequestOpenSheetUrl={handleRequestOpenSheetUrl}
+            />
+          )}
+
           {activeView === 'kelengkapan-sdm' && (
             <KelengkapanSdmDashboardView
               dataset={sdmDataset}
@@ -1795,6 +1945,28 @@ export default function App() {
             />
           )}
 
+          {activeView === 'ccm-drive' && (
+            <CcmDashboardView
+              dataset={ccmDataset}
+              loading={loadingCcm}
+              error={ccmError}
+              selectedPeriod={filters.period}
+              onSelectMonth={handleSelectMonthFromChart}
+              contextEyebrow={liveContextEyebrow}
+              backLabel={liveBackLabel}
+              onBack={handleLiveBack}
+              onOpenDivisions={() => setActiveView('divisions')}
+              onRefresh={() => loadCcmDrive(true)}
+              texts={texts}
+              isEditMode={effectiveEditMode}
+              onUpdateText={handleUpdateText}
+              lastSyncedAt={ccmLastSyncedAt}
+              isOwnerVerified={Boolean(ownerSession)}
+              onRequireOwner={requestOwnerAction}
+              onRequestOpenSheetUrl={handleRequestOpenSheetUrl}
+            />
+          )}
+
           {activeView === 'attendance' && (
             <AttendanceDashboardPage
               divisionFilter={filters.division}
@@ -1809,6 +1981,15 @@ export default function App() {
                 setActiveView('tudin-tushift');
               }}
               tudinDataset={tudinDataset}
+              onOpenRekapAbsen={() => {
+                setActiveLiveOrigin({
+                  source: 'attendance',
+                  divisionId: 'support',
+                  submenuId: 'sup-rekap-absen',
+                });
+                setActiveView('rekap-absen');
+              }}
+              rekapAbsenDataset={rekapAbsenDataset}
               texts={texts}
               isEditMode={effectiveEditMode}
               onUpdateModuleTitle={(v) =>
@@ -1844,6 +2025,15 @@ export default function App() {
               onUpdateSubmenuLabel={handleUpdateSubmenuLabel}
               isOwnerVerified={Boolean(ownerSession)}
               onRequestOpenSheetUrl={handleRequestOpenSheetUrl}
+              ccmDataset={ccmDataset}
+              onOpenCcm={() => {
+                setActiveLiveOrigin({
+                  source: 'divisions-module',
+                  divisionId: 'support',
+                  submenuId: 'sup-ccm',
+                });
+                setActiveView('ccm-drive');
+              }}
             />
           )}
 

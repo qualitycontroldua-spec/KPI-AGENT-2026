@@ -117,7 +117,7 @@ export function InteractiveDonutChart({
         </div>
       </div>
 
-      <div className="flex-1 w-full space-y-1.5">
+      <div className="flex-1 min-w-0 w-full space-y-1.5">
         {slices.map((slice, idx) => {
           const isActive = hoveredIdx === idx;
           return (
