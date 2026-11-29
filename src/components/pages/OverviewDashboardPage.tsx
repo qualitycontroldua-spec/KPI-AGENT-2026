@@ -36,6 +36,7 @@ import { RekapAbsenDataset } from '../../services/rekapAbsenParser';
 import { CcmDataset } from '../../services/ccmDriveParser';
 import { buildOverviewResume } from '../../utils/overviewResume';
 import { EditableText } from '../EditableText';
+import { AnimatedCard, AnimatedCountUp } from '../DashboardMotion';
 import {
   AgeDistributionColumnChart,
   InteractiveDonutChart,
@@ -208,6 +209,10 @@ export function OverviewDashboardPage({
       Math.max(m.konselingCount, m.verifikasiCount)
     )
   );
+  const overallKpiNumber = Number.parseFloat(resume.kpi.overallAvgDisplay);
+  const overallKpiDecimals = resume.kpi.overallAvgDisplay.includes('.')
+    ? (resume.kpi.overallAvgDisplay.split('.')[1]?.replace('%', '').length ?? 1)
+    : 0;
 
   return (
     <div className="space-y-6">
@@ -296,10 +301,11 @@ export function OverviewDashboardPage({
         aria-label="Ringkasan Metrik Utama QC2"
         className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"
       >
+        <AnimatedCard index={0} hoverLift className="flex">
         <button
           type="button"
           onClick={() => onOpenLiveView('kelengkapan-sdm')}
-          className="group text-left bg-white border border-slate-200 hover:border-blue-300 rounded-xl p-4 transition-all hover:shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+          className="group w-full text-left bg-white border border-slate-200 hover:border-blue-300 rounded-xl p-4 transition-all hover:shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
         >
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-medium text-slate-500">
@@ -310,7 +316,7 @@ export function OverviewDashboardPage({
             </span>
           </div>
           <p className="mt-2.5 text-2xl font-bold font-mono tabular-nums text-slate-900">
-            {resume.sdm.available ? resume.sdm.total : '—'}
+            <AnimatedCountUp value={resume.sdm.available ? resume.sdm.total : null} />
           </p>
           <p className="mt-1.5 text-xs text-slate-600 font-mono tabular-nums leading-snug">
             {resume.sdm.available
@@ -326,11 +332,13 @@ export function OverviewDashboardPage({
             <ArrowRight className="h-3 w-3" aria-hidden="true" />
           </span>
         </button>
+        </AnimatedCard>
 
+        <AnimatedCard index={1} hoverLift className="flex">
         <button
           type="button"
           onClick={() => onNavigateModule('performance')}
-          className="group text-left bg-white border border-slate-200 hover:border-amber-300 rounded-xl p-4 transition-all hover:shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+          className="group w-full text-left bg-white border border-slate-200 hover:border-amber-300 rounded-xl p-4 transition-all hover:shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
         >
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-medium text-slate-500">
@@ -341,7 +349,12 @@ export function OverviewDashboardPage({
             </span>
           </div>
           <p className="mt-2.5 text-2xl font-bold font-mono tabular-nums text-slate-900">
-            {resume.kpi.overallAvgDisplay}
+            <AnimatedCountUp
+              value={Number.isFinite(overallKpiNumber) ? overallKpiNumber : null}
+              decimals={overallKpiDecimals}
+              suffix="%"
+              emptyDisplay={resume.kpi.overallAvgDisplay}
+            />
           </p>
           <p className="mt-1.5 text-xs text-slate-600 font-mono tabular-nums leading-snug">
             SPV {resume.kpi.supervisorAvg !== null ? `${resume.kpi.supervisorAvg}%` : '—'} · TL{' '}
@@ -354,11 +367,13 @@ export function OverviewDashboardPage({
             <ArrowRight className="h-3 w-3" aria-hidden="true" />
           </span>
         </button>
+        </AnimatedCard>
 
+        <AnimatedCard index={2} hoverLift className="flex">
         <button
           type="button"
           onClick={() => onOpenLiveView('pnp-list')}
-          className="group text-left bg-white border border-slate-200 hover:border-emerald-300 rounded-xl p-4 transition-all hover:shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+          className="group w-full text-left bg-white border border-slate-200 hover:border-emerald-300 rounded-xl p-4 transition-all hover:shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
         >
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-medium text-slate-500">
@@ -369,7 +384,11 @@ export function OverviewDashboardPage({
             </span>
           </div>
           <p className="mt-2.5 text-2xl font-bold font-mono tabular-nums text-slate-900">
-            {resume.pnp.avgScore !== null ? `${resume.pnp.avgScore}%` : '—'}
+            <AnimatedCountUp
+              value={resume.pnp.avgScore}
+              decimals={resume.pnp.avgScore !== null && !Number.isInteger(resume.pnp.avgScore) ? 1 : 0}
+              suffix="%"
+            />
           </p>
           <p className="mt-1.5 text-xs text-slate-600 font-mono tabular-nums leading-snug">
             {resume.pnp.available
@@ -381,11 +400,13 @@ export function OverviewDashboardPage({
             <ArrowRight className="h-3 w-3" aria-hidden="true" />
           </span>
         </button>
+        </AnimatedCard>
 
+        <AnimatedCard index={3} hoverLift className="flex">
         <button
           type="button"
           onClick={() => onOpenLiveView('sisa-cuti')}
-          className="group text-left bg-white border border-slate-200 hover:border-indigo-300 rounded-xl p-4 transition-all hover:shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+          className="group w-full text-left bg-white border border-slate-200 hover:border-indigo-300 rounded-xl p-4 transition-all hover:shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
         >
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-medium text-slate-500">
@@ -396,7 +417,10 @@ export function OverviewDashboardPage({
             </span>
           </div>
           <p className="mt-2.5 text-2xl font-bold font-mono tabular-nums text-slate-900">
-            {resume.cuti.available ? `${resume.cuti.totalSisa} hari` : '—'}
+            <AnimatedCountUp
+              value={resume.cuti.available ? resume.cuti.totalSisa : null}
+              suffix=" hari"
+            />
           </p>
           <p className="mt-1.5 text-xs text-slate-600 font-mono tabular-nums leading-snug">
             {resume.cuti.available
@@ -408,11 +432,13 @@ export function OverviewDashboardPage({
             <ArrowRight className="h-3 w-3" aria-hidden="true" />
           </span>
         </button>
+        </AnimatedCard>
 
+        <AnimatedCard index={4} hoverLift className="flex">
         <button
           type="button"
           onClick={() => onOpenLiveView('tudin-tushift')}
-          className="group text-left bg-white border border-slate-200 hover:border-rose-300 rounded-xl p-4 transition-all hover:shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+          className="group w-full text-left bg-white border border-slate-200 hover:border-rose-300 rounded-xl p-4 transition-all hover:shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
         >
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-medium text-slate-500">
@@ -423,7 +449,10 @@ export function OverviewDashboardPage({
             </span>
           </div>
           <p className="mt-2.5 text-2xl font-bold font-mono tabular-nums text-slate-900">
-            {resume.tudin.available ? `${resume.tudin.totalSubmissions} form` : '—'}
+            <AnimatedCountUp
+              value={resume.tudin.available ? resume.tudin.totalSubmissions : null}
+              suffix=" form"
+            />
           </p>
           <p className="mt-1.5 text-xs text-slate-600 font-mono tabular-nums leading-snug">
             {resume.tudin.available
@@ -435,11 +464,13 @@ export function OverviewDashboardPage({
             <ArrowRight className="h-3 w-3" aria-hidden="true" />
           </span>
         </button>
+        </AnimatedCard>
 
+        <AnimatedCard index={5} hoverLift className="flex">
         <button
           type="button"
           onClick={() => onOpenLiveView('rekap-absen')}
-          className="group text-left bg-white border border-slate-200 hover:border-teal-300 rounded-xl p-4 transition-all hover:shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+          className="group w-full text-left bg-white border border-slate-200 hover:border-teal-300 rounded-xl p-4 transition-all hover:shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
         >
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-medium text-slate-500">
@@ -450,7 +481,11 @@ export function OverviewDashboardPage({
             </span>
           </div>
           <p className="mt-2.5 text-2xl font-bold font-mono tabular-nums text-slate-900">
-            {resume.absen.available ? `${resume.absen.attendanceRatePct}%` : '—'}
+            <AnimatedCountUp
+              value={resume.absen.available ? resume.absen.attendanceRatePct : null}
+              decimals={Number.isInteger(resume.absen.attendanceRatePct) ? 0 : 1}
+              suffix="%"
+            />
           </p>
           <p className="mt-1.5 text-xs text-slate-600 font-mono tabular-nums leading-snug">
             {resume.absen.available
@@ -462,6 +497,7 @@ export function OverviewDashboardPage({
             <ArrowRight className="h-3 w-3" aria-hidden="true" />
           </span>
         </button>
+        </AnimatedCard>
       </section>
 
       {/* 3. Section: Demografi & Profil SDM QC2 */}
@@ -1530,7 +1566,7 @@ export function OverviewDashboardPage({
                     Total Agent
                   </p>
                   <p className="text-xs font-bold font-mono tabular-nums text-slate-900">
-                    {resume.ccm.uniqueAgents} org
+                    <AnimatedCountUp value={resume.ccm.uniqueAgents} suffix=" org" />
                   </p>
                 </div>
                 <div>
@@ -1538,7 +1574,11 @@ export function OverviewDashboardPage({
                     Terverifikasi
                   </p>
                   <p className="text-xs font-bold font-mono tabular-nums text-emerald-700">
-                    {resume.ccm.verificationRatePct}%
+                    <AnimatedCountUp
+                      value={resume.ccm.verificationRatePct}
+                      decimals={Number.isInteger(resume.ccm.verificationRatePct) ? 0 : 1}
+                      suffix="%"
+                    />
                   </p>
                 </div>
                 <div>
@@ -1546,7 +1586,7 @@ export function OverviewDashboardPage({
                     Belum Verif
                   </p>
                   <p className="text-xs font-bold font-mono tabular-nums text-amber-700">
-                    {resume.ccm.belumVerifikasiCount} kasus
+                    <AnimatedCountUp value={resume.ccm.belumVerifikasiCount} suffix=" kasus" />
                   </p>
                 </div>
               </div>

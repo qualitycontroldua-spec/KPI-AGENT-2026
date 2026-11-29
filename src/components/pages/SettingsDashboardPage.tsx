@@ -11,6 +11,8 @@ import {
   Settings,
   ShieldCheck,
   Trash2,
+  Zap,
+  ZapOff,
 } from 'lucide-react';
 import {
   ANALYTICS_MODULES,
@@ -33,6 +35,7 @@ import { TUDIN_TUSIF_FOLDER_URL } from '../../services/tudinTusifParser';
 import { GlobalFilterState, SyncCadence } from '../../utils/globalFilterUtils';
 import { maskSpreadsheetUrl } from '../../utils/urlMasking';
 import { EditableText } from '../EditableText';
+import { useAnimationMode } from '../DashboardMotion';
 
 interface SettingsDashboardPageProps {
   savedLinks: Record<string, string>;
@@ -78,6 +81,7 @@ export function SettingsDashboardPage({
   onRequireOwner,
   onRequestOpenSheetUrl,
 }: SettingsDashboardPageProps) {
+  const { animationEnabled, toggleAnimationMode } = useAnimationMode();
   const [search, setSearch] = useState('');
   const [divFilter, setDivFilter] = useState<'ALL' | DivisionId>('ALL');
   const [draftUrls, setDraftUrls] = useState<Record<string, string>>({});
@@ -272,6 +276,38 @@ export function SettingsDashboardPage({
               <option value="5m">Otomatis Setiap 5 Menit</option>
               <option value="24h">Terjadwal Setiap 24 Jam</option>
             </select>
+          </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-3 border-t border-slate-100">
+            <div className="space-y-0.5">
+              <p className="text-xs font-semibold text-slate-800">
+                Mode Animasi &amp; Transisi Halaman
+              </p>
+              <p className="text-[11px] text-slate-500">
+                {animationEnabled
+                  ? 'Aktif: transisi halus antar halaman, loading bar atas, dan hitung angka otomatis menyala.'
+                  : 'Non-Aktif: tampilan klasik tanpa animasi (rollback instan ke perilaku awal).'}
+              </p>
+            </div>
+            <button
+              type="button"
+              aria-pressed={animationEnabled}
+              onClick={toggleAnimationMode}
+              className={`inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
+                animationEnabled
+                  ? 'border-indigo-200 bg-indigo-50 text-indigo-800 hover:bg-indigo-100/80'
+                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              {animationEnabled ? (
+                <Zap className="h-3.5 w-3.5 text-indigo-600" aria-hidden="true" />
+              ) : (
+                <ZapOff className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+              )}
+              <span>
+                {animationEnabled ? 'Mode Animasi: Aktif' : 'Mode Animasi: Non-Aktif'}
+              </span>
+            </button>
           </div>
 
           <div className="pt-3 border-t border-slate-100 space-y-3">

@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { DivisionId } from '../../data/divisionsConfig';
 import {
   AgeBucketItem,
   MonthlyMultiSeriesPoint,
   OverviewSliceItem,
 } from '../../utils/overviewResume';
+import { AnimatedCountUp, useAnimationMode } from '../DashboardMotion';
 
 interface InteractiveDonutChartProps {
   slices: OverviewSliceItem[];
@@ -19,7 +20,21 @@ export function InteractiveDonutChart({
   centerLabel,
   emptyText = 'Menunggu sinkronisasi data sheet...',
 }: InteractiveDonutChartProps) {
+  const { animationEnabled } = useAnimationMode();
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const [sweepReady, setSweepReady] = useState<boolean>(() => !animationEnabled);
+
+  useEffect(() => {
+    if (!animationEnabled) {
+      setSweepReady(true);
+      return;
+    }
+    setSweepReady(false);
+    const raf = window.requestAnimationFrame(() => {
+      setSweepReady(true);
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [animationEnabled, slices.length]);
 
   const totalCount = useMemo(
     () => slices.reduce((sum, s) => sum + s.count, 0),
@@ -78,6 +93,10 @@ export function InteractiveDonutChart({
           {segments.map((seg) => {
             const isActive = hoveredIdx === seg.idx;
             const isDimmed = hoveredIdx !== null && hoveredIdx !== seg.idx;
+            const activeDashArray =
+              !animationEnabled || sweepReady
+                ? seg.dashArray
+                : `0 ${circumference}`;
             return (
               <circle
                 key={seg.label}
@@ -87,12 +106,14 @@ export function InteractiveDonutChart({
                 fill="none"
                 stroke={seg.color}
                 strokeWidth={isActive ? 26 : 22}
-                strokeDasharray={seg.dashArray}
+                strokeDasharray={activeDashArray}
                 strokeDashoffset={seg.dashOffset}
                 strokeLinecap="butt"
                 style={{
                   opacity: isDimmed ? 0.35 : 1,
-                  transition: 'opacity 150ms ease, stroke-width 150ms ease',
+                  transition: animationEnabled
+                    ? 'stroke-dasharray 520ms cubic-bezier(0.16, 1, 0.3, 1), opacity 150ms ease, stroke-width 150ms ease'
+                    : 'none',
                   cursor: 'pointer',
                 }}
                 onMouseEnter={() => setHoveredIdx(seg.idx)}
@@ -104,7 +125,13 @@ export function InteractiveDonutChart({
 
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-4">
           <span className="text-xl font-bold font-mono tabular-nums text-slate-900 leading-none">
-            {activeSlice ? activeSlice.count : centerValue}
+            {activeSlice ? (
+              activeSlice.count
+            ) : typeof centerValue === 'number' ? (
+              <AnimatedCountUp value={centerValue} />
+            ) : (
+              centerValue
+            )}
           </span>
           <span className="mt-1 text-[11px] font-medium text-slate-500 leading-tight max-w-[92px] truncate">
             {activeSlice ? `${activeSlice.pct}%` : centerLabel}
@@ -176,7 +203,21 @@ export function AgeDistributionColumnChart({
   maxAgeYears,
   ageValidCount,
 }: AgeDistributionColumnChartProps) {
+  const { animationEnabled } = useAnimationMode();
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
+  const [barsRevealed, setBarsRevealed] = useState<boolean>(() => !animationEnabled);
+
+  useEffect(() => {
+    if (!animationEnabled) {
+      setBarsRevealed(true);
+      return;
+    }
+    setBarsRevealed(false);
+    const raf = window.requestAnimationFrame(() => {
+      setBarsRevealed(true);
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [animationEnabled, ageValidCount]);
 
   const maxBucketCount = Math.max(1, ...buckets.map((b) => b.count));
 
@@ -262,8 +303,15 @@ export function AgeDistributionColumnChart({
               <div className="h-28 w-full max-w-[38px] rounded-md bg-slate-100 flex flex-col justify-end overflow-hidden border border-slate-200/70">
                 {bucket.count > 0 && (
                   <div
-                    className="w-full flex flex-col justify-end transition-all duration-200"
-                    style={{ height: `${Math.max(10, totalHeightPct)}%` }}
+                    className={`w-full flex flex-col justify-end ${
+                      animationEnabled ? 'transition-all duration-500 ease-out' : ''
+                    }`}
+                    style={{
+                      height:
+                        !animationEnabled || barsRevealed
+                          ? `${Math.max(10, totalHeightPct)}%`
+                          : '0%',
+                    }}
                   >
                     {femaleSharePct > 0 && (
                       <div

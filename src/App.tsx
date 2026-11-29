@@ -7,6 +7,8 @@ import {
   Pencil,
   RefreshCw,
   RotateCcw,
+  Zap,
+  ZapOff,
 } from 'lucide-react';
 import { DEFAULT_KPI_CSV } from './data/defaultKpiCsv';
 import {
@@ -87,6 +89,12 @@ import { KpiAgentDashboardView } from './components/KpiAgentDashboardView';
 import { OwnerAuthModal } from './components/OwnerAuthModal';
 import { AppView, NavTab, Sidebar } from './components/Sidebar';
 import { SubmenuWorkspaceView } from './components/SubmenuWorkspaceView';
+import {
+  AnimatedPageViewport,
+  AnimationModeProvider,
+  TopRouteLoadingBar,
+  useAnimationMode,
+} from './components/DashboardMotion';
 import { openProtectedUrl } from './utils/urlMasking';
 import {
   OverviewDashboardPage,
@@ -139,6 +147,15 @@ function loadSavedTexts(): DashboardTextConfig {
 }
 
 export default function App() {
+  return (
+    <AnimationModeProvider>
+      <AppContent />
+    </AnimationModeProvider>
+  );
+}
+
+function AppContent() {
+  const { animationEnabled, toggleAnimationMode } = useAnimationMode();
   const defaultRows = useMemo(() => parseKpiCsv(DEFAULT_KPI_CSV).rows, []);
   const [rows, setRows] = useState<RawKpiRow[]>(defaultRows);
   const [publicSource, setPublicSource] = useState<PublicSheetSource | null>(null);
@@ -1426,6 +1443,11 @@ export default function App() {
     loadingRekapAbsen ||
     loadingCcm;
 
+  const pageTransitionKey =
+    activeView === 'submenu' && activeSubmenu
+      ? `submenu:${activeSubmenu.divisionId}:${activeSubmenu.submenuId}`
+      : activeView;
+
   return (
     <div className="min-h-screen flex bg-slate-100/75 text-slate-900">
       <Sidebar
@@ -1478,10 +1500,14 @@ export default function App() {
       />
 
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Top Bar Contract: Clean breadcrumb on left + Edit Teks, Overview & Refresh on right */}
+        {/* Top Bar Contract: Clean breadcrumb on left + Edit Teks, Mode Animasi, Overview & Refresh on right */}
         <header
           className={`sticky top-0 z-30 h-16 bg-white/95 backdrop-blur-xs ${activeTheme.topBarBorderClass} px-4 sm:px-6 flex items-center justify-between gap-3 transition-colors`}
         >
+          <TopRouteLoadingBar
+            routeKey={pageTransitionKey}
+            isSyncing={anySheetSyncing}
+          />
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -1549,6 +1575,46 @@ export default function App() {
 
             <button
               type="button"
+              aria-pressed={animationEnabled}
+              aria-label={
+                animationEnabled
+                  ? 'Mode Animasi Aktif, klik untuk nonaktifkan ke tampilan klasik'
+                  : 'Mode Animasi Non-Aktif, klik untuk aktifkan animasi transisi'
+              }
+              title={
+                animationEnabled
+                  ? 'Mode Animasi Aktif (klik untuk kembali ke tampilan klasik tanpa animasi)'
+                  : 'Mode Animasi Non-Aktif (klik untuk mengaktifkan transisi halaman & count-up)'
+              }
+              onClick={() => {
+                const next = toggleAnimationMode();
+                setToastMessage(
+                  next
+                    ? 'Mode Animasi Aktif: transisi halaman & hitung angka diaktifkan.'
+                    : 'Mode Animasi Non-Aktif: tampilan kembali ke versi klasik tanpa animasi.'
+                );
+              }}
+              className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border text-xs font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
+                animationEnabled
+                  ? 'border-indigo-200 bg-indigo-50 text-indigo-800 hover:bg-indigo-100/80'
+                  : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+              }`}
+            >
+              {animationEnabled ? (
+                <Zap className="h-3.5 w-3.5 text-indigo-600" aria-hidden="true" />
+              ) : (
+                <ZapOff className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+              )}
+              <span className="hidden md:inline">
+                {animationEnabled ? 'Mode Animasi: Aktif' : 'Mode Animasi: Non-Aktif'}
+              </span>
+              <span className="md:hidden">
+                {animationEnabled ? 'Animasi' : 'Klasik'}
+              </span>
+            </button>
+
+            <button
+              type="button"
               disabled={anySheetSyncing}
               onClick={() => refreshAllLiveSheets(true)}
               className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
@@ -1604,6 +1670,7 @@ export default function App() {
             />
           )}
 
+          <AnimatedPageViewport pageKey={pageTransitionKey}>
           {activeView === 'overview' && (
             <OverviewDashboardPage
               divisionFilter={filters.division}
@@ -2102,6 +2169,7 @@ export default function App() {
               onRequestOpenSheetUrl={handleRequestOpenSheetUrl}
             />
           )}
+          </AnimatedPageViewport>
         </main>
       </div>
 
