@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   buildUnifiedAgentIndex,
+  extractPublicShiftSchedules,
+  findAgentProfileByIdentity,
   normalizeSearchName,
   normalizeSearchPerner,
   searchUnifiedAgents,
@@ -335,4 +337,103 @@ test('buildUnifiedAgentIndex merges datasets across Name and PERNER', () => {
   assert.equal(searchUnifiedAgents(profiles, 'aprilia').length, 1);
   assert.equal(searchUnifiedAgents(profiles, '', 'tudin-violation').length, 1);
   assert.equal(searchUnifiedAgents(profiles, '', 'incomplete-sdm').length, 0);
+
+  const foundByPerner = findAgentProfileByIdentity(profiles, { perner: '229901' });
+  assert.equal(foundByPerner?.nama, 'Aprilia Maharani');
+  const foundByName = findAgentProfileByIdentity(profiles, { nama: 'APRILIA MAHARANI' });
+  assert.equal(foundByName?.perner, '229901');
+  assert.equal(findAgentProfileByIdentity(profiles, { perner: '999999' }), null);
+
+  const schedules = extractPublicShiftSchedules({
+    availableMonths: ['OKTOBER'],
+    monthlySummaries: [],
+    realByMonth: {
+      OKTOBER: {
+        month: 'OKTOBER',
+        daysInMonth: 2,
+        dayHeaders: [
+          { day: 1, dayName: 'Kam' },
+          { day: 2, dayName: 'Jum' },
+        ],
+        rows: [
+          {
+            month: 'OKTOBER',
+            no: 1,
+            personKey: 'name:aprilia maharani',
+            nama: 'Aprilia Maharani',
+            perner: '229901',
+            posisi: 'Agent QC2',
+            dailyCodes: ['P1', 'L'],
+          },
+        ],
+        shiftCodeCounts: { P1: 1, L: 1 },
+        dailyStats: [],
+      },
+    },
+    rekapByMonth: {},
+    personSummaries: [
+      {
+        personKey: 'name:aprilia maharani',
+        no: 1,
+        nama: 'Aprilia Maharani',
+        tl: 'TL Raka',
+        perner: '229901',
+        posisi: 'Agent QC2',
+        monthsActive: 1,
+        hkRoster: 22,
+        hkRealisasi: 21,
+        prodRoster: 22,
+        prodRealisasi: 21,
+        libur: 8,
+        ctf: 0,
+        alpha: 0,
+        cudak: 1,
+        cik: 0,
+        cuti: 1,
+        opname: 0,
+        cm: 0,
+        wio: 2,
+        wfh: 0,
+        rotasi: 0,
+        resign: 0,
+        shiftAllowance: 5,
+        totalKetidakhadiran: 2,
+        attendanceRatePct: 95.5,
+        monthlyRecords: {},
+      },
+    ],
+    tidakHadirRecords: [],
+    tlOptions: ['TL Raka'],
+    posisiOptions: ['Agent QC2'],
+    tidakHadirTypeOptions: [],
+    totals: {
+      totalPersonnel: 1,
+      hkRoster: 22,
+      hkRealisasi: 21,
+      attendanceRatePct: 95.5,
+      prodRoster: 22,
+      prodRealisasi: 21,
+      productivityRatePct: 95.5,
+      libur: 8,
+      ctf: 0,
+      alpha: 0,
+      cudak: 1,
+      cik: 0,
+      cuti: 1,
+      opname: 0,
+      cm: 0,
+      wio: 2,
+      wfh: 0,
+      rotasi: 0,
+      resign: 0,
+      shiftAllowance: 5,
+      totalKetidakhadiran: 2,
+      tidakHadirLogCount: 0,
+    },
+  });
+
+  assert.deepEqual(schedules.availableMonths, ['OKTOBER']);
+  assert.deepEqual(schedules.tlOptions, ['TL Raka']);
+  assert.equal(schedules.byMonth.OKTOBER.rows[0].tl, 'TL Raka');
+  assert.deepEqual(schedules.byMonth.OKTOBER.shiftCodes, ['L', 'P1']);
 });

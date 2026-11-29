@@ -539,3 +539,133 @@ export function searchUnifiedAgents(
 
   return scored.map((item) => item.profile);
 }
+
+export interface AgentRosterScheduleRow {
+  personKey: string;
+  nama: string;
+  perner: string;
+  tl: string;
+  posisi: string;
+  dailyCodes: string[];
+}
+
+export interface PublicShiftScheduleMonth {
+  month: string;
+  daysInMonth: number;
+  dayHeaders: RekapAbsenDayHeader[];
+  rows: AgentRosterScheduleRow[];
+  shiftCodes: string[];
+}
+
+export interface PublicShiftScheduleDirectory {
+  availableMonths: string[];
+  tlOptions: string[];
+  posisiOptions: string[];
+  byMonth: Record<string, PublicShiftScheduleMonth>;
+}
+
+export function findAgentProfileByIdentity(
+  profiles: UnifiedAgentProfile[],
+  identity: { perner?: string; nik?: string; nama?: string }
+): UnifiedAgentProfile | null {
+  const normPerner = normalizeSearchPerner(identity.perner);
+  const normNik = normalizeSearchPerner(identity.nik);
+  const normName = normalizeSearchName(identity.nama);
+
+  if (normPerner) {
+    const byPerner = profiles.find(
+      (p) => p.perner === normPerner || p.nik === normPerner
+    );
+    if (byPerner) return byPerner;
+  }
+
+  if (normNik) {
+    const byNik = profiles.find(
+      (p) => p.nik === normNik || p.perner === normNik
+    );
+    if (byNik) return byNik;
+  }
+
+  if (normName) {
+    const byName = profiles.find((p) => normalizeSearchName(p.nama) === normName);
+    if (byName) return byName;
+  }
+
+  return null;
+}
+
+export function extractPublicShiftSchedules(
+  rekapAbsenDataset: RekapAbsenDataset | null
+): PublicShiftScheduleDirectory {
+  if (!rekapAbsenDataset) {
+    return {
+      availableMonths: [],
+      tlOptions: [],
+      posisiOptions: [],
+      byMonth: {},
+    };
+  }
+
+  const tlByName = new Map<string, string>();
+  const tlByPerner = new Map<string, string>();
+  for (const person of rekapAbsenDataset.personSummaries) {
+    const nk = normalizeSearchName(person.nama);
+    const pk = normalizeSearchPerner(person.perner);
+    if (nk && person.tl) tlByName.set(nk, person.tl);
+    if (pk && person.tl) tlByPerner.set(pk, person.tl);
+  }
+
+  const tlSet = new Set<string>(rekapAbsenDataset.tlOptions);
+  const posisiSet = new Set<string>(rekapAbsenDataset.posisiOptions);
+  const byMonth: Record<string, PublicShiftScheduleMonth> = {};
+
+  for (const month of rekapAbsenDataset.availableMonths) {
+    const realMonth = rekapAbsenDataset.realByMonth[month];
+    if (!realMonth) continue;
+
+    const codeSet = new Set<string>();
+    const rows: AgentRosterScheduleRow[] = realMonth.rows.map((r) => {
+      const nk = normalizeSearchName(r.nama);
+      const pk = normalizeSearchPerner(r.perner);
+      const tl =
+        (pk ? tlByPerner.get(pk) : undefined) ??
+        (nk ? tlByName.get(nk) : undefined) ??
+        '';
+      if (tl) tlSet.add(tl);
+      if (r.posisi) posisiSet.add(r.posisi);
+
+      const cleanCodes = r.dailyCodes.map((code) => {
+        const c = code.trim().toUpperCase();
+        if (c && c !== '-' && c !== '—') codeSet.add(c);
+        return code.trim();
+      });
+
+      return {
+        personKey: r.personKey,
+        nama: r.nama,
+        perner: pk || r.perner.trim(),
+        tl,
+        posisi: r.posisi,
+        dailyCodes: cleanCodes,
+      };
+    });
+
+    byMonth[month] = {
+      month,
+      daysInMonth: realMonth.daysInMonth,
+      dayHeaders: realMonth.dayHeaders,
+      rows,
+      shiftCodes: Array.from(codeSet).sort((a, b) => a.localeCompare(b)),
+    };
+  }
+
+  return {
+    availableMonths: rekapAbsenDataset.availableMonths.filter((m) => Boolean(byMonth[m])),
+    tlOptions: Array.from(tlSet).filter(Boolean).sort((a, b) => a.localeCompare(b)),
+    posisiOptions: Array.from(posisiSet)
+      .filter(Boolean)
+      .sort((a, b) => a.localeCompare(b)),
+    byMonth,
+  };
+}
+

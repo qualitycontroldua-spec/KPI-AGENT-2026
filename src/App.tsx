@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   Check,
   Lock,
+  LogOut,
   Menu,
   Moon,
   Pencil,
@@ -100,7 +101,14 @@ import {
 } from './components/DashboardMotion';
 import { ThemeModeProvider, useThemeMode } from './components/ThemeModeContext';
 import { AgentGlobalSearchModal } from './components/AgentGlobalSearchModal';
-import { buildUnifiedAgentIndex } from './utils/agentGlobalIndex';
+import { AgentSelfServiceView } from './components/AgentSelfServiceView';
+import { PortalLoginGate } from './components/PortalLoginGate';
+import { PortalSession } from './services/portalAuth';
+import {
+  buildUnifiedAgentIndex,
+  extractPublicShiftSchedules,
+  findAgentProfileByIdentity,
+} from './utils/agentGlobalIndex';
 import { openProtectedUrl } from './utils/urlMasking';
 import {
   OverviewDashboardPage,
@@ -291,6 +299,7 @@ function AppContent() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [globalSearchOpen, setGlobalSearchOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [portalSession, setPortalSession] = useState<PortalSession | null>(null);
 
   const activeInputRef = useRef<string>(getInitialSheetInput());
   const lastFetchedAtMsRef = useRef<number>(0);
@@ -325,7 +334,22 @@ function AppContent() {
     ]
   );
 
+  const selfAgentProfile = useMemo(() => {
+    if (!portalSession || portalSession.role !== 'agent') return null;
+    return findAgentProfileByIdentity(unifiedAgentProfiles, {
+      perner: portalSession.agent.perner,
+      nik: portalSession.agent.nik,
+      nama: portalSession.agent.nama,
+    });
+  }, [portalSession, unifiedAgentProfiles]);
+
+  const publicShiftSchedules = useMemo(
+    () => extractPublicShiftSchedules(rekapAbsenDataset),
+    [rekapAbsenDataset]
+  );
+
   useEffect(() => {
+    if (!portalSession || portalSession.role !== 'non-agent') return;
     const handleGlobalShortcut = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -334,7 +358,7 @@ function AppContent() {
     };
     window.addEventListener('keydown', handleGlobalShortcut);
     return () => window.removeEventListener('keydown', handleGlobalShortcut);
-  }, []);
+  }, [portalSession]);
 
   const summary = useMemo(() => buildDashboardSummary(rows), [rows]);
 
@@ -440,6 +464,29 @@ function AppContent() {
     setOwnerSession(null);
     setIsEditMode(false);
     setToastMessage('Mode pemilik dikunci. Tampilan kembali ke read-only.');
+  }, []);
+
+  const handlePortalAuthenticated = useCallback((session: PortalSession) => {
+    if (session.role === 'agent') {
+      clearOwnerSession();
+      setOwnerSession(null);
+      setIsEditMode(false);
+      setGlobalSearchOpen(false);
+      setPortalSession(session);
+      setToastMessage(`Selamat datang, ${session.agent.nama}.`);
+      return;
+    }
+    setPortalSession(session);
+  }, []);
+
+  const handleLogoutPortal = useCallback(() => {
+    clearOwnerSession();
+    setOwnerSession(null);
+    setIsEditMode(false);
+    setGlobalSearchOpen(false);
+    setMobileMenuOpen(false);
+    setPortalSession(null);
+    setToastMessage('Sesi ditutup. Silakan pilih portal masuk.');
   }, []);
 
   const handleChangeOwnerCode = useCallback(
@@ -977,13 +1024,15 @@ function AppContent() {
     ]
   );
 
-  // Initial load from Google Sheets (KPI_AGENT_OVERVIEW, KPI_AGENT_DETAIL, KPI_SUPPORT, KPI_QAD, PNP, Rekap Sisa Cuti)
+  // Initial load from Google Sheets only after portal session is chosen
   useEffect(() => {
+    if (!portalSession) return;
     refreshAllLiveSheets(false);
-  }, [refreshAllLiveSheets]);
+  }, [portalSession, refreshAllLiveSheets]);
 
   // Tab focus auto-refresh + scheduled interval (5m / 24h)
   useEffect(() => {
+    if (!portalSession) return;
     const handleVisibility = () => {
       if (document.visibilityState !== 'visible') return;
       if (Date.now() - lastFetchedAtMsRef.current < 5000) return;
@@ -1009,7 +1058,7 @@ function AppContent() {
       document.removeEventListener('visibilitychange', handleVisibility);
       if (timer !== null) window.clearInterval(timer);
     };
-  }, [refreshAllLiveSheets, filters.syncCadence]);
+  }, [portalSession, refreshAllLiveSheets, filters.syncCadence]);
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -1499,6 +1548,57 @@ function AppContent() {
       ? `submenu:${activeSubmenu.divisionId}:${activeSubmenu.submenuId}`
       : activeView;
 
+  if (!portalSession) {
+    return (
+      <>
+        <PortalLoginGate
+          onAuthenticated={handlePortalAuthenticated}
+          onAuthenticatedOwner={handleVerifyOwner}
+        />
+        {toastMessage && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-lg bg-slate-900 dark:bg-slate-800 dark:border dark:border-slate-700 text-white text-xs font-medium shadow-lg max-w-sm"
+          >
+            {toastMessage}
+          </div>
+        )}
+      </>
+    );
+  }
+
+  if (portalSession.role === 'agent') {
+    return (
+      <>
+        <AgentSelfServiceView
+          token={portalSession.token}
+          agent={portalSession.agent}
+          profile={selfAgentProfile}
+          scheduleDirectory={publicShiftSchedules}
+          isSyncing={anySheetSyncing}
+          lastSyncedAt={
+            rekapAbsenLastSyncedAt ||
+            agentLastSyncedAt ||
+            cutiLastSyncedAt ||
+            sdmLastSyncedAt
+          }
+          onRefresh={() => refreshAllLiveSheets(true)}
+          onLogout={handleLogoutPortal}
+        />
+        {toastMessage && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-lg bg-slate-900 dark:bg-slate-800 dark:border dark:border-slate-700 text-white text-xs font-medium shadow-lg max-w-sm"
+          >
+            {toastMessage}
+          </div>
+        )}
+      </>
+    );
+  }
+
   return (
     <div className="min-h-screen flex text-slate-900 dark:text-slate-100">
       <Sidebar
@@ -1638,7 +1738,7 @@ function AppContent() {
               ) : (
                 <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
               )}
-              <span>{effectiveEditMode ? 'Selesai' : 'Edit Teks'}</span>
+              <span>{effectiveEditMode ? 'Selesai' : <><span className="hidden sm:inline">Edit Teks</span><span className="sm:hidden">Edit</span></>}</span>
             </button>
 
             <button
@@ -1676,7 +1776,7 @@ function AppContent() {
               <span className="hidden md:inline">
                 {animationEnabled ? 'Mode Animasi: Aktif' : 'Mode Animasi: Non-Aktif'}
               </span>
-              <span className="md:hidden">
+              <span className="hidden sm:inline md:hidden">
                 {animationEnabled ? 'Animasi' : 'Klasik'}
               </span>
             </button>
@@ -1716,7 +1816,7 @@ function AppContent() {
               <span className="hidden md:inline">
                 {themeMode === 'dark' ? 'Mode Dark' : 'Mode Light'}
               </span>
-              <span className="md:hidden">
+              <span className="hidden sm:inline md:hidden">
                 {themeMode === 'dark' ? 'Dark' : 'Light'}
               </span>
             </button>
@@ -1725,6 +1825,8 @@ function AppContent() {
               type="button"
               disabled={anySheetSyncing}
               onClick={() => refreshAllLiveSheets(true)}
+              aria-label="Muat Ulang Data Sheet"
+              title="Muat Ulang Data Sheet"
               className="inline-flex items-center gap-1.5 h-8 sm:h-9 px-2 sm:px-3 rounded-lg border border-slate-200/90 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
             >
               <RefreshCw
@@ -1734,6 +1836,17 @@ function AppContent() {
               <span className="hidden sm:inline">
                 {anySheetSyncing ? 'Memuat...' : 'Muat Ulang'}
               </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleLogoutPortal}
+              aria-label="Keluar atau ganti akses portal"
+              title="Keluar / Ganti Akses Portal"
+              className="inline-flex items-center gap-1.5 h-8 sm:h-9 px-2 sm:px-3 rounded-lg border border-slate-200/90 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 dark:hover:bg-rose-500/15 dark:hover:text-rose-200 dark:hover:border-rose-500/40 whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+            >
+              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden xl:inline">Keluar</span>
             </button>
           </div>
         </header>
