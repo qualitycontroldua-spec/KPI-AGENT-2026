@@ -68,9 +68,9 @@ export function KpiAgentDashboardView({
   return (
     <div className="space-y-6">
       {/* Unified KPI Agent Overview Header + Ringkasan / Analisis Parameter Switcher */}
-      <section className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <section className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl p-5 shadow-2xs flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="space-y-1 min-w-0 flex-1">
-          <p className="text-xs font-semibold text-blue-700">{contextEyebrow}</p>
+          <p className="text-xs font-semibold text-blue-700 dark:text-blue-400">{contextEyebrow}</p>
           <div>
             {selectedMonth === 'ALL' ? (
               <EditableText
@@ -78,11 +78,11 @@ export function KpiAgentDashboardView({
                 value={texts.kpiSectionTitle}
                 onChange={(v) => onUpdateText('kpiSectionTitle', v)}
                 isEditing={isEditMode}
-                className="text-xl font-bold tracking-tight text-slate-900"
+                className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100"
                 ariaLabel="Edit judul KPI Agent Overview"
               />
             ) : (
-              <h2 className="text-xl font-bold tracking-tight text-slate-900 flex flex-wrap items-center gap-1.5">
+              <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 flex flex-wrap items-center gap-1.5">
                 <EditableText
                   value={texts.kpiMonthTitlePrefix}
                   onChange={(v) => onUpdateText('kpiMonthTitlePrefix', v)}
@@ -93,7 +93,7 @@ export function KpiAgentDashboardView({
               </h2>
             )}
           </div>
-          <p className="text-xs text-slate-500 font-mono tabular-nums">
+          <p className="text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
             {summary.overallComplianceRate !== null
               ? `${summary.overallComplianceRate}% tingkat kepatuhan (${summary.metRows}/${summary.filledRows} target tercapai)`
               : 'Belum ada data terisi'}{' '}
@@ -106,7 +106,7 @@ export function KpiAgentDashboardView({
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 whitespace-nowrap"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{backLabel}</span>
@@ -115,7 +115,7 @@ export function KpiAgentDashboardView({
           <button
             type="button"
             onClick={onOpenAgentList}
-            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-[#0f295c] text-white text-xs font-medium hover:bg-[#173a7d] whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-[#0f295c] dark:bg-blue-600 text-white text-xs font-medium hover:bg-[#173a7d] dark:hover:bg-blue-500 whitespace-nowrap"
           >
             <span>{texts.agentBreadcrumbName}</span>
           </button>
@@ -125,29 +125,29 @@ export function KpiAgentDashboardView({
               <button
                 type="button"
                 onClick={onOpenKpiSupport}
-                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 whitespace-nowrap"
               >
                 <span>{texts.kpiSupportBreadcrumbName}</span>
               </button>
               <button
                 type="button"
                 onClick={onOpenKpiQad}
-                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 whitespace-nowrap"
               >
                 <span>{texts.kpiQadBreadcrumbName}</span>
               </button>
             </>
           )}
 
-          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg w-fit">
+          <div className="flex items-center gap-1 p-1 bg-slate-100/90 dark:bg-slate-800/80 rounded-lg w-fit">
             {isEditMode ? (
               <>
                 <div
                   onClick={() => onSelectTab('overview')}
                   className={`px-2 py-1 text-xs font-medium rounded-md cursor-pointer ${
                     activeTab === 'overview'
-                      ? 'bg-white text-slate-900 shadow-2xs'
-                      : 'text-slate-600'
+                      ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 shadow-2xs'
+                      : 'text-slate-600 dark:text-slate-400'
                   }`}
                 >
                   <EditableText
@@ -161,8 +161,8 @@ export function KpiAgentDashboardView({
                   onClick={() => onSelectTab('parameters')}
                   className={`px-2 py-1 text-xs font-medium rounded-md cursor-pointer ${
                     activeTab === 'parameters'
-                      ? 'bg-white text-slate-900 shadow-2xs'
-                      : 'text-slate-600'
+                      ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 shadow-2xs'
+                      : 'text-slate-600 dark:text-slate-400'
                   }`}
                 >
                   <EditableText
@@ -180,8 +180,8 @@ export function KpiAgentDashboardView({
                   onClick={() => onSelectTab('overview')}
                   className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                     activeTab === 'overview'
-                      ? 'bg-white text-slate-900 shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 shadow-2xs'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                   }`}
                 >
                   {texts.kpiOverviewTabLabel}
@@ -191,8 +191,8 @@ export function KpiAgentDashboardView({
                   onClick={() => onSelectTab('parameters')}
                   className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                     activeTab === 'parameters'
-                      ? 'bg-white text-slate-900 shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 shadow-2xs'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                   }`}
                 >
                   {texts.kpiParametersTabLabel}

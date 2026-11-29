@@ -222,7 +222,7 @@ export function PerformanceDashboardPage({
               value={texts.moduleTitles.performance}
               onChange={onUpdateModuleTitle}
               isEditing={isEditMode}
-              className="text-xl font-bold tracking-tight text-slate-900"
+              className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100"
               ariaLabel="Edit judul Performance Dashboard"
             />
           </div>
@@ -233,7 +233,7 @@ export function PerformanceDashboardPage({
               value={texts.moduleSubtitles.performance}
               onChange={onUpdateModuleSubtitle}
               isEditing={isEditMode}
-              className="text-xs text-slate-600"
+              className="text-xs text-slate-600 dark:text-slate-300"
               ariaLabel="Edit subjudul Performance Dashboard"
             />
           </div>
@@ -242,56 +242,56 @@ export function PerformanceDashboardPage({
 
       {/* Performance Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white border border-slate-200 rounded-xl p-4 hover:border-amber-300 hover:shadow-sm transition-all">
-          <div className="flex items-center justify-between text-xs text-slate-500">
+        <div className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl p-4 hover:border-amber-300 dark:hover:border-amber-500/50 hover:shadow-sm transition-all shadow-2xs">
+          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
             <span>Total Menu Performance</span>
-            <Layers className="h-4 w-4 text-amber-600" aria-hidden="true" />
+            <Layers className="h-4 w-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
           </div>
-          <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900">
+          <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
             {filteredAllPerf.length}
           </p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             {divisionFilter === 'ALL'
               ? 'Tersebar di 4 divisi QC2'
               : 'Pada divisi terpilih'}
           </p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-4 hover:border-amber-300 hover:shadow-sm transition-all">
-          <div className="flex items-center justify-between text-xs text-slate-500">
+        <div className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl p-4 hover:border-amber-300 dark:hover:border-amber-500/50 hover:shadow-sm transition-all shadow-2xs">
+          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
             <span>KPI &amp; Performance</span>
-            <Target className="h-4 w-4 text-amber-600" aria-hidden="true" />
+            <Target className="h-4 w-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
           </div>
-          <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900">
+          <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
             {kpiEvalCount}
           </p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             Termasuk dropdown {texts.performanceKpiDropdownLabel}
           </p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-4 hover:border-amber-300 hover:shadow-sm transition-all">
-          <div className="flex items-center justify-between text-xs text-slate-500">
+        <div className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl p-4 hover:border-amber-300 dark:hover:border-amber-500/50 hover:shadow-sm transition-all shadow-2xs">
+          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
             <span>Quality &amp; Coaching</span>
-            <Award className="h-4 w-4 text-blue-600" aria-hidden="true" />
+            <Award className="h-4 w-4 text-blue-600 dark:text-blue-400" aria-hidden="true" />
           </div>
-          <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900">
+          <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
             {qualityCount}
           </p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             QMS, Hasil Tapping, SOP, Pembinaan
           </p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-4 hover:border-amber-300 hover:shadow-sm transition-all">
-          <div className="flex items-center justify-between text-xs text-slate-500">
+        <div className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl p-4 hover:border-amber-300 dark:hover:border-amber-500/50 hover:shadow-sm transition-all shadow-2xs">
+          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
             <span>Sheets Terhubung</span>
-            <FileSpreadsheet className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+            <FileSpreadsheet className="h-4 w-4 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
           </div>
-          <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900">
+          <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
             {connectedCount}/{filteredAllPerf.length}
           </p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             {lastSyncedAt ? `Live sync ${lastSyncedAt}` : 'Siap koneksi Google Sheets'}
           </p>
         </div>
@@ -299,10 +299,10 @@ export function PerformanceDashboardPage({
 
       {/* Expandable Performance KPI Dropdown -> separated KPI sheets (no PNP) */}
       {showPerfKpiDropdown && (
-        <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <section className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl overflow-hidden shadow-2xs">
           <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-0.5 min-w-0 flex-1">
-              <p className="text-xs font-medium text-slate-500">
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                 {divisionFilter === 'team-leader'
                   ? `${texts.divisionNames['team-leader']} · KPI Leader & KPI Agent (${dropdownKpiItems.length} Sheet)`
                   : divisionFilter === 'ALL'
@@ -316,16 +316,16 @@ export function PerformanceDashboardPage({
                     value={texts.performanceKpiDropdownLabel}
                     onChange={onUpdatePerformanceKpiLabel}
                     isEditing={true}
-                    className="text-base font-semibold text-slate-900"
+                    className="text-base font-semibold text-slate-900 dark:text-slate-100"
                     ariaLabel="Edit nama dropdown Performance KPI"
                   />
                 ) : (
-                  <h3 className="text-base font-semibold text-slate-900">
+                  <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
                     {texts.performanceKpiDropdownLabel}
                   </h3>
                 )}
               </div>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Klik sub-menu {texts.performanceKpiDropdownLabel} untuk membuka{' '}
                 {dropdownKpiItems
                   .map(
@@ -341,7 +341,7 @@ export function PerformanceDashboardPage({
               type="button"
               onClick={() => setPerfKpiDropdownOpen((prev) => !prev)}
               aria-expanded={perfKpiDropdownOpen}
-              className="inline-flex items-center justify-between gap-2 h-10 px-4 rounded-lg bg-[#0f295c] text-white text-xs font-semibold hover:bg-[#173a7d] transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-between gap-2 h-10 px-4 rounded-lg bg-[#0f295c] dark:bg-blue-600 text-white text-xs font-semibold hover:bg-[#173a7d] dark:hover:bg-blue-500 transition-colors whitespace-nowrap shrink-0"
             >
               <span>
                 {texts.performanceKpiDropdownLabel} ({dropdownKpiItems.length})
@@ -355,21 +355,25 @@ export function PerformanceDashboardPage({
           </div>
 
           {perfKpiDropdownOpen && (
-            <div className="border-t border-slate-200 bg-slate-50/70 px-5 py-3 space-y-2.5">
+            <div className="border-t border-slate-200/80 dark:border-slate-700/60 bg-slate-50/70 dark:bg-slate-800/50 px-5 py-3 space-y-2.5">
               {dropdownKpiItems.map(({ match, sheetTag, desc, primary }) => {
                 const itemLabel =
                   texts.submenuLabels[match.item.id] ?? match.item.label;
                 return (
                   <div
                     key={match.item.id}
-                    className={`rounded-lg border bg-white px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                      primary ? 'border-blue-200' : 'border-slate-200'
+                    className={`rounded-lg border bg-white/85 dark:bg-slate-900/80 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                      primary
+                        ? 'border-blue-200 dark:border-blue-500/40'
+                        : 'border-slate-200 dark:border-slate-700'
                     }`}
                   >
                     <div className="space-y-0.5 min-w-0">
                       <div
                         className={`flex items-center gap-2 text-xs font-medium ${
-                          primary ? 'text-blue-700' : 'text-emerald-700'
+                          primary
+                            ? 'text-blue-700 dark:text-blue-300'
+                            : 'text-emerald-700 dark:text-emerald-400'
                         }`}
                       >
                         {primary ? (
@@ -382,7 +386,7 @@ export function PerformanceDashboardPage({
                           {primary && lastSyncedAt ? ` · ${lastSyncedAt}` : ''}
                         </span>
                       </div>
-                      <div className="text-sm font-semibold text-slate-900">
+                      <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                         {isEditMode ? (
                           <EditableText
                             value={itemLabel}
@@ -396,7 +400,7 @@ export function PerformanceDashboardPage({
                           <span>{itemLabel}</span>
                         )}
                       </div>
-                      <p className="text-xs text-slate-500">{desc}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{desc}</p>
                     </div>
 
                     <button
@@ -405,7 +409,7 @@ export function PerformanceDashboardPage({
                       className={`inline-flex items-center gap-1.5 h-9 px-4 rounded-lg text-white text-xs font-semibold whitespace-nowrap shrink-0 ${
                         primary
                           ? 'bg-blue-600 hover:bg-blue-700'
-                          : 'bg-[#0f295c] hover:bg-[#173a7d]'
+                          : 'bg-[#0f295c] dark:bg-slate-700 hover:bg-[#173a7d] dark:hover:bg-slate-600'
                       }`}
                     >
                       <span>Buka {itemLabel}</span>
@@ -421,20 +425,20 @@ export function PerformanceDashboardPage({
 
       {/* Performance Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
-          <h3 className="text-sm font-semibold text-slate-900">
+        <section className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl p-5 space-y-3 shadow-2xs">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
             Komposisi Sub-Menu Performance &amp; Quality
           </h3>
           <div className="space-y-3">
             {categoryCounts.map((row) => (
               <div key={row.label} className="space-y-1">
                 <div className="flex justify-between text-xs">
-                  <span className="font-medium text-slate-700">{row.label}</span>
-                  <span className="font-mono tabular-nums text-slate-500">
+                  <span className="font-medium text-slate-700 dark:text-slate-200">{row.label}</span>
+                  <span className="font-mono tabular-nums text-slate-500 dark:text-slate-400">
                     {row.count} sub-menu
                   </span>
                 </div>
-                <div className="h-2.5 w-full rounded bg-slate-100 overflow-hidden">
+                <div className="h-2.5 w-full rounded bg-slate-200/70 dark:bg-slate-800 overflow-hidden">
                   <div
                     className={`h-full ${theme.barFillClass} rounded transition-all`}
                     style={{
@@ -447,8 +451,8 @@ export function PerformanceDashboardPage({
           </div>
         </section>
 
-        <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
-          <h3 className="text-sm font-semibold text-slate-900">
+        <section className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl p-5 space-y-3 shadow-2xs">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
             Sebaran Menu Performance per Divisi
           </h3>
           <div className="space-y-3">
@@ -465,14 +469,14 @@ export function PerformanceDashboardPage({
               return (
                 <div key={division.id} className="space-y-1">
                   <div className="flex justify-between text-xs">
-                    <span className="font-medium text-slate-700">
+                    <span className="font-medium text-slate-700 dark:text-slate-200">
                       {texts.divisionNames[division.id] ?? division.name}
                     </span>
-                    <span className="font-mono tabular-nums text-slate-500">
+                    <span className="font-mono tabular-nums text-slate-500 dark:text-slate-400">
                       {items.length} menu · {linked} terhubung
                     </span>
                   </div>
-                  <div className="h-2.5 w-full rounded bg-slate-100 overflow-hidden">
+                  <div className="h-2.5 w-full rounded bg-slate-200/70 dark:bg-slate-800 overflow-hidden">
                     <div
                       className={`h-full ${divTheme.barFillClass} rounded transition-all`}
                       style={{
@@ -490,10 +494,10 @@ export function PerformanceDashboardPage({
       {/* Section Divider */}
       <div className="flex items-center gap-3 pt-1">
         <span className={`h-1.5 w-6 rounded-full ${theme.dividerAccentClass} shrink-0`} />
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 whitespace-nowrap">
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 whitespace-nowrap">
           Sub-Menu Performance &amp; Quality ({gridEntries.length})
         </h3>
-        <div className="h-px flex-1 bg-slate-200" />
+        <div className="h-px flex-1 bg-slate-200/80 dark:bg-slate-700/70" />
       </div>
 
       {/* Other Performance & Quality Sub-menus across 4 divisions */}

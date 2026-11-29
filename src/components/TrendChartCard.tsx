@@ -146,10 +146,10 @@ export function TrendChartCard({
   const inspectedPoint = chartData[inspectedIndex] ?? chartData[0];
 
   return (
-    <section className="bg-white border border-slate-200 rounded-xl p-5">
+    <section className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl p-5 shadow-2xs">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <h2 className="text-base font-semibold text-slate-900 flex flex-wrap items-center gap-1.5">
+          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100 flex flex-wrap items-center gap-1.5">
             <EditableText
               value={texts.kpiTrendTitlePrefix}
               onChange={(v) => onUpdateText('kpiTrendTitlePrefix', v)}
@@ -159,20 +159,20 @@ export function TrendChartCard({
             <span>:</span>
             <span>{activeStatLabel}</span>
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             Target {activeStat.targetDisplay} · Rata-rata terisi{' '}
-            <span className="font-mono tabular-nums text-slate-700 font-medium">
+            <span className="font-mono tabular-nums text-slate-700 dark:text-slate-200 font-medium">
               {activeStat.averageDisplay}
             </span>{' '}
             · Puncak terbaik{' '}
-            <span className="font-mono tabular-nums text-slate-700 font-medium">
+            <span className="font-mono tabular-nums text-slate-700 dark:text-slate-200 font-medium">
               {activeStat.bestMonth ?? '—'}
             </span>
           </p>
         </div>
 
         <div
-          className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-lg"
+          className="flex flex-wrap items-center gap-1 p-1 bg-slate-100/90 dark:bg-slate-800/80 rounded-lg"
           role="tablist"
           aria-label="Pilih parameter grafik tren"
         >
@@ -186,7 +186,7 @@ export function TrendChartCard({
                   key={stat.parameter}
                   onClick={() => onSelectParameter(stat.parameter)}
                   className={`px-2 py-1 text-xs font-medium rounded-md cursor-pointer ${
-                    active ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
+                    active ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 shadow-xs' : 'text-slate-600 dark:text-slate-400'
                   }`}
                 >
                   <EditableText
@@ -209,8 +209,8 @@ export function TrendChartCard({
                 onClick={() => onSelectParameter(stat.parameter)}
                 className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
                   active
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 shadow-xs'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                 }`}
               >
                 {tabLabel}
@@ -222,26 +222,26 @@ export function TrendChartCard({
 
       {/* Live readout bar for hovered / selected month */}
       {inspectedPoint && (
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200/80 text-xs">
-          <div className="flex items-center gap-2 text-slate-700">
-            <span className="font-semibold text-slate-900">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg bg-slate-50/80 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/60 text-xs">
+          <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
+            <span className="font-semibold text-slate-900 dark:text-slate-100">
               {inspectedPoint.bulan}
             </span>
             <span aria-hidden="true">·</span>
             <span>Pencapaian:</span>
-            <span className="font-mono tabular-nums font-semibold text-slate-900">
+            <span className="font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100">
               {inspectedPoint.displayValue}
             </span>
           </div>
           <div className="flex items-center gap-2 font-mono tabular-nums">
-            <span className="text-slate-500">Selisih:</span>
+            <span className="text-slate-500 dark:text-slate-400">Selisih:</span>
             <span
               className={
                 inspectedPoint.status === 'met'
-                  ? 'text-emerald-700 font-medium'
+                  ? 'text-emerald-700 dark:text-emerald-400 font-medium'
                   : inspectedPoint.status === 'missed'
-                    ? 'text-red-700 font-medium'
-                    : 'text-amber-700 font-medium'
+                    ? 'text-red-700 dark:text-red-400 font-medium'
+                    : 'text-amber-700 dark:text-amber-400 font-medium'
               }
             >
               {inspectedPoint.deltaDisplay}
@@ -275,14 +275,14 @@ export function TrendChartCard({
                   y1={y}
                   x2={width - padRight}
                   y2={y}
-                  stroke="#e2e8f0"
+                  className="stroke-slate-200 dark:stroke-slate-700/70"
                   strokeWidth="1"
                 />
                 <text
                   x={padLeft - 10}
                   y={y + 4}
                   textAnchor="end"
-                  className="fill-slate-400 text-[11px] font-mono tabular-nums"
+                  className="fill-slate-400 dark:fill-slate-500 text-[11px] font-mono tabular-nums"
                 >
                   {activeStat.unit === '%'
                     ? `${tickVal.toFixed(1)}%`
@@ -300,7 +300,7 @@ export function TrendChartCard({
             y1={targetY}
             x2={width - padRight}
             y2={targetY}
-            stroke="#0f766e"
+            className="stroke-teal-700 dark:stroke-teal-400"
             strokeWidth="1.5"
             strokeDasharray="5 4"
           />
@@ -310,14 +310,13 @@ export function TrendChartCard({
             width="118"
             height="18"
             rx="4"
-            fill="#f0fdfa"
-            stroke="#99f6e4"
+            className="fill-teal-50 dark:fill-teal-950/90 stroke-teal-200 dark:stroke-teal-700"
           />
           <text
             x={width - padRight - 59}
             y={Math.max(16, targetY - 8)}
             textAnchor="middle"
-            className="fill-teal-800 text-[10px] font-mono font-medium"
+            className="fill-teal-800 dark:fill-teal-300 text-[10px] font-mono font-medium"
           >
             Target: {activeStat.targetDisplay}
           </text>
@@ -368,7 +367,7 @@ export function TrendChartCard({
                     y1={padTop}
                     x2={cx}
                     y2={padTop + plotH}
-                    stroke="#cbd5e1"
+                    className="stroke-slate-300 dark:stroke-slate-600"
                     strokeWidth="1"
                     strokeDasharray="3 3"
                   />
@@ -379,14 +378,13 @@ export function TrendChartCard({
                     cx={cx}
                     cy={cy}
                     r={isInspected || isSelected ? 5.5 : 4}
-                    fill={
+                    className={
                       d.status === 'missed'
-                        ? '#dc2626'
+                        ? 'fill-red-600 stroke-red-600'
                         : isSelected
-                          ? '#1d4ed8'
-                          : '#ffffff'
+                          ? 'fill-blue-700 stroke-blue-600'
+                          : 'fill-white dark:fill-slate-900 stroke-blue-600 dark:stroke-blue-400'
                     }
-                    stroke={d.status === 'missed' ? '#dc2626' : '#2563eb'}
                     strokeWidth="2.25"
                   />
                 ) : (
@@ -394,8 +392,7 @@ export function TrendChartCard({
                     cx={cx}
                     cy={padTop + plotH - 8}
                     r={3.5}
-                    fill="#fef3c7"
-                    stroke="#d97706"
+                    className="fill-amber-100 dark:fill-amber-900/60 stroke-amber-600 dark:stroke-amber-400"
                     strokeWidth="1.5"
                     strokeDasharray="2 1"
                   />
@@ -407,10 +404,10 @@ export function TrendChartCard({
                   textAnchor="middle"
                   className={`text-[11px] font-medium ${
                     isSelected || isInspected
-                      ? 'fill-blue-700 font-semibold'
+                      ? 'fill-blue-700 dark:fill-blue-400 font-semibold'
                       : d.value === null
-                        ? 'fill-slate-400'
-                        : 'fill-slate-600'
+                        ? 'fill-slate-400 dark:fill-slate-500'
+                        : 'fill-slate-600 dark:fill-slate-400'
                   }`}
                 >
                   {d.shortLabel}
@@ -421,21 +418,21 @@ export function TrendChartCard({
         </svg>
       </div>
 
-      <div className="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-4 text-xs text-slate-500">
+      <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
         <span className="inline-flex items-center gap-1.5">
           <span className="h-0.5 w-4 bg-blue-600 inline-block" aria-hidden="true" />
           <span>Capaian aktual</span>
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span
-            className="h-0.5 w-4 border-t-2 border-dashed border-teal-700 inline-block"
+            className="h-0.5 w-4 border-t-2 border-dashed border-teal-700 dark:border-teal-400 inline-block"
             aria-hidden="true"
           />
           <span>Batas target ({activeStat.targetDisplay})</span>
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span
-            className="h-2.5 w-2.5 rounded-full bg-amber-100 border border-amber-600 inline-block"
+            className="h-2.5 w-2.5 rounded-full bg-amber-100 dark:bg-amber-900/60 border border-amber-600 dark:border-amber-400 inline-block"
             aria-hidden="true"
           />
           <span>Bulan belum diisi</span>

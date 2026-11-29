@@ -271,16 +271,16 @@ export function AgentDashboardView({
   return (
     <div className="space-y-6">
       {/* Header Card */}
-      <section className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <section className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl shadow-2xs p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="space-y-1 min-w-0 flex-1">
-          <p className="text-xs font-semibold text-blue-700">{contextEyebrow}</p>
+          <p className="text-xs font-semibold text-blue-700 dark:text-blue-400">{contextEyebrow}</p>
           <div>
             <EditableText
               as="h2"
               value={texts.agentSectionTitle}
               onChange={(v) => onUpdateText('agentSectionTitle', v)}
               isEditing={isEditMode}
-              className="text-xl font-bold tracking-tight text-slate-900"
+              className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100"
               ariaLabel="Edit judul halaman KPI Agent Detail"
             />
           </div>
@@ -291,12 +291,12 @@ export function AgentDashboardView({
               value={texts.agentSectionSubtitle}
               onChange={(v) => onUpdateText('agentSectionSubtitle', v)}
               isEditing={isEditMode}
-              className="text-xs text-slate-500"
+              className="text-xs text-slate-500 dark:text-slate-400"
               ariaLabel="Edit subjudul halaman KPI Agent Detail"
             />
           </div>
           {dataset && (
-            <p className="text-xs text-slate-500 font-mono tabular-nums pt-0.5">
+            <p className="text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums pt-0.5">
               {dataset.agents.length} agent aktif · {dataset.teamLeaders.length}{' '}
               Team Leader · {dataset.availableMonths.length} bulan terisi
               {lastSyncedAt ? ` · Live Google Sheets (${lastSyncedAt})` : ''}
@@ -308,7 +308,7 @@ export function AgentDashboardView({
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200/90 dark:border-slate-700/70 bg-white/80 dark:bg-slate-800/80 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 whitespace-nowrap"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{backLabel}</span>
@@ -317,7 +317,7 @@ export function AgentDashboardView({
           <button
             type="button"
             onClick={onOpenKpiAgent}
-            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-[#0f295c] text-white text-xs font-medium hover:bg-[#173a7d] whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-[#0f295c] dark:bg-blue-600 text-white text-xs font-medium hover:bg-[#173a7d] dark:hover:bg-blue-500 whitespace-nowrap"
           >
             <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{texts.kpiBreadcrumbName}</span>
@@ -328,14 +328,14 @@ export function AgentDashboardView({
               <button
                 type="button"
                 onClick={onOpenKpiSupport}
-                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200/90 dark:border-slate-700/70 bg-white/80 dark:bg-slate-800/80 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 whitespace-nowrap"
               >
                 <span>{texts.kpiSupportBreadcrumbName}</span>
               </button>
               <button
                 type="button"
                 onClick={onOpenKpiQad}
-                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200/90 dark:border-slate-700/70 bg-white/80 dark:bg-slate-800/80 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 whitespace-nowrap"
               >
                 <span>{texts.kpiQadBreadcrumbName}</span>
               </button>
@@ -345,17 +345,17 @@ export function AgentDashboardView({
       </section>
 
       {error && (
-        <div className="bg-white border border-red-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border border-red-200 dark:border-red-500/40 rounded-xl shadow-2xs p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-1">
-            <p className="text-sm font-semibold text-red-700">
+            <p className="text-sm font-semibold text-red-700 dark:text-red-400">
               Gagal memuat sheet &ldquo;KPI_AGENT_DETAIL&rdquo;
             </p>
-            <p className="text-xs text-slate-600">{error}</p>
+            <p className="text-xs text-slate-600 dark:text-slate-300">{error}</p>
           </div>
           <button
             type="button"
             onClick={onRefresh}
-            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 shrink-0"
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-slate-200/90 dark:border-slate-700/70 bg-white/80 dark:bg-slate-800/80 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 shrink-0"
           >
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Coba Lagi</span>
@@ -364,7 +364,7 @@ export function AgentDashboardView({
       )}
 
       {loading && !dataset && (
-        <div className="bg-white border border-slate-200 rounded-xl p-8 text-center text-xs text-slate-500">
+        <div className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl shadow-2xs p-8 text-center text-xs text-slate-500 dark:text-slate-400">
           Memuat data individual AGENT dari Google Spreadsheet...
         </div>
       )}
@@ -373,70 +373,70 @@ export function AgentDashboardView({
         <>
           {/* 4 Summary KPI Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white border border-slate-200 rounded-xl p-4">
-              <div className="flex items-center justify-between text-xs text-slate-500">
+            <div className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl shadow-2xs p-4">
+              <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                 <span>Jumlah Agent</span>
-                <Users className="h-4 w-4 text-blue-600" aria-hidden="true" />
+                <Users className="h-4 w-4 text-blue-600 dark:text-blue-400" aria-hidden="true" />
               </div>
-              <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900">
+              <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
                 {filteredAgents.length}
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 {selectedTl === 'ALL'
                   ? `${dataset.teamLeaders.length} Team Leader aktif`
                   : `TL: ${selectedTl}`}
               </p>
             </div>
 
-            <div className="bg-white border border-slate-200 rounded-xl p-4">
-              <div className="flex items-center justify-between text-xs text-slate-500">
+            <div className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl shadow-2xs p-4">
+              <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                 <span>
                   {isSingleMonth
                     ? `Rata-rata Total ${selectedPeriod}`
                     : 'Rata-rata Hasil YTD'}
                 </span>
-                <TrendingUp className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                <TrendingUp className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
               </div>
-              <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900">
+              <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
                 {summaryMetrics.avgScore !== null
                   ? `${summaryMetrics.avgScore.toFixed(2)}%`
                   : '—'}
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 {isSingleMonth
                   ? 'Skor pencapaian bulan terpilih'
                   : 'Gabungan Indikator A + B'}
               </p>
             </div>
 
-            <div className="bg-white border border-slate-200 rounded-xl p-4">
-              <div className="flex items-center justify-between text-xs text-slate-500">
+            <div className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl shadow-2xs p-4">
+              <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                 <span>
                   {isSingleMonth
                     ? `Avg. Consume (${getShortMonth(selectedPeriod)})`
                     : 'Rata-rata Consume YTD'}
                 </span>
-                <BarChart3 className="h-4 w-4 text-blue-600" aria-hidden="true" />
+                <BarChart3 className="h-4 w-4 text-blue-600 dark:text-blue-400" aria-hidden="true" />
               </div>
-              <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900">
+              <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
                 {summaryMetrics.avgConsume !== null
                   ? `${summaryMetrics.avgConsume.toFixed(1)} / Day`
                   : '—'}
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 Produktivitas rata-rata agent
               </p>
             </div>
 
-            <div className="bg-white border border-slate-200 rounded-xl p-4">
-              <div className="flex items-center justify-between text-xs text-slate-500">
+            <div className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl shadow-2xs p-4">
+              <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                 <span>Top Performer</span>
-                <Award className="h-4 w-4 text-amber-600" aria-hidden="true" />
+                <Award className="h-4 w-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
               </div>
-              <p className="mt-2 text-base font-bold text-slate-900 truncate">
+              <p className="mt-2 text-base font-bold text-slate-900 dark:text-slate-100 truncate">
                 {summaryMetrics.topAgent?.nama ?? '—'}
               </p>
-              <p className="mt-1 text-xs text-slate-500 font-mono tabular-nums truncate">
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums truncate">
                 {summaryMetrics.topAgent
                   ? isSingleMonth
                     ? `${summaryMetrics.topAgent.months[selectedPeriod]?.totalRaw || '—'} · ${summaryMetrics.topAgent.tl}`
@@ -448,13 +448,13 @@ export function AgentDashboardView({
 
           {/* 2-Column Charts: TL Comparison & Top 10 Agent Ranking */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
+            <section className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl shadow-2xs p-5 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <h3 className="text-sm font-semibold text-slate-900">
+                  <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                     Performa Rata-rata per Team Leader (YTD)
                   </h3>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     Klik baris Team Leader untuk memfilter daftar agent di bawah.
                   </p>
                 </div>
@@ -462,7 +462,7 @@ export function AgentDashboardView({
                   <button
                     type="button"
                     onClick={() => setSelectedTl('ALL')}
-                    className="text-xs font-medium text-blue-700 hover:underline whitespace-nowrap"
+                    className="text-xs font-medium text-blue-700 dark:text-blue-400 hover:underline whitespace-nowrap"
                   >
                     Tampilkan Semua
                   </button>
@@ -491,28 +491,28 @@ export function AgentDashboardView({
                         )
                       }
                       className={`w-full text-left space-y-1 p-2 rounded-lg transition-colors ${
-                        isActive ? 'bg-blue-50/80' : 'hover:bg-slate-50'
+                        isActive ? 'bg-blue-50/80 dark:bg-blue-500/15' : 'hover:bg-slate-50/80 dark:hover:bg-slate-800/60'
                       }`}
                     >
                       <div className="flex items-center justify-between text-xs gap-2">
                         <span
                           className={`font-medium truncate ${
-                            isActive ? 'text-blue-700 font-semibold' : 'text-slate-700'
+                            isActive ? 'text-blue-700 dark:text-blue-300 font-semibold' : 'text-slate-700 dark:text-slate-200'
                           }`}
                         >
                           {stat.tl}
                         </span>
-                        <span className="font-mono tabular-nums text-slate-600 shrink-0">
+                        <span className="font-mono tabular-nums text-slate-600 dark:text-slate-400 shrink-0">
                           {stat.avgHasilYtd !== null
                             ? `${stat.avgHasilYtd.toFixed(2)}%`
                             : '—'}{' '}
                           · {stat.agentCount} agent
                         </span>
                       </div>
-                      <div className="h-2 w-full rounded bg-slate-100 overflow-hidden">
+                      <div className="h-2 w-full rounded bg-slate-100 dark:bg-slate-800 overflow-hidden">
                         <div
                           className={`h-full rounded ${
-                            isActive ? 'bg-blue-600' : 'bg-[#0f295c]'
+                            isActive ? 'bg-blue-600 dark:bg-blue-400' : 'bg-[#0f295c] dark:bg-blue-500'
                           }`}
                           style={{ width: `${Math.max(4, pct)}%` }}
                         />
@@ -523,12 +523,12 @@ export function AgentDashboardView({
               </div>
             </section>
 
-            <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
+            <section className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl shadow-2xs p-5 space-y-3">
               <div>
-                <h3 className="text-sm font-semibold text-slate-900">
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                   Top 10 Ranking Agent YTD
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   Klik nama agent untuk melihat rincian bulanan Januari – Desember.
                 </p>
               </div>
@@ -548,22 +548,22 @@ export function AgentDashboardView({
                       key={agent.no}
                       type="button"
                       onClick={() => setSelectedAgentNo(agent.no)}
-                      className="w-full text-left space-y-1 p-1.5 rounded-lg hover:bg-slate-50 transition-colors"
+                      className="w-full text-left space-y-1 p-1.5 rounded-lg hover:bg-slate-50/80 dark:hover:bg-slate-800/60 transition-colors"
                     >
                       <div className="flex items-center justify-between text-xs gap-2">
-                        <span className="font-medium text-slate-800 truncate">
-                          <span className="font-mono tabular-nums text-blue-700 mr-1.5">
+                        <span className="font-medium text-slate-800 dark:text-slate-200 truncate">
+                          <span className="font-mono tabular-nums text-blue-700 dark:text-blue-400 mr-1.5">
                             #{agent.rank}
                           </span>
                           {agent.nama}
                         </span>
-                        <span className="font-mono tabular-nums text-slate-600 shrink-0">
+                        <span className="font-mono tabular-nums text-slate-600 dark:text-slate-400 shrink-0">
                           {agent.hasilYtdRaw}
                         </span>
                       </div>
-                      <div className="h-1.5 w-full rounded bg-slate-100 overflow-hidden">
+                      <div className="h-1.5 w-full rounded bg-slate-100 dark:bg-slate-800 overflow-hidden">
                         <div
-                          className="h-full bg-blue-600 rounded"
+                          className="h-full bg-blue-600 dark:bg-blue-400 rounded"
                           style={{ width: `${Math.max(4, pct)}%` }}
                         />
                       </div>
@@ -576,16 +576,16 @@ export function AgentDashboardView({
 
           {/* Selected Agent Monthly Breakdown Drawer (on click) */}
           {selectedAgent && (
-            <section className="bg-white border border-blue-200 rounded-xl p-5 space-y-4">
+            <section className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border border-blue-200 dark:border-blue-500/40 rounded-xl shadow-2xs p-5 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <p className="text-xs font-semibold text-blue-700">
+                  <p className="text-xs font-semibold text-blue-700 dark:text-blue-400">
                     Detail Performa Bulanan Agent · {selectedAgent.tl}
                   </p>
-                  <h3 className="text-lg font-bold text-slate-900">
+                  <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">
                     {selectedAgent.nama}
                   </h3>
-                  <p className="text-xs text-slate-500 font-mono tabular-nums">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
                     Rank #{selectedAgent.rank ?? '—'} · Hasil YTD{' '}
                     {selectedAgent.hasilYtdRaw || '—'} · Avg. Consume YTD{' '}
                     {selectedAgent.avgConsumeYtdRaw || '—'} · Tenur{' '}
@@ -597,7 +597,7 @@ export function AgentDashboardView({
                 <button
                   type="button"
                   onClick={() => setSelectedAgentNo(null)}
-                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 self-start sm:self-auto"
+                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-slate-200/90 dark:border-slate-700/70 bg-white/80 dark:bg-slate-800/80 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 self-start sm:self-auto"
                 >
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Tutup Detail</span>
@@ -607,7 +607,7 @@ export function AgentDashboardView({
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold text-slate-600">
+                    <tr className="border-b border-slate-200/80 dark:border-slate-700/70 bg-slate-50/80 dark:bg-slate-800/70 text-xs font-semibold text-slate-600 dark:text-slate-300">
                       <th className="py-2 px-3 whitespace-nowrap">Bulan</th>
                       <th className="py-2 px-3 text-right whitespace-nowrap">Kehadiran</th>
                       <th className="py-2 px-3 text-right whitespace-nowrap">Keterlambatan</th>
@@ -617,12 +617,12 @@ export function AgentDashboardView({
                       <th className="py-2 px-3 text-right whitespace-nowrap">Total</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 text-xs">
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 text-xs text-slate-700 dark:text-slate-300">
                     {MONTHS_ORDER.map((bulan) => {
                       const m = selectedAgent.months[bulan];
                       return (
-                        <tr key={bulan} className="hover:bg-slate-50">
-                          <td className="py-2 px-3 font-semibold text-slate-900 whitespace-nowrap">
+                        <tr key={bulan} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50">
+                          <td className="py-2 px-3 font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap">
                             {bulan}
                           </td>
                           <td className="py-2 px-3 text-right font-mono tabular-nums whitespace-nowrap">
@@ -640,7 +640,7 @@ export function AgentDashboardView({
                           <td className="py-2 px-3 text-right font-mono tabular-nums whitespace-nowrap">
                             {m?.pnpRaw || '—'}
                           </td>
-                          <td className="py-2 px-3 text-right font-mono tabular-nums font-semibold text-slate-900 whitespace-nowrap">
+                          <td className="py-2 px-3 text-right font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap">
                             {m?.totalRaw || '—'}
                           </td>
                         </tr>
@@ -653,15 +653,15 @@ export function AgentDashboardView({
           )}
 
           {/* Full Agent Leaderboard & Filterable Table */}
-          <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <section className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl shadow-2xs overflow-hidden">
+            <div className="px-5 py-4 border-b border-slate-200/80 dark:border-slate-700/60 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
               <div>
-                <h3 className="text-base font-semibold text-slate-900">
+                <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
                   {isSingleMonth
                     ? `Pencapaian Agent Bulan ${selectedPeriod} 2026`
                     : 'Daftar & Ranking Seluruh AGENT 2026'}
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   Menampilkan {filteredAgents.length} dari {dataset.agents.length}{' '}
                   agent. Klik baris agent untuk melihat tren 12 bulan.
                 </p>
@@ -670,7 +670,7 @@ export function AgentDashboardView({
               <div className="flex flex-wrap items-center gap-2">
                 <div className="relative">
                   <Search
-                    className="h-3.5 w-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2"
+                    className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2"
                     aria-hidden="true"
                   />
                   <input
@@ -679,7 +679,7 @@ export function AgentDashboardView({
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Cari nama agent atau TL..."
                     aria-label="Cari nama agent atau Team Leader"
-                    className="h-8 pl-8 pr-3 text-xs border border-slate-200 rounded-md bg-slate-50 text-slate-900 focus:outline-none focus:bg-white focus:border-blue-600"
+                    className="h-8 pl-8 pr-3 text-xs border border-slate-200 dark:border-slate-700 rounded-md bg-slate-50/90 dark:bg-slate-800/80 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-blue-600 dark:focus:border-blue-400"
                   />
                 </div>
 
@@ -687,7 +687,7 @@ export function AgentDashboardView({
                   value={selectedTl}
                   onChange={(e) => setSelectedTl(e.target.value)}
                   aria-label="Filter Team Leader"
-                  className="h-8 px-2.5 text-xs font-medium border border-slate-200 rounded-md bg-slate-50 text-slate-700 focus:outline-none focus:border-blue-600"
+                  className="h-8 px-2.5 text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-md bg-slate-50/90 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 focus:outline-none focus:border-blue-600 dark:focus:border-blue-400"
                 >
                   <option value="ALL">Semua Team Leader</option>
                   {dataset.teamLeaders.map((tl) => (
@@ -701,7 +701,7 @@ export function AgentDashboardView({
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as AgentSortKey)}
                   aria-label="Urutkan agent"
-                  className="h-8 px-2.5 text-xs font-medium border border-slate-200 rounded-md bg-slate-50 text-slate-700 focus:outline-none focus:border-blue-600"
+                  className="h-8 px-2.5 text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-md bg-slate-50/90 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 focus:outline-none focus:border-blue-600 dark:focus:border-blue-400"
                 >
                   <option value="rank">Urut: Ranking YTD</option>
                   <option value="hasil">Urut: Nilai Tertinggi</option>
@@ -712,10 +712,10 @@ export function AgentDashboardView({
                 <button
                   type="button"
                   onClick={handleExportCsv}
-                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-slate-200/90 dark:border-slate-700/70 bg-white/80 dark:bg-slate-800/80 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800"
                 >
                   {!isOwnerVerified && (
-                    <Lock className="h-3 w-3 text-slate-400" aria-hidden="true" />
+                    <Lock className="h-3 w-3 text-slate-400 dark:text-slate-500" aria-hidden="true" />
                   )}
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Export CSV</span>
@@ -725,9 +725,9 @@ export function AgentDashboardView({
 
             <div className="overflow-x-auto max-h-[540px]">
               <table className="w-full text-left border-collapse">
-                <thead className="sticky top-0 bg-slate-50 border-b border-slate-200">
+                <thead className="sticky top-0 bg-slate-50/95 dark:bg-slate-800/95 backdrop-blur-sm border-b border-slate-200 dark:border-slate-700">
                   {isSingleMonth ? (
-                    <tr className="text-xs font-semibold text-slate-600">
+                    <tr className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                       <th className="py-2.5 px-4 whitespace-nowrap">Rank</th>
                       <th className="py-2.5 px-4 whitespace-nowrap">Nama Agent</th>
                       <th className="py-2.5 px-4 whitespace-nowrap">Team Leader</th>
@@ -739,7 +739,7 @@ export function AgentDashboardView({
                       <th className="py-2.5 px-4 text-right whitespace-nowrap">Total {getShortMonth(selectedPeriod)}</th>
                     </tr>
                   ) : (
-                    <tr className="text-xs font-semibold text-slate-600">
+                    <tr className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                       <th className="py-2.5 px-4 whitespace-nowrap">Rank</th>
                       <th className="py-2.5 px-4 whitespace-nowrap">Nama Agent</th>
                       <th className="py-2.5 px-4 whitespace-nowrap">Team Leader</th>
@@ -752,7 +752,7 @@ export function AgentDashboardView({
                     </tr>
                   )}
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-xs text-slate-700">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 text-xs text-slate-700 dark:text-slate-300">
                   {filteredAgents.map((agent) => {
                     const isSelected = selectedAgentNo === agent.no;
                     if (isSingleMonth) {
@@ -762,16 +762,16 @@ export function AgentDashboardView({
                           key={agent.no}
                           onClick={() => setSelectedAgentNo(agent.no)}
                           className={`cursor-pointer transition-colors ${
-                            isSelected ? 'bg-blue-50/70' : 'hover:bg-slate-50'
+                            isSelected ? 'bg-blue-50/70 dark:bg-blue-500/15' : 'hover:bg-slate-50/80 dark:hover:bg-slate-800/50'
                           }`}
                         >
-                          <td className="py-2.5 px-4 font-mono tabular-nums font-semibold text-slate-900 whitespace-nowrap">
+                          <td className="py-2.5 px-4 font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap">
                             #{agent.rank ?? agent.no}
                           </td>
-                          <td className="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">
+                          <td className="py-2.5 px-4 font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap">
                             {agent.nama}
                           </td>
-                          <td className="py-2.5 px-4 text-slate-600 whitespace-nowrap">
+                          <td className="py-2.5 px-4 text-slate-600 dark:text-slate-400 whitespace-nowrap">
                             {agent.tl}
                           </td>
                           <td className="py-2.5 px-4 text-right font-mono tabular-nums whitespace-nowrap">
@@ -789,7 +789,7 @@ export function AgentDashboardView({
                           <td className="py-2.5 px-4 text-right font-mono tabular-nums whitespace-nowrap">
                             {m?.pnpRaw || '—'}
                           </td>
-                          <td className="py-2.5 px-4 text-right font-mono tabular-nums font-semibold text-blue-700 whitespace-nowrap">
+                          <td className="py-2.5 px-4 text-right font-mono tabular-nums font-semibold text-blue-700 dark:text-blue-400 whitespace-nowrap">
                             {m?.totalRaw || '—'}
                           </td>
                         </tr>
@@ -801,16 +801,16 @@ export function AgentDashboardView({
                         key={agent.no}
                         onClick={() => setSelectedAgentNo(agent.no)}
                         className={`cursor-pointer transition-colors ${
-                          isSelected ? 'bg-blue-50/70' : 'hover:bg-slate-50'
+                          isSelected ? 'bg-blue-50/70 dark:bg-blue-500/15' : 'hover:bg-slate-50/80 dark:hover:bg-slate-800/50'
                         }`}
                       >
-                        <td className="py-2.5 px-4 font-mono tabular-nums font-semibold text-slate-900 whitespace-nowrap">
+                        <td className="py-2.5 px-4 font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap">
                           #{agent.rank ?? agent.no}
                         </td>
-                        <td className="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">
+                        <td className="py-2.5 px-4 font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap">
                           {agent.nama}
                         </td>
-                        <td className="py-2.5 px-4 text-slate-600 whitespace-nowrap">
+                        <td className="py-2.5 px-4 text-slate-600 dark:text-slate-400 whitespace-nowrap">
                           {agent.tl}
                         </td>
                         <td className="py-2.5 px-4 text-right font-mono tabular-nums whitespace-nowrap">
@@ -822,10 +822,10 @@ export function AgentDashboardView({
                         <td className="py-2.5 px-4 text-right font-mono tabular-nums whitespace-nowrap">
                           {agent.competenceRaw || '—'}
                         </td>
-                        <td className="py-2.5 px-4 text-right font-mono tabular-nums font-semibold text-blue-700 whitespace-nowrap">
+                        <td className="py-2.5 px-4 text-right font-mono tabular-nums font-semibold text-blue-700 dark:text-blue-400 whitespace-nowrap">
                           {agent.hasilYtdRaw || '—'}
                         </td>
-                        <td className="py-2.5 px-4 text-slate-500 whitespace-nowrap">
+                        <td className="py-2.5 px-4 text-slate-500 dark:text-slate-400 whitespace-nowrap">
                           {agent.tenure || '—'}
                         </td>
                         <td className="py-2.5 px-4 text-right font-mono tabular-nums whitespace-nowrap">

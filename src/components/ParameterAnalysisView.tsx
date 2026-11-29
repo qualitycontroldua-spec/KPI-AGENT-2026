@@ -52,7 +52,7 @@ export function ParameterAnalysisView({
   return (
     <div className="space-y-6">
       {/* Parameter selector tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-4 bg-white border border-slate-200 rounded-xl p-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl p-4 shadow-2xs">
         <div className="space-y-1">
           <div>
             <EditableText
@@ -60,11 +60,11 @@ export function ParameterAnalysisView({
               value={texts.kpiParameterTitle}
               onChange={(v) => onUpdateText('kpiParameterTitle', v)}
               isEditing={isEditMode}
-              className="text-base font-semibold text-slate-900"
+              className="text-base font-semibold text-slate-900 dark:text-slate-100"
               ariaLabel="Edit judul Analisis Parameter"
             />
           </div>
-          <p className="text-xs text-slate-500 flex flex-wrap items-center gap-1">
+          <p className="text-xs text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-1">
             <EditableText
               value={texts.kpiParameterSubtitlePrefix}
               onChange={(v) => onUpdateText('kpiParameterSubtitlePrefix', v)}
@@ -76,7 +76,7 @@ export function ParameterAnalysisView({
         </div>
 
         <div
-          className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-lg"
+          className="flex flex-wrap items-center gap-1 p-1 bg-slate-100/90 dark:bg-slate-800/80 rounded-lg"
           role="tablist"
           aria-label="Pilih parameter analisis"
         >
@@ -90,7 +90,7 @@ export function ParameterAnalysisView({
                   key={item.parameter}
                   onClick={() => onSelectParameter(item.parameter)}
                   className={`px-2 py-1 text-xs font-medium rounded-md cursor-pointer ${
-                    active ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
+                    active ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 shadow-xs' : 'text-slate-600 dark:text-slate-400'
                   }`}
                 >
                   <EditableText
@@ -113,8 +113,8 @@ export function ParameterAnalysisView({
                 onClick={() => onSelectParameter(item.parameter)}
                 className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
                   active
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 shadow-xs'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                 }`}
               >
                 {itemLabel}
@@ -126,63 +126,63 @@ export function ParameterAnalysisView({
 
       {/* 4 key summary figures */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white border border-slate-200 rounded-xl p-4">
-          <p className="text-xs font-medium text-slate-500">Rata-rata 2026</p>
-          <p className="mt-1.5 text-2xl font-bold font-mono tabular-nums text-slate-900">
+        <div className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl p-4 shadow-2xs">
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Rata-rata 2026</p>
+          <p className="mt-1.5 text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
             {stat.averageDisplay}
           </p>
-          <p className="mt-1 text-xs text-slate-500 font-mono tabular-nums">
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
             Target {stat.targetDisplay}
           </p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-4">
-          <p className="text-xs font-medium text-slate-500">
+        <div className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl p-4 shadow-2xs">
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
             {stat.comparisonMode === 'min' ? 'Capaian Tertinggi' : 'Catatan Terbaik'}
           </p>
-          <p className="mt-1.5 text-2xl font-bold font-mono tabular-nums text-slate-900">
+          <p className="mt-1.5 text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
             {stat.comparisonMode === 'min'
               ? formatMetricValue(stat.max, stat.unit, stat.unit === '/ Day' ? 0 : 2)
               : formatMetricValue(stat.min, stat.unit, 0)}
           </p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             Bulan:{' '}
-            <span className="font-medium text-slate-700">{stat.bestMonth ?? '—'}</span>
+            <span className="font-medium text-slate-700 dark:text-slate-200">{stat.bestMonth ?? '—'}</span>
           </p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-4">
-          <p className="text-xs font-medium text-slate-500">
+        <div className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl p-4 shadow-2xs">
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
             {stat.comparisonMode === 'min'
               ? 'Capaian Terendah'
               : 'Keterlambatan Tertinggi'}
           </p>
-          <p className="mt-1.5 text-2xl font-bold font-mono tabular-nums text-slate-900">
+          <p className="mt-1.5 text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
             {stat.comparisonMode === 'min'
               ? formatMetricValue(stat.min, stat.unit, stat.unit === '/ Day' ? 0 : 2)
               : formatMetricValue(stat.max, stat.unit, 0)}
           </p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             Bulan:{' '}
-            <span className="font-medium text-slate-700">{stat.lowestMonth ?? '—'}</span>
+            <span className="font-medium text-slate-700 dark:text-slate-200">{stat.lowestMonth ?? '—'}</span>
           </p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-4">
-          <p className="text-xs font-medium text-slate-500">Tingkat Kepatuhan</p>
-          <p className="mt-1.5 text-2xl font-bold font-mono tabular-nums text-slate-900">
+        <div className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl p-4 shadow-2xs">
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Tingkat Kepatuhan</p>
+          <p className="mt-1.5 text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
             {stat.complianceRate !== null ? `${stat.complianceRate}%` : '—'}
           </p>
-          <p className="mt-1 text-xs text-slate-500 font-mono tabular-nums">
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
             {stat.metCount} dari {stat.filledCount} bulan terisi lulus
           </p>
         </div>
       </div>
 
       {/* Horizontal bar comparison table */}
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold text-slate-900 flex flex-wrap items-center gap-1.5">
+      <div className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl shadow-2xs overflow-hidden">
+        <div className="px-5 py-4 border-b border-slate-200/80 dark:border-slate-700/60 flex items-center justify-between gap-2">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 flex flex-wrap items-center gap-1.5">
             <EditableText
               value={texts.kpiParameterComparisonPrefix}
               onChange={(v) => onUpdateText('kpiParameterComparisonPrefix', v)}
@@ -192,12 +192,12 @@ export function ParameterAnalysisView({
             <span>—</span>
             <span>{statLabel}</span>
           </h3>
-          <span className="text-xs text-slate-500 font-mono tabular-nums">
+          <span className="text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
             Garis target: {stat.targetDisplay}
           </span>
         </div>
 
-        <div className="divide-y divide-slate-100">
+        <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
           {rows.map(({ bulan, entry }) => {
             const val = entry?.actualValue ?? null;
             const status = entry?.status ?? 'pending';
@@ -213,14 +213,14 @@ export function ParameterAnalysisView({
             return (
               <div
                 key={bulan}
-                className="px-5 py-3 grid grid-cols-1 md:grid-cols-12 items-center gap-3 hover:bg-slate-50/70"
+                className="px-5 py-3 grid grid-cols-1 md:grid-cols-12 items-center gap-3 hover:bg-slate-50/70 dark:hover:bg-slate-800/40"
               >
-                <div className="md:col-span-2 text-sm font-medium text-slate-900">
+                <div className="md:col-span-2 text-sm font-medium text-slate-900 dark:text-slate-100">
                   {bulan}
                 </div>
 
                 <div className="md:col-span-5">
-                  <div className="relative h-5 w-full rounded bg-slate-100 overflow-hidden">
+                  <div className="relative h-5 w-full rounded bg-slate-100 dark:bg-slate-800 overflow-hidden">
                     {val !== null ? (
                       <div
                         className={`h-full rounded transition-all duration-200 ${
@@ -229,39 +229,39 @@ export function ParameterAnalysisView({
                         style={{ width: `${val === 0 ? 1.5 : barWidthPct}%` }}
                       />
                     ) : (
-                      <div className="h-full w-full flex items-center px-2 text-[11px] text-slate-400">
+                      <div className="h-full w-full flex items-center px-2 text-[11px] text-slate-400 dark:text-slate-500">
                         Belum diisi
                       </div>
                     )}
                     <div
-                      className="absolute top-0 bottom-0 w-0.5 bg-teal-700"
+                      className="absolute top-0 bottom-0 w-0.5 bg-teal-700 dark:bg-teal-400"
                       style={{ left: `${targetLinePct}%` }}
                       title={`Target: ${stat.targetDisplay}`}
                     />
                   </div>
                 </div>
 
-                <div className="md:col-span-2 text-right font-mono tabular-nums text-sm font-semibold text-slate-900">
+                <div className="md:col-span-2 text-right font-mono tabular-nums text-sm font-semibold text-slate-900 dark:text-slate-100">
                   {entry?.actualDisplay ?? '—'}
                 </div>
 
-                <div className="md:col-span-2 text-right font-mono tabular-nums text-xs text-slate-600">
+                <div className="md:col-span-2 text-right font-mono tabular-nums text-xs text-slate-600 dark:text-slate-300">
                   {entry?.deltaDisplay ?? '—'}
                 </div>
 
                 <div className="md:col-span-1 flex md:justify-end">
                   {status === 'met' ? (
-                    <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700">
+                    <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">
                       <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Lulus</span>
                     </span>
                   ) : status === 'missed' ? (
-                    <span className="inline-flex items-center gap-1 text-xs font-medium text-red-700">
+                    <span className="inline-flex items-center gap-1 text-xs font-medium text-red-700 dark:text-red-400">
                       <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Lewat</span>
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-700">
+                    <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-700 dark:text-amber-400">
                       <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Kosong</span>
                     </span>

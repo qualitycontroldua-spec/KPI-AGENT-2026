@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
@@ -8,8 +9,26 @@
 @layer base {
   body {
     font-family: var(--font-sans);
-    background-color: #f8fafc;
+    background-color: #dde6f2;
     color: #0f172a;
+    background-image:
+      radial-gradient(at 14% 8%, rgba(59, 130, 246, 0.14) 0px, transparent 48%),
+      radial-gradient(at 88% 12%, rgba(99, 102, 241, 0.11) 0px, transparent 44%),
+      radial-gradient(at 52% 92%, rgba(14, 165, 233, 0.09) 0px, transparent 52%),
+      linear-gradient(155deg, #d9e3f0 0%, #e5ecf5 52%, #dce5f1 100%);
+    background-attachment: fixed;
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+
+  .dark body {
+    background-color: #080e1c;
+    color: #f1f5f9;
+    background-image:
+      radial-gradient(at 14% 10%, rgba(37, 99, 235, 0.18) 0px, transparent 48%),
+      radial-gradient(at 86% 16%, rgba(20, 184, 166, 0.13) 0px, transparent 46%),
+      radial-gradient(at 50% 90%, rgba(79, 70, 229, 0.14) 0px, transparent 54%),
+      linear-gradient(160deg, #070d1a 0%, #0d1629 52%, #0a1222 100%);
+    background-attachment: fixed;
   }
 
   .tabular-nums {

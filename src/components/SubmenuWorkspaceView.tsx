@@ -243,20 +243,20 @@ export function SubmenuWorkspaceView({
   return (
     <div className="space-y-6">
       {/* Header Card */}
-      <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+      <section className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl p-5 shadow-2xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="space-y-1 min-w-0 flex-1">
-            <div className="flex items-center gap-1.5 text-xs font-medium text-blue-700">
+            <div className="flex items-center gap-1.5 text-xs font-medium text-blue-700 dark:text-blue-400">
               <span>Divisi</span>
               <EditableText
                 value={divisionName}
                 onChange={(v) => onUpdateDivisionName(division.id, v)}
                 isEditing={isEditMode}
-                className="text-xs font-medium text-blue-700"
+                className="text-xs font-medium text-blue-700 dark:text-blue-400"
                 ariaLabel={`Edit nama divisi ${divisionName}`}
               />
               <span aria-hidden="true">·</span>
-              <span className="text-slate-500">{item.cadence}</span>
+              <span className="text-slate-500 dark:text-slate-400">{item.cadence}</span>
             </div>
             <div>
               <EditableText
@@ -264,7 +264,7 @@ export function SubmenuWorkspaceView({
                 value={itemLabel}
                 onChange={(v) => onUpdateSubmenuLabel(item.id, v)}
                 isEditing={isEditMode}
-                className="text-xl font-bold tracking-tight text-slate-900"
+                className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100"
                 ariaLabel={`Edit judul sub-menu ${itemLabel}`}
               />
             </div>
@@ -275,7 +275,7 @@ export function SubmenuWorkspaceView({
                 value={itemDescription}
                 onChange={(v) => onUpdateSubmenuDescription(item.id, v)}
                 isEditing={isEditMode}
-                className="text-xs text-slate-500"
+                className="text-xs text-slate-500 dark:text-slate-400"
                 ariaLabel={`Edit deskripsi sub-menu ${itemLabel}`}
               />
             </div>
@@ -285,7 +285,7 @@ export function SubmenuWorkspaceView({
             <button
               type="button"
               onClick={onBackToHub}
-              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 whitespace-nowrap"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Kembali ke {texts.hubBreadcrumbTitle}</span>
@@ -294,7 +294,7 @@ export function SubmenuWorkspaceView({
             <button
               type="button"
               onClick={onOpenKpiAgent}
-              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-[#0f295c] text-white text-xs font-medium hover:bg-[#153675] whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-[#0f295c] dark:bg-blue-600 text-white text-xs font-medium hover:bg-[#153675] dark:hover:bg-blue-500 whitespace-nowrap"
             >
               <span>Ke {texts.performanceKpiDropdownLabel}</span>
             </button>
@@ -302,10 +302,10 @@ export function SubmenuWorkspaceView({
         </div>
 
         {/* Link Attachment Form */}
-        <form onSubmit={handleSubmit} className="pt-3 border-t border-slate-100 space-y-2">
+        <form onSubmit={handleSubmit} className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
           <label
             htmlFor="submenu-link-input"
-            className="block text-xs font-medium text-slate-700"
+            className="block text-xs font-medium text-slate-700 dark:text-slate-300"
           >
             Link Google Spreadsheet / Dokumen ({itemLabel})
           </label>
@@ -320,7 +320,7 @@ export function SubmenuWorkspaceView({
                   ? 'URL tersimpan terlindungi (masukkan URL baru untuk mengganti)'
                   : 'https://docs.google.com/spreadsheets/d/...'
               }
-              className="flex-1 h-10 px-3 text-sm bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-blue-600"
+              className="flex-1 h-10 px-3 text-sm bg-slate-50/90 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-blue-600"
             />
             <button
               type="submit"
@@ -333,7 +333,7 @@ export function SubmenuWorkspaceView({
             </button>
           </div>
           {formError && (
-            <p role="alert" className="text-xs font-medium text-red-700">
+            <p role="alert" className="text-xs font-medium text-red-700 dark:text-red-400">
               {formError}
             </p>
           )}
@@ -341,12 +341,12 @@ export function SubmenuWorkspaceView({
 
         {/* Active Saved Link Bar (masked so URL cannot be copied) */}
         {savedUrl && (
-          <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-            <div className="flex items-center gap-2 min-w-0 text-slate-600 select-none">
+          <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+            <div className="flex items-center gap-2 min-w-0 text-slate-600 dark:text-slate-300 select-none">
               {isGoogleSheetUrl ? (
-                <FileSpreadsheet className="h-4 w-4 text-emerald-700 shrink-0" aria-hidden="true" />
+                <FileSpreadsheet className="h-4 w-4 text-emerald-700 dark:text-emerald-400 shrink-0" aria-hidden="true" />
               ) : (
-                <Link2 className="h-4 w-4 text-blue-600 shrink-0" aria-hidden="true" />
+                <Link2 className="h-4 w-4 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
               )}
               <span className="truncate font-mono select-none">
                 {maskSpreadsheetUrl(savedUrl)}
@@ -359,7 +359,7 @@ export function SubmenuWorkspaceView({
                   type="button"
                   disabled={loadingSheet}
                   onClick={() => loadSheetData(savedUrl)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-medium hover:bg-slate-50"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 font-medium hover:bg-slate-50 dark:hover:bg-slate-700"
                 >
                   <RefreshCw
                     className={`h-3.5 w-3.5 ${loadingSheet ? 'animate-spin' : ''}`}
@@ -372,10 +372,10 @@ export function SubmenuWorkspaceView({
               <button
                 type="button"
                 onClick={() => onRequestOpenSheetUrl(savedUrl)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-blue-700 font-medium hover:bg-slate-50"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 text-blue-700 dark:text-blue-400 font-medium hover:bg-slate-50 dark:hover:bg-slate-700"
               >
                 {!isOwnerVerified && (
-                  <Lock className="h-3 w-3 text-slate-400" aria-hidden="true" />
+                  <Lock className="h-3 w-3 text-slate-400 dark:text-slate-500" aria-hidden="true" />
                 )}
                 <span>Buka File Asli</span>
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -393,7 +393,7 @@ export function SubmenuWorkspaceView({
                   )
                 }
                 aria-label={`Hapus link ${itemLabel}`}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:text-red-700 hover:bg-red-50"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:text-red-700 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40"
               >
                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Hapus</span>
@@ -405,8 +405,8 @@ export function SubmenuWorkspaceView({
 
       {/* Error banner if private or unreadable */}
       {savedUrl && isGoogleSheetUrl && sheetError && (
-        <div className="bg-white border border-slate-200 rounded-xl p-5 text-xs text-slate-600 space-y-2">
-          <p className="font-semibold text-slate-900">
+        <div className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl p-5 shadow-2xs text-xs text-slate-600 dark:text-slate-300 space-y-2">
+          <p className="font-semibold text-slate-900 dark:text-slate-100">
             Link Google Sheets tersimpan sebagai tautan langsung
           </p>
           <p>{sheetError}</p>
@@ -417,7 +417,7 @@ export function SubmenuWorkspaceView({
       {summary && (
         <>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <p className="text-xs text-slate-500 font-mono tabular-nums">
+            <p className="text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
               {summary.overallComplianceRate !== null
                 ? `${summary.overallComplianceRate}% tingkat kepatuhan (${summary.metRows}/${summary.filledRows} target tercapai)`
                 : 'Belum ada data terisi'}{' '}
@@ -431,7 +431,7 @@ export function SubmenuWorkspaceView({
                 id="division-kpi-month-filter"
                 value={selectedMonth}
                 onChange={(e) => setSelectedMonth(e.target.value)}
-                className="h-9 px-3 text-xs font-medium border border-slate-200 rounded-lg bg-white text-slate-800 focus:outline-none focus:border-blue-600"
+                className="h-9 px-3 text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-lg bg-white/85 dark:bg-slate-900/90 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-blue-600"
               >
                 <option value="ALL">Semua Bulan</option>
                 {summary.monthlyPivot.map((m) => (
@@ -482,12 +482,12 @@ export function SubmenuWorkspaceView({
       {genericDataset && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white border border-slate-200 rounded-xl p-4">
-              <p className="text-xs font-medium text-slate-500">Total Baris Data</p>
-              <p className="mt-1.5 text-2xl font-bold font-mono tabular-nums text-slate-900">
+            <div className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl p-4 shadow-2xs">
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Total Baris Data</p>
+              <p className="mt-1.5 text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
                 {genericDataset.rows.length}
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 {genericDataset.headers.length} kolom aktif
                 {lastSyncedAt ? ` · Sync ${lastSyncedAt}` : ''}
               </p>
@@ -496,17 +496,17 @@ export function SubmenuWorkspaceView({
             {genericDataset.numericSummaries.slice(0, 3).map((numStat) => (
               <div
                 key={numStat.header}
-                className="bg-white border border-slate-200 rounded-xl p-4"
+                className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl p-4 shadow-2xs"
               >
-                <p className="text-xs font-medium text-slate-500 truncate">
+                <p className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
                   Rata-rata {numStat.header}
                 </p>
-                <p className="mt-1.5 text-2xl font-bold font-mono tabular-nums text-slate-900">
+                <p className="mt-1.5 text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
                   {Number.isInteger(numStat.average)
                     ? numStat.average
                     : numStat.average.toFixed(2)}
                 </p>
-                <p className="mt-1 text-xs text-slate-500 font-mono tabular-nums">
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
                   Min {numStat.min} · Max {numStat.max}
                 </p>
               </div>
@@ -514,8 +514,8 @@ export function SubmenuWorkspaceView({
           </div>
 
           {genericDataset.categoryBreakdown.length > 0 && (
-            <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
-              <h3 className="text-sm font-semibold text-slate-900">
+            <section className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl p-5 shadow-2xs space-y-3">
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                 Distribusi berdasarkan {genericDataset.categoryColumnHeader}
               </h3>
               <div className="space-y-2.5">
@@ -525,14 +525,14 @@ export function SubmenuWorkspaceView({
                   return (
                     <div key={entry.label} className="space-y-1">
                       <div className="flex justify-between text-xs">
-                        <span className="font-medium text-slate-700">
+                        <span className="font-medium text-slate-700 dark:text-slate-200">
                           {entry.label}
                         </span>
-                        <span className="font-mono tabular-nums text-slate-500">
+                        <span className="font-mono tabular-nums text-slate-500 dark:text-slate-400">
                           {entry.count} baris
                         </span>
                       </div>
-                      <div className="h-2 w-full rounded bg-slate-100 overflow-hidden">
+                      <div className="h-2 w-full rounded bg-slate-100 dark:bg-slate-800 overflow-hidden">
                         <div
                           className="h-full bg-blue-600 rounded"
                           style={{ width: `${pct}%` }}
@@ -545,13 +545,13 @@ export function SubmenuWorkspaceView({
             </section>
           )}
 
-          <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <section className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl shadow-2xs overflow-hidden">
+            <div className="px-5 py-4 border-b border-slate-200/80 dark:border-slate-700/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h3 className="text-base font-semibold text-slate-900">
+                <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
                   Data Live Google Spreadsheet
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5 font-mono tabular-nums">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-mono tabular-nums">
                   Menampilkan {filteredGenericRows.length} dari{' '}
                   {genericDataset.rows.length} baris
                 </p>
@@ -559,7 +559,7 @@ export function SubmenuWorkspaceView({
               <div className="flex flex-wrap items-center gap-2">
                 <div className="relative">
                   <Search
-                    className="h-3.5 w-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2"
+                    className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2"
                     aria-hidden="true"
                   />
                   <input
@@ -567,16 +567,16 @@ export function SubmenuWorkspaceView({
                     value={tableSearch}
                     onChange={(e) => setTableSearch(e.target.value)}
                     placeholder="Cari baris..."
-                    className="h-8 pl-8 pr-3 text-xs border border-slate-200 rounded-md bg-slate-50 text-slate-900 focus:outline-none focus:bg-white focus:border-blue-600"
+                    className="h-8 pl-8 pr-3 text-xs border border-slate-200 dark:border-slate-700 rounded-md bg-slate-50/90 dark:bg-slate-800/80 text-slate-900 dark:text-slate-100 focus:outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-blue-600"
                   />
                 </div>
                 <button
                   type="button"
                   onClick={handleExportGenericCsv}
-                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700"
                 >
                   {!isOwnerVerified && (
-                    <Lock className="h-3 w-3 text-slate-400" aria-hidden="true" />
+                    <Lock className="h-3 w-3 text-slate-400 dark:text-slate-500" aria-hidden="true" />
                   )}
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Export CSV</span>
@@ -586,8 +586,8 @@ export function SubmenuWorkspaceView({
 
             <div className="overflow-x-auto max-h-[460px]">
               <table className="w-full text-left border-collapse">
-                <thead className="sticky top-0 bg-slate-50 border-b border-slate-200">
-                  <tr className="text-xs font-semibold text-slate-600">
+                <thead className="sticky top-0 bg-slate-50/95 dark:bg-slate-800/95 backdrop-blur-sm border-b border-slate-200 dark:border-slate-700">
+                  <tr className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                     {genericDataset.headers.map((h, idx) => (
                       <th key={idx} className="py-2.5 px-4 whitespace-nowrap">
                         {h}
@@ -595,9 +595,9 @@ export function SubmenuWorkspaceView({
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-xs text-slate-700">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 text-xs text-slate-700 dark:text-slate-300">
                   {filteredGenericRows.slice(0, 200).map((row, rIdx) => (
-                    <tr key={rIdx} className="hover:bg-slate-50">
+                    <tr key={rIdx} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50">
                       {row.map((cell, cIdx) => (
                         <td key={cIdx} className="py-2 px-4 whitespace-nowrap">
                           {cell || '—'}

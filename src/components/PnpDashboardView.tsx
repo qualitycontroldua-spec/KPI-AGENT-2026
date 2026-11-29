@@ -253,16 +253,16 @@ export function PnpDashboardView({
   return (
     <div className="space-y-6">
       {/* Header Card */}
-      <section className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <section className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl shadow-2xs p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="space-y-1 min-w-0 flex-1">
-          <p className="text-xs font-semibold text-blue-700">{contextEyebrow}</p>
+          <p className="text-xs font-semibold text-blue-700 dark:text-blue-400">{contextEyebrow}</p>
           <div>
             <EditableText
               as="h2"
               value={texts.pnpSectionTitle}
               onChange={(v) => onUpdateText('pnpSectionTitle', v)}
               isEditing={isEditMode}
-              className="text-xl font-bold tracking-tight text-slate-900"
+              className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100"
               ariaLabel="Edit judul halaman PNP"
             />
           </div>
@@ -273,12 +273,12 @@ export function PnpDashboardView({
               value={texts.pnpSectionSubtitle}
               onChange={(v) => onUpdateText('pnpSectionSubtitle', v)}
               isEditing={isEditMode}
-              className="text-xs text-slate-500"
+              className="text-xs text-slate-500 dark:text-slate-400"
               ariaLabel="Edit subjudul halaman PNP"
             />
           </div>
           {dataset && (
-            <p className="text-xs text-slate-500 font-mono tabular-nums pt-0.5">
+            <p className="text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums pt-0.5">
               {dataset.records.length} personel · {dataset.positions.length} posisi ·{' '}
               {dataset.availableMonths.length} bulan terisi
               {lastSyncedAt ? ` · Live Google Sheets (${lastSyncedAt})` : ''}
@@ -290,7 +290,7 @@ export function PnpDashboardView({
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200/90 dark:border-slate-700/70 bg-white/80 dark:bg-slate-800/80 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 whitespace-nowrap"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{backLabel}</span>
@@ -299,7 +299,7 @@ export function PnpDashboardView({
           <button
             type="button"
             onClick={onOpenDivisions}
-            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-[#0f295c] text-white text-xs font-medium hover:bg-[#173a7d] whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-[#0f295c] dark:bg-blue-600 text-white text-xs font-medium hover:bg-[#173a7d] dark:hover:bg-blue-500 whitespace-nowrap"
           >
             <Users className="h-3.5 w-3.5" aria-hidden="true" />
             <span>05. {texts.moduleTitles.divisions}</span>
@@ -308,17 +308,17 @@ export function PnpDashboardView({
       </section>
 
       {error && (
-        <div className="bg-white border border-red-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border border-red-200 dark:border-red-500/40 rounded-xl shadow-2xs p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-1">
-            <p className="text-sm font-semibold text-red-700">
+            <p className="text-sm font-semibold text-red-700 dark:text-red-400">
               Gagal memuat sheet &ldquo;PNP&rdquo;
             </p>
-            <p className="text-xs text-slate-600">{error}</p>
+            <p className="text-xs text-slate-600 dark:text-slate-300">{error}</p>
           </div>
           <button
             type="button"
             onClick={onRefresh}
-            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 shrink-0"
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-slate-200/90 dark:border-slate-700/70 bg-white/80 dark:bg-slate-800/80 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 shrink-0"
           >
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Coba Lagi</span>
@@ -327,7 +327,7 @@ export function PnpDashboardView({
       )}
 
       {loading && !dataset && (
-        <div className="bg-white border border-slate-200 rounded-xl p-8 text-center text-xs text-slate-500">
+        <div className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl shadow-2xs p-8 text-center text-xs text-slate-500 dark:text-slate-400">
           Memuat data hasil PNP dari Google Spreadsheet...
         </div>
       )}
@@ -336,15 +336,15 @@ export function PnpDashboardView({
         <>
           {/* 4 Summary KPI Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white border border-slate-200 rounded-xl p-4">
-              <div className="flex items-center justify-between text-xs text-slate-500">
+            <div className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl shadow-2xs p-4">
+              <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                 <span>Personel Terdata</span>
-                <Users className="h-4 w-4 text-blue-600" aria-hidden="true" />
+                <Users className="h-4 w-4 text-blue-600 dark:text-blue-400" aria-hidden="true" />
               </div>
-              <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900">
+              <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
                 {filteredRecords.length}
               </p>
-              <p className="mt-1 text-xs text-slate-500 truncate">
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 truncate">
                 {selectedPosition === 'ALL' && selectedSuperior === 'ALL'
                   ? `${dataset.positions.length} posisi · ${dataset.superiors.length} atasan`
                   : `${selectedPosition !== 'ALL' ? selectedPosition : 'Semua posisi'}${
@@ -353,51 +353,51 @@ export function PnpDashboardView({
               </p>
             </div>
 
-            <div className="bg-white border border-slate-200 rounded-xl p-4">
-              <div className="flex items-center justify-between text-xs text-slate-500">
+            <div className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl shadow-2xs p-4">
+              <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                 <span>
                   {isSingleMonth
                     ? `Rata-rata Skor ${getShortMonth(selectedPeriod)}`
                     : 'Rata-rata Skor PNP'}
                 </span>
-                <BarChart3 className="h-4 w-4 text-blue-600" aria-hidden="true" />
+                <BarChart3 className="h-4 w-4 text-blue-600 dark:text-blue-400" aria-hidden="true" />
               </div>
-              <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900">
+              <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
                 {summaryMetrics.avgScore !== null
                   ? summaryMetrics.avgScore.toFixed(2)
                   : '—'}
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 {isSingleMonth
                   ? `Bulan ${selectedPeriod} 2026`
                   : `Akumulasi ${dataset.availableMonths.length} bulan`}
               </p>
             </div>
 
-            <div className="bg-white border border-slate-200 rounded-xl p-4">
-              <div className="flex items-center justify-between text-xs text-slate-500">
+            <div className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl shadow-2xs p-4">
+              <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                 <span>Tingkat Kelulusan</span>
-                <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
               </div>
-              <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900">
+              <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
                 {summaryMetrics.passRate !== null
                   ? `${summaryMetrics.passRate.toFixed(1)}%`
                   : '—'}
               </p>
-              <p className="mt-1 text-xs text-slate-500 font-mono tabular-nums">
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
                 {summaryMetrics.passTotal}/{summaryMetrics.filledTotal} nilai memenuhi
               </p>
             </div>
 
-            <div className="bg-white border border-slate-200 rounded-xl p-4">
-              <div className="flex items-center justify-between text-xs text-slate-500">
+            <div className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl shadow-2xs p-4">
+              <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                 <span>Skor Sempurna (100)</span>
-                <Award className="h-4 w-4 text-amber-600" aria-hidden="true" />
+                <Award className="h-4 w-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
               </div>
-              <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900">
+              <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
                 {summaryMetrics.perfectCount}
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 Personel meraih rata-rata 100
               </p>
             </div>
@@ -405,13 +405,13 @@ export function PnpDashboardView({
 
           {/* 2-Column Charts: Monthly Trend & Atasan/Position Comparison */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
+            <section className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl shadow-2xs p-5 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <h3 className="text-sm font-semibold text-slate-900">
+                  <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                     Tren Rata-rata Skor PNP per Bulan
                   </h3>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     Klik bulan untuk memfilter tabel dan kartu KPI di atas.
                   </p>
                 </div>
@@ -419,7 +419,7 @@ export function PnpDashboardView({
                   <button
                     type="button"
                     onClick={() => onSelectMonth('ALL')}
-                    className="text-xs font-medium text-blue-700 hover:underline whitespace-nowrap"
+                    className="text-xs font-medium text-blue-700 dark:text-blue-400 hover:underline whitespace-nowrap"
                   >
                     Semua Bulan
                   </button>
@@ -442,28 +442,28 @@ export function PnpDashboardView({
                         onSelectMonth(isActive ? 'ALL' : trend.bulan)
                       }
                       className={`w-full text-left space-y-1 p-1.5 rounded-lg transition-colors ${
-                        isActive ? 'bg-blue-50/80' : 'hover:bg-slate-50'
+                        isActive ? 'bg-blue-50/80 dark:bg-blue-500/15' : 'hover:bg-slate-50/80 dark:hover:bg-slate-800/60'
                       }`}
                     >
                       <div className="flex items-center justify-between text-xs gap-2">
                         <span
                           className={`font-medium ${
-                            isActive ? 'text-blue-700 font-semibold' : 'text-slate-700'
+                            isActive ? 'text-blue-700 dark:text-blue-300 font-semibold' : 'text-slate-700 dark:text-slate-200'
                           }`}
                         >
                           {trend.bulan}
                         </span>
-                        <span className="font-mono tabular-nums text-slate-600">
+                        <span className="font-mono tabular-nums text-slate-600 dark:text-slate-400">
                           {trend.avgScore !== null
                             ? trend.avgScore.toFixed(2)
                             : '—'}{' '}
                           · {trend.passCount}/{trend.participantCount} lulus
                         </span>
                       </div>
-                      <div className="h-2 w-full rounded bg-slate-100 overflow-hidden">
+                      <div className="h-2 w-full rounded bg-slate-100 dark:bg-slate-800 overflow-hidden">
                         <div
                           className={`h-full rounded ${
-                            isActive ? 'bg-blue-600' : 'bg-[#0f295c]'
+                            isActive ? 'bg-blue-600 dark:bg-blue-400' : 'bg-[#0f295c] dark:bg-blue-500'
                           }`}
                           style={{ width: `${pct}%` }}
                         />
@@ -474,27 +474,27 @@ export function PnpDashboardView({
               </div>
             </section>
 
-            <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
+            <section className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl shadow-2xs p-5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h3 className="text-sm font-semibold text-slate-900">
+                  <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                     {breakdownMode === 'atasan'
                       ? 'Rata-rata PNP per Atasan'
                       : 'Rata-rata PNP per Posisi'}
                   </h3>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     Klik baris untuk memfilter daftar personel di bawah.
                   </p>
                 </div>
 
-                <div className="flex items-center gap-1 p-0.5 bg-slate-100 rounded-lg text-xs">
+                <div className="flex items-center gap-1 p-0.5 bg-slate-100/90 dark:bg-slate-800/80 rounded-lg text-xs">
                   <button
                     type="button"
                     onClick={() => setBreakdownMode('atasan')}
                     className={`px-2.5 py-1 rounded-md font-medium transition-colors ${
                       breakdownMode === 'atasan'
-                        ? 'bg-white text-slate-900 shadow-2xs'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 shadow-2xs'
+                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100'
                     }`}
                   >
                     Per Atasan
@@ -504,8 +504,8 @@ export function PnpDashboardView({
                     onClick={() => setBreakdownMode('posisi')}
                     className={`px-2.5 py-1 rounded-md font-medium transition-colors ${
                       breakdownMode === 'posisi'
-                        ? 'bg-white text-slate-900 shadow-2xs'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 shadow-2xs'
+                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100'
                     }`}
                   >
                     Per Posisi
@@ -540,28 +540,28 @@ export function PnpDashboardView({
                         }
                       }}
                       className={`w-full text-left space-y-1 p-1.5 rounded-lg transition-colors ${
-                        isActive ? 'bg-blue-50/80' : 'hover:bg-slate-50'
+                        isActive ? 'bg-blue-50/80 dark:bg-blue-500/15' : 'hover:bg-slate-50/80 dark:hover:bg-slate-800/60'
                       }`}
                     >
                       <div className="flex items-center justify-between text-xs gap-2">
                         <span
                           className={`font-medium truncate ${
-                            isActive ? 'text-blue-700 font-semibold' : 'text-slate-700'
+                            isActive ? 'text-blue-700 dark:text-blue-300 font-semibold' : 'text-slate-700 dark:text-slate-200'
                           }`}
                         >
                           {group.name}
                         </span>
-                        <span className="font-mono tabular-nums text-slate-600 shrink-0">
+                        <span className="font-mono tabular-nums text-slate-600 dark:text-slate-400 shrink-0">
                           {group.avgScore !== null
                             ? group.avgScore.toFixed(2)
                             : '—'}{' '}
                           · {group.memberCount} org
                         </span>
                       </div>
-                      <div className="h-2 w-full rounded bg-slate-100 overflow-hidden">
+                      <div className="h-2 w-full rounded bg-slate-100 dark:bg-slate-800 overflow-hidden">
                         <div
                           className={`h-full rounded ${
-                            isActive ? 'bg-blue-600' : 'bg-blue-500'
+                            isActive ? 'bg-blue-600 dark:bg-blue-400' : 'bg-blue-500 dark:bg-blue-500'
                           }`}
                           style={{ width: `${pct}%` }}
                         />
@@ -575,17 +575,17 @@ export function PnpDashboardView({
 
           {/* Selected Person Detail Drawer */}
           {selectedPerson && (
-            <section className="bg-white border border-blue-200 rounded-xl p-5 space-y-4">
+            <section className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border border-blue-200 dark:border-blue-500/40 rounded-xl shadow-2xs p-5 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <p className="text-xs font-semibold text-blue-700">
+                  <p className="text-xs font-semibold text-blue-700 dark:text-blue-400">
                     Rincian Hasil PNP Bulanan · {selectedPerson.posisi} · Atasan:{' '}
                     {selectedPerson.atasan}
                   </p>
-                  <h3 className="text-lg font-bold text-slate-900">
+                  <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">
                     {selectedPerson.nama}
                   </h3>
-                  <p className="text-xs text-slate-500 font-mono tabular-nums">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
                     No #{selectedPerson.no} · Rata-rata{' '}
                     {selectedPerson.avgScore !== null
                       ? selectedPerson.avgScore.toFixed(2)
@@ -601,7 +601,7 @@ export function PnpDashboardView({
                 <button
                   type="button"
                   onClick={() => setSelectedPersonNo(null)}
-                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 self-start sm:self-auto"
+                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-slate-200/90 dark:border-slate-700/70 bg-white/80 dark:bg-slate-800/80 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 self-start sm:self-auto"
                 >
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Tutup Detail</span>
@@ -616,21 +616,21 @@ export function PnpDashboardView({
                   return (
                     <div
                       key={bulan}
-                      className="border border-slate-200 rounded-lg p-3 bg-slate-50/50 space-y-1"
+                      className="border border-slate-200/80 dark:border-slate-700/60 rounded-lg p-3 bg-slate-50/70 dark:bg-slate-800/60 space-y-1"
                     >
-                      <p className="text-[11px] font-semibold text-slate-500">
+                      <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                         {getShortMonth(bulan)} 2026
                       </p>
-                      <p className="text-lg font-bold font-mono tabular-nums text-slate-900">
+                      <p className="text-lg font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
                         {entry?.scoreRaw || '—'}
                       </p>
                       <p
                         className={`text-[11px] font-medium ${
                           isPass
-                            ? 'text-emerald-700'
+                            ? 'text-emerald-700 dark:text-emerald-400'
                             : isFail
-                              ? 'text-red-700'
-                              : 'text-slate-400'
+                              ? 'text-red-700 dark:text-red-400'
+                              : 'text-slate-400 dark:text-slate-500'
                         }`}
                       >
                         {isPass
@@ -647,15 +647,15 @@ export function PnpDashboardView({
           )}
 
           {/* Searchable, Filterable PNP Leaderboard Table */}
-          <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <section className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl shadow-2xs overflow-hidden">
+            <div className="px-5 py-4 border-b border-slate-200/80 dark:border-slate-700/60 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
               <div>
-                <h3 className="text-base font-semibold text-slate-900">
+                <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
                   {isSingleMonth
                     ? `Hasil PNP Bulan ${selectedPeriod} 2026`
                     : 'Daftar Lengkap Hasil PNP 2026'}
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   Menampilkan {filteredRecords.length} dari {dataset.records.length}{' '}
                   personel. Klik baris nama untuk rincian tiap bulan.
                 </p>
@@ -664,7 +664,7 @@ export function PnpDashboardView({
               <div className="flex flex-wrap items-center gap-2">
                 <div className="relative">
                   <Search
-                    className="h-3.5 w-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2"
+                    className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2"
                     aria-hidden="true"
                   />
                   <input
@@ -673,7 +673,7 @@ export function PnpDashboardView({
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Cari nama atau atasan..."
                     aria-label="Cari nama atau atasan PNP"
-                    className="h-8 pl-8 pr-3 text-xs border border-slate-200 rounded-md bg-slate-50 text-slate-900 focus:outline-none focus:bg-white focus:border-blue-600"
+                    className="h-8 pl-8 pr-3 text-xs border border-slate-200 dark:border-slate-700 rounded-md bg-slate-50/90 dark:bg-slate-800/80 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-blue-600 dark:focus:border-blue-400"
                   />
                 </div>
 
@@ -681,7 +681,7 @@ export function PnpDashboardView({
                   value={selectedPosition}
                   onChange={(e) => setSelectedPosition(e.target.value)}
                   aria-label="Filter posisi PNP"
-                  className="h-8 px-2.5 text-xs font-medium border border-slate-200 rounded-md bg-slate-50 text-slate-700 focus:outline-none focus:border-blue-600"
+                  className="h-8 px-2.5 text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-md bg-slate-50/90 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 focus:outline-none focus:border-blue-600 dark:focus:border-blue-400"
                 >
                   <option value="ALL">Semua Posisi</option>
                   {dataset.positions.map((pos) => (
@@ -695,7 +695,7 @@ export function PnpDashboardView({
                   value={selectedSuperior}
                   onChange={(e) => setSelectedSuperior(e.target.value)}
                   aria-label="Filter atasan PNP"
-                  className="h-8 px-2.5 text-xs font-medium border border-slate-200 rounded-md bg-slate-50 text-slate-700 focus:outline-none focus:border-blue-600"
+                  className="h-8 px-2.5 text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-md bg-slate-50/90 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 focus:outline-none focus:border-blue-600 dark:focus:border-blue-400"
                 >
                   <option value="ALL">Semua Atasan</option>
                   {dataset.superiors.map((sup) => (
@@ -709,7 +709,7 @@ export function PnpDashboardView({
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as PnpSortKey)}
                   aria-label="Urutkan hasil PNP"
-                  className="h-8 px-2.5 text-xs font-medium border border-slate-200 rounded-md bg-slate-50 text-slate-700 focus:outline-none focus:border-blue-600"
+                  className="h-8 px-2.5 text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-md bg-slate-50/90 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 focus:outline-none focus:border-blue-600 dark:focus:border-blue-400"
                 >
                   <option value="no">Urut: No</option>
                   <option value="score-desc">Urut: Skor Tertinggi</option>
@@ -720,10 +720,10 @@ export function PnpDashboardView({
                 <button
                   type="button"
                   onClick={handleExportCsv}
-                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-slate-200/90 dark:border-slate-700/70 bg-white/80 dark:bg-slate-800/80 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800"
                 >
                   {!isOwnerVerified && (
-                    <Lock className="h-3 w-3 text-slate-400" aria-hidden="true" />
+                    <Lock className="h-3 w-3 text-slate-400 dark:text-slate-500" aria-hidden="true" />
                   )}
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Export CSV</span>
@@ -733,9 +733,9 @@ export function PnpDashboardView({
 
             <div className="overflow-x-auto max-h-[540px]">
               <table className="w-full text-left border-collapse">
-                <thead className="sticky top-0 bg-slate-50 border-b border-slate-200">
+                <thead className="sticky top-0 bg-slate-50/95 dark:bg-slate-800/95 backdrop-blur-sm border-b border-slate-200 dark:border-slate-700">
                   {isSingleMonth ? (
-                    <tr className="text-xs font-semibold text-slate-600">
+                    <tr className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                       <th className="py-2.5 px-4 whitespace-nowrap">No</th>
                       <th className="py-2.5 px-4 whitespace-nowrap">Nama</th>
                       <th className="py-2.5 px-4 whitespace-nowrap">Atasan</th>
@@ -751,7 +751,7 @@ export function PnpDashboardView({
                       </th>
                     </tr>
                   ) : (
-                    <tr className="text-xs font-semibold text-slate-600">
+                    <tr className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                       <th className="py-2.5 px-4 whitespace-nowrap">No</th>
                       <th className="py-2.5 px-4 whitespace-nowrap">Nama</th>
                       <th className="py-2.5 px-4 whitespace-nowrap">Atasan</th>
@@ -773,7 +773,7 @@ export function PnpDashboardView({
                     </tr>
                   )}
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-xs text-slate-700">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 text-xs text-slate-700 dark:text-slate-300">
                   {filteredRecords.map((rec) => {
                     const isSelected = selectedPersonNo === rec.no;
                     if (isSingleMonth) {
@@ -783,36 +783,36 @@ export function PnpDashboardView({
                           key={rec.no}
                           onClick={() => setSelectedPersonNo(rec.no)}
                           className={`cursor-pointer transition-colors ${
-                            isSelected ? 'bg-blue-50/70' : 'hover:bg-slate-50'
+                            isSelected ? 'bg-blue-50/70 dark:bg-blue-500/15' : 'hover:bg-slate-50/80 dark:hover:bg-slate-800/50'
                           }`}
                         >
-                          <td className="py-2.5 px-4 font-mono tabular-nums text-slate-500 whitespace-nowrap">
+                          <td className="py-2.5 px-4 font-mono tabular-nums text-slate-500 dark:text-slate-400 whitespace-nowrap">
                             {rec.no}
                           </td>
-                          <td className="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">
+                          <td className="py-2.5 px-4 font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap">
                             {rec.nama}
                           </td>
-                          <td className="py-2.5 px-4 text-slate-600 whitespace-nowrap">
+                          <td className="py-2.5 px-4 text-slate-600 dark:text-slate-400 whitespace-nowrap">
                             {rec.atasan}
                           </td>
-                          <td className="py-2.5 px-4 text-slate-600 whitespace-nowrap">
+                          <td className="py-2.5 px-4 text-slate-600 dark:text-slate-400 whitespace-nowrap">
                             {rec.posisi}
                           </td>
-                          <td className="py-2.5 px-4 text-right font-mono tabular-nums font-semibold text-slate-900 whitespace-nowrap">
+                          <td className="py-2.5 px-4 text-right font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap">
                             {entry?.scoreRaw || '—'}
                           </td>
                           <td
                             className={`py-2.5 px-4 text-right font-mono tabular-nums font-semibold whitespace-nowrap ${
                               entry?.nilaiVal === 1
-                                ? 'text-emerald-700'
+                                ? 'text-emerald-700 dark:text-emerald-400'
                                 : entry?.nilaiVal === 0
-                                  ? 'text-red-700'
-                                  : 'text-slate-400'
+                                  ? 'text-red-700 dark:text-red-400'
+                                  : 'text-slate-400 dark:text-slate-500'
                             }`}
                           >
                             {entry?.nilaiRaw || '—'}
                           </td>
-                          <td className="py-2.5 px-4 text-right font-mono tabular-nums font-semibold text-blue-700 whitespace-nowrap">
+                          <td className="py-2.5 px-4 text-right font-mono tabular-nums font-semibold text-blue-700 dark:text-blue-400 whitespace-nowrap">
                             {rec.avgScore !== null ? rec.avgScore.toFixed(2) : '—'}
                           </td>
                         </tr>
@@ -824,19 +824,19 @@ export function PnpDashboardView({
                         key={rec.no}
                         onClick={() => setSelectedPersonNo(rec.no)}
                         className={`cursor-pointer transition-colors ${
-                          isSelected ? 'bg-blue-50/70' : 'hover:bg-slate-50'
+                          isSelected ? 'bg-blue-50/70 dark:bg-blue-500/15' : 'hover:bg-slate-50/80 dark:hover:bg-slate-800/50'
                         }`}
                       >
-                        <td className="py-2.5 px-4 font-mono tabular-nums text-slate-500 whitespace-nowrap">
+                        <td className="py-2.5 px-4 font-mono tabular-nums text-slate-500 dark:text-slate-400 whitespace-nowrap">
                           {rec.no}
                         </td>
-                        <td className="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">
+                        <td className="py-2.5 px-4 font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap">
                           {rec.nama}
                         </td>
-                        <td className="py-2.5 px-4 text-slate-600 whitespace-nowrap">
+                        <td className="py-2.5 px-4 text-slate-600 dark:text-slate-400 whitespace-nowrap">
                           {rec.atasan}
                         </td>
-                        <td className="py-2.5 px-4 text-slate-600 whitespace-nowrap">
+                        <td className="py-2.5 px-4 text-slate-600 dark:text-slate-400 whitespace-nowrap">
                           {rec.posisi}
                         </td>
                         {dataset.availableMonths.map((bulan) => {
@@ -848,22 +848,22 @@ export function PnpDashboardView({
                               key={bulan}
                               className={`py-2.5 px-2.5 text-right font-mono tabular-nums whitespace-nowrap ${
                                 !m?.hasData
-                                  ? 'text-slate-300'
+                                  ? 'text-slate-300 dark:text-slate-600'
                                   : m.nilaiVal === 0
-                                    ? 'text-red-700 font-semibold'
+                                    ? 'text-red-700 dark:text-red-400 font-semibold'
                                     : isLow
-                                      ? 'text-amber-700 font-medium'
-                                      : 'text-slate-700'
+                                      ? 'text-amber-700 dark:text-amber-400 font-medium'
+                                      : 'text-slate-700 dark:text-slate-300'
                               }`}
                             >
                               {m?.scoreRaw || '—'}
                             </td>
                           );
                         })}
-                        <td className="py-2.5 px-4 text-right font-mono tabular-nums font-semibold text-blue-700 whitespace-nowrap">
+                        <td className="py-2.5 px-4 text-right font-mono tabular-nums font-semibold text-blue-700 dark:text-blue-400 whitespace-nowrap">
                           {rec.avgScore !== null ? rec.avgScore.toFixed(2) : '—'}
                         </td>
-                        <td className="py-2.5 px-4 text-right font-mono tabular-nums text-slate-600 whitespace-nowrap">
+                        <td className="py-2.5 px-4 text-right font-mono tabular-nums text-slate-600 dark:text-slate-400 whitespace-nowrap">
                           {rec.passCount}/{rec.filledMonthsCount}
                         </td>
                       </tr>

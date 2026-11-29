@@ -361,16 +361,16 @@ export function DivisionKpiDashboardView({
   return (
     <div className="space-y-6">
       {/* Header Card */}
-      <section className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <section className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl p-5 shadow-2xs flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="space-y-1 min-w-0 flex-1">
-          <p className="text-xs font-semibold text-blue-700">{contextEyebrow}</p>
+          <p className="text-xs font-semibold text-blue-700 dark:text-blue-400">{contextEyebrow}</p>
           <div>
             <EditableText
               as="h2"
               value={texts[titleKey]}
               onChange={(v) => onUpdateText(titleKey, v)}
               isEditing={isEditMode}
-              className="text-xl font-bold tracking-tight text-slate-900"
+              className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100"
               ariaLabel={`Edit judul halaman ${sheetLabel}`}
             />
           </div>
@@ -381,12 +381,12 @@ export function DivisionKpiDashboardView({
               value={texts[subtitleKey]}
               onChange={(v) => onUpdateText(subtitleKey, v)}
               isEditing={isEditMode}
-              className="text-xs text-slate-500"
+              className="text-xs text-slate-500 dark:text-slate-400"
               ariaLabel={`Edit subjudul halaman ${sheetLabel}`}
             />
           </div>
           {dataset && (
-            <p className="text-xs text-slate-500 font-mono tabular-nums pt-0.5">
+            <p className="text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums pt-0.5">
               {dataset.records.length} personel · {dataset.parameters.length}{' '}
               indikator · {dataset.availableMonths.length} bulan terisi
               {lastSyncedAt ? ` · Live Google Sheets (${lastSyncedAt})` : ''}
@@ -398,7 +398,7 @@ export function DivisionKpiDashboardView({
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 whitespace-nowrap"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{backLabel}</span>
@@ -407,7 +407,7 @@ export function DivisionKpiDashboardView({
           <button
             type="button"
             onClick={onOpenKpiOverview}
-            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 whitespace-nowrap"
           >
             <span>{texts.kpiBreadcrumbName}</span>
           </button>
@@ -415,7 +415,7 @@ export function DivisionKpiDashboardView({
           <button
             type="button"
             onClick={onOpenKpiDetail}
-            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 whitespace-nowrap"
           >
             <span>{texts.agentBreadcrumbName}</span>
           </button>
@@ -423,7 +423,7 @@ export function DivisionKpiDashboardView({
           <button
             type="button"
             onClick={onOpenOtherDivisionKpi}
-            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-[#0f295c] text-white text-xs font-medium hover:bg-[#173a7d] whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-[#0f295c] dark:bg-blue-600 text-white text-xs font-medium hover:bg-[#173a7d] dark:hover:bg-blue-500 whitespace-nowrap"
           >
             <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{otherDivisionKpiLabel}</span>
@@ -432,17 +432,17 @@ export function DivisionKpiDashboardView({
       </section>
 
       {error && (
-        <div className="bg-white border border-red-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border border-red-200 dark:border-red-500/40 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-1">
-            <p className="text-sm font-semibold text-red-700">
+            <p className="text-sm font-semibold text-red-700 dark:text-red-400">
               Gagal memuat sheet &ldquo;{sheetLabel}&rdquo;
             </p>
-            <p className="text-xs text-slate-600">{error}</p>
+            <p className="text-xs text-slate-600 dark:text-slate-300">{error}</p>
           </div>
           <button
             type="button"
             onClick={onRefresh}
-            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 shrink-0"
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 shrink-0"
           >
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Coba Lagi</span>
@@ -451,7 +451,7 @@ export function DivisionKpiDashboardView({
       )}
 
       {loading && !dataset && (
-        <div className="bg-white border border-slate-200 rounded-xl p-8 text-center text-xs text-slate-500">
+        <div className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl p-8 text-center text-xs text-slate-500 dark:text-slate-400">
           Memuat data {sheetLabel} dari Google Spreadsheet...
         </div>
       )}
@@ -460,49 +460,49 @@ export function DivisionKpiDashboardView({
         <>
           {/* 4 Summary KPI Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white border border-slate-200 rounded-xl p-4">
-              <div className="flex items-center justify-between text-xs text-slate-500">
+            <div className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl p-4 shadow-2xs">
+              <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                 <span>Personel {roleLabel}</span>
-                <Users className="h-4 w-4 text-blue-600" aria-hidden="true" />
+                <Users className="h-4 w-4 text-blue-600 dark:text-blue-400" aria-hidden="true" />
               </div>
-              <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900">
+              <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
                 {filteredRecords.length}
               </p>
-              <p className="mt-1 text-xs text-slate-500 truncate">
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 truncate">
                 Sheet {sheetLabel} · Posisi {posisiLabel}
               </p>
             </div>
 
-            <div className="bg-white border border-slate-200 rounded-xl p-4">
-              <div className="flex items-center justify-between text-xs text-slate-500">
+            <div className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl p-4 shadow-2xs">
+              <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                 <span>
                   {isSingleMonth
                     ? `Rata-rata ${getShortMonth(selectedPeriod)}`
                     : 'Rata-rata Final KPI'}
                 </span>
-                <TrendingUp className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                <TrendingUp className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
               </div>
-              <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900">
+              <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
                 {summaryMetrics.avgScore !== null
                   ? `${summaryMetrics.avgScore.toFixed(2)}%`
                   : '—'}
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 {isSingleMonth
                   ? `Bulan ${selectedPeriod} 2026`
                   : `Akumulasi ${dataset.availableMonths.length} bulan`}
               </p>
             </div>
 
-            <div className="bg-white border border-slate-200 rounded-xl p-4">
-              <div className="flex items-center justify-between text-xs text-slate-500">
+            <div className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl p-4 shadow-2xs">
+              <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                 <span>Top Performer</span>
-                <Award className="h-4 w-4 text-amber-600" aria-hidden="true" />
+                <Award className="h-4 w-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
               </div>
-              <p className="mt-2 text-base font-bold text-slate-900 truncate">
+              <p className="mt-2 text-base font-bold text-slate-900 dark:text-slate-100 truncate">
                 {summaryMetrics.topPerson?.nama ?? '—'}
               </p>
-              <p className="mt-1 text-xs text-slate-500 font-mono tabular-nums truncate">
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums truncate">
                 {summaryMetrics.topPerson
                   ? isSingleMonth
                     ? `${summaryMetrics.topPerson.months[selectedPeriod]?.totalRaw || '—'} · PERNER ${summaryMetrics.topPerson.perner}`
@@ -511,17 +511,17 @@ export function DivisionKpiDashboardView({
               </p>
             </div>
 
-            <div className="bg-white border border-slate-200 rounded-xl p-4">
-              <div className="flex items-center justify-between text-xs text-slate-500">
+            <div className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl p-4 shadow-2xs">
+              <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                 <span>Konsistensi Target</span>
-                <CheckCircle2 className="h-4 w-4 text-blue-600" aria-hidden="true" />
+                <CheckCircle2 className="h-4 w-4 text-blue-600 dark:text-blue-400" aria-hidden="true" />
               </div>
-              <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900">
+              <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
                 {summaryMetrics.consistencyPct !== null
                   ? `${summaryMetrics.consistencyPct}%`
                   : '—'}
               </p>
-              <p className="mt-1 text-xs text-slate-500 font-mono tabular-nums">
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
                 {summaryMetrics.consistencyTotal > 0
                   ? `${summaryMetrics.consistencyHits}/${summaryMetrics.consistencyTotal} bulan memenuhi target`
                   : 'Kolom konsistensi belum tersedia di sheet'}
@@ -531,13 +531,13 @@ export function DivisionKpiDashboardView({
 
           {/* 2-Column Interactive Analytics Charts */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
+            <section className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl p-5 shadow-2xs space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <h3 className="text-sm font-semibold text-slate-900">
+                  <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                     Tren Rata-rata Pencapaian Bulanan
                   </h3>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     Klik bulan untuk memfilter kartu KPI dan tabel rincian indikator.
                   </p>
                 </div>
@@ -545,7 +545,7 @@ export function DivisionKpiDashboardView({
                   <button
                     type="button"
                     onClick={() => onSelectMonth('ALL')}
-                    className="text-xs font-medium text-blue-700 hover:underline whitespace-nowrap"
+                    className="text-xs font-medium text-blue-700 dark:text-blue-400 hover:underline whitespace-nowrap"
                   >
                     Semua Bulan
                   </button>
@@ -567,30 +567,30 @@ export function DivisionKpiDashboardView({
                         onSelectMonth(isActive ? 'ALL' : trend.bulan)
                       }
                       className={`w-full text-left space-y-1 p-1.5 rounded-lg transition-colors ${
-                        isActive ? 'bg-blue-50/80' : 'hover:bg-slate-50'
+                        isActive ? 'bg-blue-50/80 dark:bg-blue-500/15' : 'hover:bg-slate-50/80 dark:hover:bg-slate-800/50'
                       }`}
                     >
                       <div className="flex items-center justify-between text-xs gap-2">
                         <span
                           className={`font-medium ${
                             isActive
-                              ? 'text-blue-700 font-semibold'
-                              : 'text-slate-700'
+                              ? 'text-blue-700 dark:text-blue-400 font-semibold'
+                              : 'text-slate-700 dark:text-slate-200'
                           }`}
                         >
                           {trend.bulan}
                         </span>
-                        <span className="font-mono tabular-nums text-slate-600">
+                        <span className="font-mono tabular-nums text-slate-600 dark:text-slate-400">
                           {trend.avgTotal !== null
                             ? `${trend.avgTotal.toFixed(2)}%`
                             : '—'}{' '}
                           · {trend.participantCount} org
                         </span>
                       </div>
-                      <div className="h-2 w-full rounded bg-slate-100 overflow-hidden">
+                      <div className="h-2 w-full rounded bg-slate-100 dark:bg-slate-800 overflow-hidden">
                         <div
                           className={`h-full rounded ${
-                            isActive ? 'bg-blue-600' : 'bg-[#0f295c]'
+                            isActive ? 'bg-blue-600' : 'bg-[#0f295c] dark:bg-blue-500'
                           }`}
                           style={{ width: `${pct}%` }}
                         />
@@ -601,15 +601,15 @@ export function DivisionKpiDashboardView({
               </div>
             </section>
 
-            <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
+            <section className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl p-5 shadow-2xs space-y-3">
               <div>
-                <h3 className="text-sm font-semibold text-slate-900">
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                   Rata-rata Bobot Indikator{' '}
                   {isSingleMonth
                     ? `(${getShortMonth(selectedPeriod)} 2026)`
                     : '(Rata-rata YTD)'}
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   Kontribusi bobot (%) masing-masing parameter terhadap total skor 100%.
                 </p>
               </div>
@@ -618,17 +618,17 @@ export function DivisionKpiDashboardView({
                 {parameterBreakdown.map((item) => (
                   <div key={item.key} className="space-y-1">
                     <div className="flex items-center justify-between text-xs gap-2">
-                      <span className="font-medium text-slate-700 truncate">
+                      <span className="font-medium text-slate-700 dark:text-slate-200 truncate">
                         {item.label}
                       </span>
-                      <span className="font-mono tabular-nums text-slate-600 shrink-0">
+                      <span className="font-mono tabular-nums text-slate-600 dark:text-slate-400 shrink-0">
                         {item.avgWeighted !== null
                           ? `${item.avgWeighted.toFixed(2)}%`
                           : '—'}
                         {item.weightLabel ? ` / ${item.weightLabel}` : ''}
                       </span>
                     </div>
-                    <div className="h-2 w-full rounded bg-slate-100 overflow-hidden">
+                    <div className="h-2 w-full rounded bg-slate-100 dark:bg-slate-800 overflow-hidden">
                       <div
                         className="h-full bg-blue-600 rounded"
                         style={{
@@ -644,17 +644,17 @@ export function DivisionKpiDashboardView({
 
           {/* Clickable Person Monthly Breakdown Drawer */}
           {selectedPerson && (
-            <section className="bg-white border border-blue-200 rounded-xl p-5 space-y-4">
+            <section className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border border-blue-200 dark:border-blue-500/40 rounded-xl p-5 shadow-2xs space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <p className="text-xs font-semibold text-blue-700">
+                  <p className="text-xs font-semibold text-blue-700 dark:text-blue-400">
                     Detail Pencapaian Bulanan {sheetLabel} · Atasan:{' '}
                     {selectedPerson.atasan}
                   </p>
-                  <h3 className="text-lg font-bold text-slate-900">
+                  <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">
                     {selectedPerson.nama}
                   </h3>
-                  <p className="text-xs text-slate-500 font-mono tabular-nums">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
                     Rank #{selectedPerson.rank ?? '—'} · PERNER{' '}
                     {selectedPerson.perner || '—'} · Final{' '}
                     {selectedPerson.finalRaw || '—'} · Konsistensi{' '}
@@ -665,7 +665,7 @@ export function DivisionKpiDashboardView({
                 <button
                   type="button"
                   onClick={() => setSelectedPersonNo(null)}
-                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 self-start sm:self-auto"
+                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 self-start sm:self-auto"
                 >
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Tutup Detail</span>
@@ -675,7 +675,7 @@ export function DivisionKpiDashboardView({
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold text-slate-600">
+                    <tr className="border-b border-slate-200/80 dark:border-slate-700/60 bg-slate-50/80 dark:bg-slate-800/70 text-xs font-semibold text-slate-600 dark:text-slate-300">
                       <th className="py-2 px-3 whitespace-nowrap">Bulan</th>
                       {dataset.parameters.map((param) => (
                         <th
@@ -691,12 +691,12 @@ export function DivisionKpiDashboardView({
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 text-xs">
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 text-xs">
                     {dataset.availableMonths.map((bulan) => {
                       const m = selectedPerson.months[bulan];
                       return (
-                        <tr key={bulan} className="hover:bg-slate-50">
-                          <td className="py-2 px-3 font-semibold text-slate-900 whitespace-nowrap">
+                        <tr key={bulan} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50">
+                          <td className="py-2 px-3 font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap">
                             {bulan}
                           </td>
                           {dataset.parameters.map((param) => {
@@ -710,12 +710,12 @@ export function DivisionKpiDashboardView({
                               >
                                 {met ? (
                                   <span>
-                                    <span className="text-slate-900">
+                                    <span className="text-slate-900 dark:text-slate-100">
                                       {met.rawValue || '—'}
                                     </span>
                                     {met.weightedRaw &&
                                       met.weightedRaw !== met.rawValue && (
-                                        <span className="text-blue-700 ml-1">
+                                        <span className="text-blue-700 dark:text-blue-400 ml-1">
                                           ({met.weightedRaw})
                                         </span>
                                       )}
@@ -726,7 +726,7 @@ export function DivisionKpiDashboardView({
                               </td>
                             );
                           })}
-                          <td className="py-2 px-3 text-right font-mono tabular-nums font-semibold text-blue-700 whitespace-nowrap">
+                          <td className="py-2 px-3 text-right font-mono tabular-nums font-semibold text-blue-700 dark:text-blue-400 whitespace-nowrap">
                             {m?.totalRaw || '—'}
                           </td>
                         </tr>
@@ -739,15 +739,15 @@ export function DivisionKpiDashboardView({
           )}
 
           {/* Main Leaderboard Table */}
-          <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <section className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl shadow-2xs overflow-hidden">
+            <div className="px-5 py-4 border-b border-slate-200/80 dark:border-slate-700/60 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
               <div>
-                <h3 className="text-base font-semibold text-slate-900">
+                <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
                   {isSingleMonth
                     ? `Rincian ${sheetLabel} Bulan ${selectedPeriod} 2026`
                     : `Rekap & Ranking ${sheetLabel} 2026`}
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   Menampilkan {filteredRecords.length} dari {dataset.records.length}{' '}
                   personel. Klik baris nama untuk rincian seluruh indikator per bulan.
                 </p>
@@ -756,7 +756,7 @@ export function DivisionKpiDashboardView({
               <div className="flex flex-wrap items-center gap-2">
                 <div className="relative">
                   <Search
-                    className="h-3.5 w-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2"
+                    className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2"
                     aria-hidden="true"
                   />
                   <input
@@ -765,7 +765,7 @@ export function DivisionKpiDashboardView({
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Cari nama atau PERNER..."
                     aria-label={`Cari nama atau PERNER ${sheetLabel}`}
-                    className="h-8 pl-8 pr-3 text-xs border border-slate-200 rounded-md bg-slate-50 text-slate-900 focus:outline-none focus:bg-white focus:border-blue-600"
+                    className="h-8 pl-8 pr-3 text-xs border border-slate-200 dark:border-slate-700 rounded-md bg-slate-50/90 dark:bg-slate-800/80 text-slate-900 dark:text-slate-100 focus:outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-blue-600"
                   />
                 </div>
 
@@ -773,7 +773,7 @@ export function DivisionKpiDashboardView({
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as SortKey)}
                   aria-label={`Urutkan ${sheetLabel}`}
-                  className="h-8 px-2.5 text-xs font-medium border border-slate-200 rounded-md bg-slate-50 text-slate-700 focus:outline-none focus:border-blue-600"
+                  className="h-8 px-2.5 text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-md bg-slate-50/90 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 focus:outline-none focus:border-blue-600"
                 >
                   <option value="rank">Urut: Ranking</option>
                   <option value="final-desc">Urut: Nilai Tertinggi</option>
@@ -783,10 +783,10 @@ export function DivisionKpiDashboardView({
                 <button
                   type="button"
                   onClick={handleExportCsv}
-                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700"
                 >
                   {!isOwnerVerified && (
-                    <Lock className="h-3 w-3 text-slate-400" aria-hidden="true" />
+                    <Lock className="h-3 w-3 text-slate-400 dark:text-slate-500" aria-hidden="true" />
                   )}
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Export CSV</span>
@@ -796,9 +796,9 @@ export function DivisionKpiDashboardView({
 
             <div className="overflow-x-auto max-h-[540px]">
               <table className="w-full text-left border-collapse">
-                <thead className="sticky top-0 bg-slate-50 border-b border-slate-200">
+                <thead className="sticky top-0 bg-slate-50/95 dark:bg-slate-800/95 backdrop-blur-sm border-b border-slate-200 dark:border-slate-700">
                   {isSingleMonth ? (
-                    <tr className="text-xs font-semibold text-slate-600">
+                    <tr className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                       <th className="py-2.5 px-4 whitespace-nowrap">Rank</th>
                       <th className="py-2.5 px-4 whitespace-nowrap">Nama</th>
                       <th className="py-2.5 px-4 whitespace-nowrap">PERNER</th>
@@ -815,7 +815,7 @@ export function DivisionKpiDashboardView({
                       </th>
                     </tr>
                   ) : (
-                    <tr className="text-xs font-semibold text-slate-600">
+                    <tr className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                       <th className="py-2.5 px-4 whitespace-nowrap">Rank</th>
                       <th className="py-2.5 px-4 whitespace-nowrap">Nama</th>
                       <th className="py-2.5 px-4 whitespace-nowrap">PERNER</th>
@@ -837,7 +837,7 @@ export function DivisionKpiDashboardView({
                     </tr>
                   )}
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-xs text-slate-700">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 text-xs text-slate-700 dark:text-slate-300">
                   {filteredRecords.map((rec) => {
                     const isSelected = selectedPersonNo === rec.no;
                     if (isSingleMonth) {
@@ -847,16 +847,16 @@ export function DivisionKpiDashboardView({
                           key={rec.no}
                           onClick={() => setSelectedPersonNo(rec.no)}
                           className={`cursor-pointer transition-colors ${
-                            isSelected ? 'bg-blue-50/70' : 'hover:bg-slate-50'
+                            isSelected ? 'bg-blue-50/70 dark:bg-blue-500/15' : 'hover:bg-slate-50/80 dark:hover:bg-slate-800/50'
                           }`}
                         >
-                          <td className="py-2.5 px-4 font-mono tabular-nums font-semibold text-slate-900 whitespace-nowrap">
+                          <td className="py-2.5 px-4 font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap">
                             #{rec.rank ?? rec.no}
                           </td>
-                          <td className="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">
+                          <td className="py-2.5 px-4 font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap">
                             {rec.nama}
                           </td>
-                          <td className="py-2.5 px-4 font-mono tabular-nums text-slate-500 whitespace-nowrap">
+                          <td className="py-2.5 px-4 font-mono tabular-nums text-slate-500 dark:text-slate-400 whitespace-nowrap">
                             {rec.perner}
                           </td>
                           {dataset.parameters.map((param) => {
@@ -873,7 +873,7 @@ export function DivisionKpiDashboardView({
                                     <span>{met.rawValue || '—'}</span>
                                     {met.weightedRaw &&
                                       met.weightedRaw !== met.rawValue && (
-                                        <span className="text-slate-400 ml-1">
+                                        <span className="text-slate-400 dark:text-slate-500 ml-1">
                                           ({met.weightedRaw})
                                         </span>
                                       )}
@@ -884,7 +884,7 @@ export function DivisionKpiDashboardView({
                               </td>
                             );
                           })}
-                          <td className="py-2.5 px-4 text-right font-mono tabular-nums font-semibold text-blue-700 whitespace-nowrap">
+                          <td className="py-2.5 px-4 text-right font-mono tabular-nums font-semibold text-blue-700 dark:text-blue-400 whitespace-nowrap">
                             {m?.totalRaw || '—'}
                           </td>
                         </tr>
@@ -896,19 +896,19 @@ export function DivisionKpiDashboardView({
                         key={rec.no}
                         onClick={() => setSelectedPersonNo(rec.no)}
                         className={`cursor-pointer transition-colors ${
-                          isSelected ? 'bg-blue-50/70' : 'hover:bg-slate-50'
+                          isSelected ? 'bg-blue-50/70 dark:bg-blue-500/15' : 'hover:bg-slate-50/80 dark:hover:bg-slate-800/50'
                         }`}
                       >
-                        <td className="py-2.5 px-4 font-mono tabular-nums font-semibold text-slate-900 whitespace-nowrap">
+                        <td className="py-2.5 px-4 font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap">
                           #{rec.rank ?? rec.no}
                         </td>
-                        <td className="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">
+                        <td className="py-2.5 px-4 font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap">
                           {rec.nama}
                         </td>
-                        <td className="py-2.5 px-4 font-mono tabular-nums text-slate-500 whitespace-nowrap">
+                        <td className="py-2.5 px-4 font-mono tabular-nums text-slate-500 dark:text-slate-400 whitespace-nowrap">
                           {rec.perner}
                         </td>
-                        <td className="py-2.5 px-4 text-slate-600 whitespace-nowrap">
+                        <td className="py-2.5 px-4 text-slate-600 dark:text-slate-300 whitespace-nowrap">
                           {rec.atasan}
                         </td>
                         {dataset.availableMonths.map((bulan) => {
@@ -918,20 +918,20 @@ export function DivisionKpiDashboardView({
                               key={bulan}
                               className={`py-2.5 px-2.5 text-right font-mono tabular-nums whitespace-nowrap ${
                                 !m?.hasData
-                                  ? 'text-slate-300'
+                                  ? 'text-slate-300 dark:text-slate-600'
                                   : (m.totalVal ?? 100) < 100
-                                    ? 'text-amber-700 font-medium'
-                                    : 'text-slate-700'
+                                    ? 'text-amber-700 dark:text-amber-400 font-medium'
+                                    : 'text-slate-700 dark:text-slate-200'
                               }`}
                             >
                               {m?.totalRaw || '—'}
                             </td>
                           );
                         })}
-                        <td className="py-2.5 px-4 text-right font-mono tabular-nums font-semibold text-blue-700 whitespace-nowrap">
+                        <td className="py-2.5 px-4 text-right font-mono tabular-nums font-semibold text-blue-700 dark:text-blue-400 whitespace-nowrap">
                           {rec.finalRaw || '—'}
                         </td>
-                        <td className="py-2.5 px-4 text-right font-mono tabular-nums text-slate-600 whitespace-nowrap">
+                        <td className="py-2.5 px-4 text-right font-mono tabular-nums text-slate-600 dark:text-slate-300 whitespace-nowrap">
                           {rec.consistencyTotalCount > 0
                             ? `${rec.consistencyHitCount}/${rec.consistencyTotalCount} bln`
                             : '—'}

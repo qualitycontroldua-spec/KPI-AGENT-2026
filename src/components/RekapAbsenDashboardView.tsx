@@ -59,17 +59,17 @@ type RealRowFilter = 'ALL' | 'has-absence' | 'AGENT' | 'NON AGENT';
 
 function getShiftCellClasses(code: string): string {
   const c = code.trim().toUpperCase();
-  if (!c) return 'bg-slate-50 text-slate-300';
-  if (c === '-') return 'bg-slate-100 text-slate-500';
-  if (c === 'CT') return 'bg-indigo-100 text-indigo-800 font-semibold';
-  if (c === 'CTF') return 'bg-amber-100 text-amber-800 font-semibold';
-  if (c === 'CDK') return 'bg-rose-100 text-rose-800 font-semibold';
-  if (c === 'OP') return 'bg-sky-100 text-sky-800 font-semibold';
-  if (c === 'CIK') return 'bg-teal-100 text-teal-800 font-semibold';
-  if (c === 'CM') return 'bg-pink-100 text-pink-800 font-semibold';
+  if (!c) return 'bg-slate-50/80 dark:bg-slate-800/40 text-slate-300 dark:text-slate-600';
+  if (c === '-') return 'bg-slate-100/90 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400';
+  if (c === 'CT') return 'bg-indigo-100 dark:bg-indigo-500/20 text-indigo-800 dark:text-indigo-200 font-semibold';
+  if (c === 'CTF') return 'bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-200 font-semibold';
+  if (c === 'CDK') return 'bg-rose-100 dark:bg-rose-500/20 text-rose-800 dark:text-rose-200 font-semibold';
+  if (c === 'OP') return 'bg-sky-100 dark:bg-sky-500/20 text-sky-800 dark:text-sky-200 font-semibold';
+  if (c === 'CIK') return 'bg-teal-100 dark:bg-teal-500/20 text-teal-800 dark:text-teal-200 font-semibold';
+  if (c === 'CM') return 'bg-pink-100 dark:bg-pink-500/20 text-pink-800 dark:text-pink-200 font-semibold';
   if (c === 'TR' || c === 'S')
-    return 'bg-violet-100 text-violet-800 font-semibold';
-  return 'bg-emerald-50 text-emerald-800 font-medium';
+    return 'bg-violet-100 dark:bg-violet-500/20 text-violet-800 dark:text-violet-200 font-semibold';
+  return 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 font-medium';
 }
 
 export function RekapAbsenDashboardView({
@@ -434,12 +434,12 @@ export function RekapAbsenDashboardView({
 
   if (loading && !dataset) {
     return (
-      <div className="bg-white border border-slate-200 rounded-xl p-10 text-center space-y-3">
-        <RefreshCw className="h-6 w-6 text-indigo-600 animate-spin mx-auto" />
-        <p className="text-sm font-semibold text-slate-900">
+      <div className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl shadow-2xs p-10 text-center space-y-3">
+        <RefreshCw className="h-6 w-6 text-indigo-600 dark:text-indigo-400 animate-spin mx-auto" />
+        <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
           Menarik data Rekap Absen QC2 (Januari – November 2026)...
         </p>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-slate-500 dark:text-slate-400">
           Memproses 11 file folder Google Drive (Sheet REKAP, REAL, dan Rekap Tidak Hadir).
         </p>
       </div>
@@ -448,16 +448,16 @@ export function RekapAbsenDashboardView({
 
   if (error && !dataset) {
     return (
-      <div className="bg-white border border-rose-200 rounded-xl p-6 space-y-3">
-        <p className="text-sm font-semibold text-rose-800">
+      <div className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-rose-200 dark:border-rose-500/40 rounded-xl shadow-2xs p-6 space-y-3">
+        <p className="text-sm font-semibold text-rose-800 dark:text-rose-200">
           Gagal memuat data Rekap Absen QC2
         </p>
-        <p className="text-xs text-rose-700">{error}</p>
+        <p className="text-xs text-rose-700 dark:text-rose-300">{error}</p>
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={onRefresh}
-            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#0f295c] text-white text-xs font-semibold hover:bg-[#173a7d]"
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#0f295c] dark:bg-blue-600 text-white text-xs font-semibold hover:bg-[#173a7d] dark:hover:bg-blue-500"
           >
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Coba Sinkronisasi Ulang</span>
@@ -465,7 +465,7 @@ export function RekapAbsenDashboardView({
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-slate-200/90 dark:border-slate-700/70 bg-white/80 dark:bg-slate-800/80 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{backLabel}</span>
@@ -489,10 +489,10 @@ export function RekapAbsenDashboardView({
   return (
     <div className="space-y-5">
       {/* Header Banner */}
-      <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+      <section className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl shadow-2xs p-5 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
           <div className="space-y-1.5 min-w-0">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
               <span>{contextEyebrow}</span>
               <span aria-hidden="true">·</span>
               <span>11 File Bulanan Drive</span>
@@ -510,7 +510,7 @@ export function RekapAbsenDashboardView({
               value={texts.absenSectionTitle}
               onChange={(v) => onUpdateText('absenSectionTitle', v)}
               isEditing={isEditMode}
-              className="text-xl font-bold tracking-tight text-slate-900"
+              className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100"
               ariaLabel="Edit judul Rekap Absen QC2"
             />
             <EditableText
@@ -519,7 +519,7 @@ export function RekapAbsenDashboardView({
               value={texts.absenSectionSubtitle}
               onChange={(v) => onUpdateText('absenSectionSubtitle', v)}
               isEditing={isEditMode}
-              className="text-xs text-slate-600 max-w-3xl"
+              className="text-xs text-slate-600 dark:text-slate-300 max-w-3xl"
               ariaLabel="Edit subjudul Rekap Absen QC2"
             />
           </div>
@@ -528,7 +528,7 @@ export function RekapAbsenDashboardView({
             <button
               type="button"
               onClick={onBack}
-              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200/90 dark:border-slate-700/70 bg-white/80 dark:bg-slate-800/80 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 whitespace-nowrap shrink-0"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{backLabel}</span>
@@ -536,7 +536,7 @@ export function RekapAbsenDashboardView({
             <button
               type="button"
               onClick={onOpenAttendance}
-              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200/90 dark:border-slate-700/70 bg-white/80 dark:bg-slate-800/80 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 whitespace-nowrap shrink-0"
             >
               <CalendarCheck className="h-3.5 w-3.5" aria-hidden="true" />
               <span>04. Attendance</span>
@@ -551,12 +551,12 @@ export function RekapAbsenDashboardView({
               title={maskSpreadsheetUrl(
                 activeSummaryMetrics?.fileUrl ?? REKAP_ABSEN_FOLDER_URL
               )}
-              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200/90 dark:border-slate-700/70 bg-white/80 dark:bg-slate-800/80 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 whitespace-nowrap shrink-0"
             >
               {isOwnerVerified ? (
-                <ExternalLink className="h-3.5 w-3.5 text-blue-600" aria-hidden="true" />
+                <ExternalLink className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
               ) : (
-                <Lock className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+                <Lock className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" aria-hidden="true" />
               )}
               <span>
                 {activeMonth !== 'ALL'
@@ -567,10 +567,10 @@ export function RekapAbsenDashboardView({
             <button
               type="button"
               onClick={handleExportCsv}
-              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200/90 dark:border-slate-700/70 bg-white/80 dark:bg-slate-800/80 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 whitespace-nowrap shrink-0"
             >
               {!isOwnerVerified && (
-                <Lock className="h-3 w-3 text-slate-400" aria-hidden="true" />
+                <Lock className="h-3 w-3 text-slate-400 dark:text-slate-500" aria-hidden="true" />
               )}
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Export CSV</span>
@@ -579,7 +579,7 @@ export function RekapAbsenDashboardView({
               type="button"
               onClick={onRefresh}
               disabled={loading}
-              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#0f295c] text-white text-xs font-semibold hover:bg-[#173a7d] disabled:opacity-60 whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#0f295c] dark:bg-blue-600 text-white text-xs font-semibold hover:bg-[#173a7d] dark:hover:bg-blue-500 disabled:opacity-60 whitespace-nowrap shrink-0"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`}
@@ -591,15 +591,15 @@ export function RekapAbsenDashboardView({
         </div>
 
         {/* Masked Drive Source Info + Quick Month Switcher */}
-        <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-1">
             <button
               type="button"
               onClick={() => onSelectMonth('ALL')}
               className={`px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
                 activeMonth === 'ALL'
-                  ? 'bg-[#0f295c] text-white'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  ? 'bg-[#0f295c] dark:bg-blue-600 text-white'
+                  : 'bg-slate-100/90 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-slate-700'
               }`}
             >
               Semua Bulan (Jan–Nov)
@@ -612,8 +612,8 @@ export function RekapAbsenDashboardView({
                   onClick={() => onSelectMonth(m)}
                   className={`px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
                     activeMonth === m
-                      ? 'bg-indigo-600 text-white'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                      ? 'bg-indigo-600 dark:bg-blue-600 text-white'
+                      : 'bg-slate-100/90 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-slate-700'
                   }`}
                 >
                   {getShortMonth(m)}
@@ -622,8 +622,8 @@ export function RekapAbsenDashboardView({
             )}
           </div>
 
-          <div className="flex items-center gap-1.5 text-[11px] text-slate-500 font-mono select-none">
-            <FileSpreadsheet className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+          <div className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 font-mono select-none">
+            <FileSpreadsheet className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500 shrink-0" />
             <span className="truncate max-w-[260px]">
               {maskSpreadsheetUrl(REKAP_ABSEN_FOLDER_URL)}
             </span>
@@ -634,59 +634,59 @@ export function RekapAbsenDashboardView({
       {/* Top 4 KPI Cards */}
       {activeSummaryMetrics && (
         <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-white border border-slate-200 rounded-xl p-4">
-            <div className="flex items-center justify-between text-xs text-slate-500">
+          <div className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl shadow-2xs p-4">
+            <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
               <span>Realisasi Kehadiran (HK)</span>
-              <CalendarCheck className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+              <CalendarCheck className="h-4 w-4 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
             </div>
-            <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900">
+            <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
               {activeSummaryMetrics.attendanceRatePct}%
             </p>
-            <p className="mt-1 text-xs text-slate-600 font-mono tabular-nums">
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-300 font-mono tabular-nums">
               {activeSummaryMetrics.hkRealisasi.toLocaleString('id-ID')} /{' '}
               {activeSummaryMetrics.hkRoster.toLocaleString('id-ID')} hari kerja
             </p>
           </div>
 
-          <div className="bg-white border border-slate-200 rounded-xl p-4">
-            <div className="flex items-center justify-between text-xs text-slate-500">
+          <div className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl shadow-2xs p-4">
+            <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
               <span>Realisasi Produktivitas</span>
-              <Users className="h-4 w-4 text-blue-600" aria-hidden="true" />
+              <Users className="h-4 w-4 text-blue-600 dark:text-blue-400" aria-hidden="true" />
             </div>
-            <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900">
+            <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
               {activeSummaryMetrics.productivityRatePct}%
             </p>
-            <p className="mt-1 text-xs text-slate-600 font-mono tabular-nums">
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-300 font-mono tabular-nums">
               {activeSummaryMetrics.prodRealisasi.toLocaleString('id-ID')} hr · WIO{' '}
               {activeSummaryMetrics.wio.toLocaleString('id-ID')} · Libur{' '}
               {activeSummaryMetrics.libur.toLocaleString('id-ID')}
             </p>
           </div>
 
-          <div className="bg-white border border-slate-200 rounded-xl p-4">
-            <div className="flex items-center justify-between text-xs text-slate-500">
+          <div className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl shadow-2xs p-4">
+            <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
               <span>Total Ketidakhadiran</span>
-              <CalendarDays className="h-4 w-4 text-amber-600" aria-hidden="true" />
+              <CalendarDays className="h-4 w-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
             </div>
-            <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900">
+            <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
               {activeSummaryMetrics.totalKetidakhadiran.toLocaleString('id-ID')} hr
             </p>
-            <p className="mt-1 text-xs text-slate-600 font-mono tabular-nums leading-snug">
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-300 font-mono tabular-nums leading-snug">
               Cuti {activeSummaryMetrics.cuti} · CTF {activeSummaryMetrics.ctf} · CM{' '}
               {activeSummaryMetrics.cm} · CDK {activeSummaryMetrics.cudak} · OP{' '}
               {activeSummaryMetrics.opname} · CIK {activeSummaryMetrics.cik}
             </p>
           </div>
 
-          <div className="bg-white border border-slate-200 rounded-xl p-4">
-            <div className="flex items-center justify-between text-xs text-slate-500">
+          <div className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl shadow-2xs p-4">
+            <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
               <span>Shift Allowance &amp; Log Tidak Hadir</span>
-              <FileSpreadsheet className="h-4 w-4 text-indigo-600" aria-hidden="true" />
+              <FileSpreadsheet className="h-4 w-4 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
             </div>
-            <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900">
+            <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
               {activeSummaryMetrics.shiftAllowance.toLocaleString('id-ID')}
             </p>
-            <p className="mt-1 text-xs text-slate-600 font-mono tabular-nums">
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-300 font-mono tabular-nums">
               {activeSummaryMetrics.tidakHadirLogCount} entri Rekap Tidak Hadir ·{' '}
               {activeSummaryMetrics.personnelCount} personel
             </p>
@@ -695,11 +695,11 @@ export function RekapAbsenDashboardView({
       )}
 
       {/* Main View Mode Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200 rounded-xl p-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl shadow-2xs p-3">
         <div
           role="tablist"
           aria-label="Pilih tampilan Rekap Absen QC2"
-          className="inline-flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-lg"
+          className="inline-flex flex-wrap items-center gap-1 p-1 bg-slate-100/90 dark:bg-slate-800/80 rounded-lg"
         >
           <button
             type="button"
@@ -708,8 +708,8 @@ export function RekapAbsenDashboardView({
             onClick={() => setViewTab('rekap')}
             className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
               viewTab === 'rekap'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 shadow-2xs'
+                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             Ringkasan &amp; Grafik (REKAP)
@@ -721,8 +721,8 @@ export function RekapAbsenDashboardView({
             onClick={() => setViewTab('real')}
             className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
               viewTab === 'real'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 shadow-2xs'
+                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             Jadwal Harian 1–Akhir Bulan (REAL)
@@ -734,8 +734,8 @@ export function RekapAbsenDashboardView({
             onClick={() => setViewTab('tidak-hadir')}
             className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
               viewTab === 'tidak-hadir'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 shadow-2xs'
+                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             Log Rekap Tidak Hadir ({filteredTidakHadirRows.length})
@@ -745,7 +745,7 @@ export function RekapAbsenDashboardView({
         {/* Search & Shared Filter */}
         <div className="relative w-full sm:w-64">
           <Search
-            className="h-3.5 w-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"
+            className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"
             aria-hidden="true"
           />
           <input
@@ -753,7 +753,7 @@ export function RekapAbsenDashboardView({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cari nama, PERNER, TL, alasan..."
-            className="w-full h-9 pl-8 pr-3 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-indigo-600 focus:bg-white"
+            className="w-full h-9 pl-8 pr-3 text-xs bg-slate-50/90 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-indigo-600 dark:focus:border-blue-400 focus:bg-white dark:focus:bg-slate-900"
           />
         </div>
       </div>
@@ -764,19 +764,19 @@ export function RekapAbsenDashboardView({
           {/* Dual Visual Charts Row */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
             {/* Left: 11-Month Attendance & Ketidakhadiran Bar Chart */}
-            <section className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between gap-4">
+            <section className="lg:col-span-7 bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl shadow-2xs p-5 flex flex-col justify-between gap-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <h3 className="text-sm font-semibold text-slate-900">
+                  <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                     Tren Bulanan Kehadiran &amp; Ketidakhadiran (Jan–Nov)
                   </h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     Klik bulan untuk memfilter data bulanan secara langsung.
                   </p>
                 </div>
-                <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-600">
+                <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-600 dark:text-slate-300">
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-xs bg-indigo-600" />
+                    <span className="h-2.5 w-2.5 rounded-xs bg-indigo-600 dark:bg-indigo-500" />
                     Cuti (CT)
                   </span>
                   <span className="inline-flex items-center gap-1.5">
@@ -784,11 +784,11 @@ export function RekapAbsenDashboardView({
                     CTF (Sakit)
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-xs bg-pink-600" />
+                    <span className="h-2.5 w-2.5 rounded-xs bg-pink-600 dark:bg-pink-500" />
                     CM
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-xs bg-rose-600" />
+                    <span className="h-2.5 w-2.5 rounded-xs bg-rose-600 dark:bg-rose-500" />
                     CDK / OP / CIK
                   </span>
                 </div>
@@ -820,26 +820,26 @@ export function RekapAbsenDashboardView({
                       onMouseLeave={() => setHoveredMonthIdx(null)}
                       className={`w-full text-left rounded-lg p-2 transition-colors ${
                         isSelected
-                          ? 'bg-indigo-50/70 ring-1 ring-indigo-300'
-                          : 'hover:bg-slate-50'
+                          ? 'bg-indigo-50/75 dark:bg-indigo-500/15 ring-1 ring-indigo-300 dark:ring-indigo-500/40'
+                          : 'hover:bg-slate-50/80 dark:hover:bg-slate-800/60'
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                        <span className="font-semibold text-slate-900">
+                        <span className="font-semibold text-slate-900 dark:text-slate-100">
                           {m.label}
-                          <span className="ml-2 font-mono tabular-nums text-[11px] font-normal text-emerald-700">
+                          <span className="ml-2 font-mono tabular-nums text-[11px] font-normal text-emerald-700 dark:text-emerald-400">
                             HK {m.attendanceRatePct}%
                           </span>
                         </span>
-                        <span className="font-mono tabular-nums text-[11px] text-slate-600">
+                        <span className="font-mono tabular-nums text-[11px] text-slate-600 dark:text-slate-300">
                           {m.totalKetidakhadiran} hr absen (CT {m.cuti} · CTF{' '}
                           {m.ctf} · CM {m.cm} · CDK/OP/CIK {otherAbs})
                         </span>
                       </div>
-                      <div className="mt-1.5 h-2.5 w-full rounded bg-slate-100 overflow-hidden flex">
+                      <div className="mt-1.5 h-2.5 w-full rounded bg-slate-100 dark:bg-slate-800 overflow-hidden flex">
                         {m.cuti > 0 && (
                           <div
-                            className="h-full bg-indigo-600"
+                            className="h-full bg-indigo-600 dark:bg-indigo-500"
                             style={{ width: `${Math.max(2, cutiW)}%` }}
                           />
                         )}
@@ -851,19 +851,19 @@ export function RekapAbsenDashboardView({
                         )}
                         {m.cm > 0 && (
                           <div
-                            className="h-full bg-pink-600"
+                            className="h-full bg-pink-600 dark:bg-pink-500"
                             style={{ width: `${Math.max(2, cmW)}%` }}
                           />
                         )}
                         {otherAbs > 0 && (
                           <div
-                            className="h-full bg-rose-600"
+                            className="h-full bg-rose-600 dark:bg-rose-500"
                             style={{ width: `${Math.max(2, otherW)}%` }}
                           />
                         )}
                       </div>
                       {hoveredMonthIdx === idx && (
-                        <p className="mt-1 text-[11px] text-slate-500 font-mono tabular-nums">
+                        <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400 font-mono tabular-nums">
                           HK Realisasi {m.hkRealisasi}/{m.hkRoster} · Prod{' '}
                           {m.prodRealisasi}/{m.prodRoster} ({m.productivityRatePct}%)
                           · Shift Allowance {m.shiftAllowance}
@@ -876,13 +876,13 @@ export function RekapAbsenDashboardView({
             </section>
 
             {/* Right: Team Leader Breakdown + Category Totals */}
-            <section className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between gap-4">
+            <section className="lg:col-span-5 bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl shadow-2xs p-5 flex flex-col justify-between gap-4">
               <div className="space-y-3">
                 <div>
-                  <h3 className="text-sm font-semibold text-slate-900">
+                  <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                     Rekap Kehadiran per Team Leader
                   </h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     Klik baris TL untuk memfilter tabel personel di bawah.
                   </p>
                 </div>
@@ -899,22 +899,22 @@ export function RekapAbsenDashboardView({
                         }
                         className={`w-full text-left p-2.5 rounded-lg border transition-colors ${
                           isTlActive
-                            ? 'border-indigo-400 bg-indigo-50/70'
-                            : 'border-slate-100 bg-slate-50/50 hover:bg-slate-50'
+                            ? 'border-indigo-400 dark:border-indigo-500/60 bg-indigo-50/75 dark:bg-indigo-500/15'
+                            : 'border-slate-100 dark:border-slate-700/60 bg-slate-50/60 dark:bg-slate-800/50 hover:bg-slate-50 dark:hover:bg-slate-800/80'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2 text-xs">
-                          <span className="font-semibold text-slate-900">
+                          <span className="font-semibold text-slate-900 dark:text-slate-100">
                             TL {t.tl}{' '}
-                            <span className="font-mono tabular-nums font-normal text-slate-500">
+                            <span className="font-mono tabular-nums font-normal text-slate-500 dark:text-slate-400">
                               ({t.count} org)
                             </span>
                           </span>
-                          <span className="font-mono tabular-nums font-semibold text-emerald-700">
+                          <span className="font-mono tabular-nums font-semibold text-emerald-700 dark:text-emerald-400">
                             {t.ratePct}% HK
                           </span>
                         </div>
-                        <div className="mt-1 flex items-center justify-between text-[11px] font-mono tabular-nums text-slate-600">
+                        <div className="mt-1 flex items-center justify-between text-[11px] font-mono tabular-nums text-slate-600 dark:text-slate-300">
                           <span>
                             HK {t.hkRealisasi.toLocaleString('id-ID')}/
                             {t.hkRoster.toLocaleString('id-ID')}
@@ -924,9 +924,9 @@ export function RekapAbsenDashboardView({
                             {t.shiftAllowance}
                           </span>
                         </div>
-                        <div className="mt-1.5 h-1.5 w-full rounded bg-slate-200/70 overflow-hidden">
+                        <div className="mt-1.5 h-1.5 w-full rounded bg-slate-200/70 dark:bg-slate-700/70 overflow-hidden">
                           <div
-                            className="h-full bg-emerald-600 rounded"
+                            className="h-full bg-emerald-600 dark:bg-emerald-500 rounded"
                             style={{ width: `${Math.min(100, Math.max(4, t.ratePct))}%` }}
                           />
                         </div>
@@ -937,28 +937,28 @@ export function RekapAbsenDashboardView({
               </div>
 
               {activeSummaryMetrics && (
-                <div className="pt-3 border-t border-slate-100 grid grid-cols-3 gap-2 text-center">
+                <div className="pt-3 border-t border-slate-100 dark:border-slate-800 grid grid-cols-3 gap-2 text-center">
                   <div>
-                    <p className="text-[10px] uppercase tracking-wide text-slate-400">
+                    <p className="text-[10px] uppercase tracking-wide text-slate-400 dark:text-slate-500">
                       Cuti / CM
                     </p>
-                    <p className="text-xs font-bold font-mono tabular-nums text-indigo-700">
+                    <p className="text-xs font-bold font-mono tabular-nums text-indigo-700 dark:text-indigo-400">
                       {activeSummaryMetrics.cuti} / {activeSummaryMetrics.cm} hr
                     </p>
                   </div>
                   <div>
-                    <p className="text-[10px] uppercase tracking-wide text-slate-400">
+                    <p className="text-[10px] uppercase tracking-wide text-slate-400 dark:text-slate-500">
                       CTF / OP
                     </p>
-                    <p className="text-xs font-bold font-mono tabular-nums text-amber-700">
+                    <p className="text-xs font-bold font-mono tabular-nums text-amber-700 dark:text-amber-400">
                       {activeSummaryMetrics.ctf} / {activeSummaryMetrics.opname} hr
                     </p>
                   </div>
                   <div>
-                    <p className="text-[10px] uppercase tracking-wide text-slate-400">
+                    <p className="text-[10px] uppercase tracking-wide text-slate-400 dark:text-slate-500">
                       CDK / CIK
                     </p>
-                    <p className="text-xs font-bold font-mono tabular-nums text-rose-700">
+                    <p className="text-xs font-bold font-mono tabular-nums text-rose-700 dark:text-rose-400">
                       {activeSummaryMetrics.cudak} / {activeSummaryMetrics.cik} hr
                     </p>
                   </div>
@@ -968,13 +968,13 @@ export function RekapAbsenDashboardView({
           </div>
 
           {/* Personnel Rekap Table */}
-          <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-            <div className="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <section className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl shadow-2xs overflow-hidden">
+            <div className="p-4 border-b border-slate-100 dark:border-slate-700/60 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 className="text-sm font-semibold text-slate-900">
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                   Tabel Rekap Absensi Personel ({rekapRows.length} orang)
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   Klik nama personel untuk melihat rincian per bulan dan jadwal harian REAL.
                 </p>
               </div>
@@ -984,7 +984,7 @@ export function RekapAbsenDashboardView({
                   aria-label="Filter Team Leader"
                   value={tlFilter}
                   onChange={(e) => setTlFilter(e.target.value)}
-                  className="h-9 px-2.5 text-xs bg-white border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:border-indigo-600"
+                  className="h-9 px-2.5 text-xs bg-white/85 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-200 focus:outline-none focus:border-indigo-600 dark:focus:border-blue-400"
                 >
                   <option value="ALL">Semua TL</option>
                   {dataset.tlOptions.map((tl) => (
@@ -998,7 +998,7 @@ export function RekapAbsenDashboardView({
                   aria-label="Filter Posisi"
                   value={posisiFilter}
                   onChange={(e) => setPosisiFilter(e.target.value)}
-                  className="h-9 px-2.5 text-xs bg-white border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:border-indigo-600"
+                  className="h-9 px-2.5 text-xs bg-white/85 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-200 focus:outline-none focus:border-indigo-600 dark:focus:border-blue-400"
                 >
                   <option value="ALL">Semua Posisi</option>
                   {dataset.posisiOptions.map((pos) => (
@@ -1012,7 +1012,7 @@ export function RekapAbsenDashboardView({
                   aria-label="Urutkan tabel"
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as RekapSortKey)}
-                  className="h-9 px-2.5 text-xs bg-white border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:border-indigo-600"
+                  className="h-9 px-2.5 text-xs bg-white/85 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-200 focus:outline-none focus:border-indigo-600 dark:focus:border-blue-400"
                 >
                   <option value="absen-desc">Ketidakhadiran Terbanyak</option>
                   <option value="rate-asc">Kehadiran % Terendah</option>
@@ -1026,7 +1026,7 @@ export function RekapAbsenDashboardView({
 
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
-                <thead className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-600">
+                <thead className="bg-slate-50/90 dark:bg-slate-800/90 border-b border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
                   <tr>
                     <th className="py-2.5 px-3 whitespace-nowrap">TL</th>
                     <th className="py-2.5 px-3 whitespace-nowrap">Nama &amp; PERNER</th>
@@ -1044,68 +1044,68 @@ export function RekapAbsenDashboardView({
                     <th className="py-2.5 px-3 text-right whitespace-nowrap">Shift Allow</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-xs">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 text-xs">
                   {rekapRows.map((row) => (
                     <tr
                       key={`${row.personKey}-${row.month}`}
                       onClick={() => setSelectedPersonKey(row.personKey)}
                       className={`cursor-pointer transition-colors ${
                         selectedPersonKey === row.personKey
-                          ? 'bg-indigo-50/70'
-                          : 'hover:bg-slate-50'
+                          ? 'bg-indigo-50/75 dark:bg-indigo-500/20'
+                          : 'hover:bg-slate-50/80 dark:hover:bg-slate-800/50'
                       }`}
                     >
-                      <td className="py-2.5 px-3 font-medium text-slate-600 whitespace-nowrap">
+                      <td className="py-2.5 px-3 font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap">
                         {row.tl}
                       </td>
                       <td className="py-2.5 px-3 whitespace-nowrap">
-                        <p className="font-semibold text-slate-900">{row.nama}</p>
-                        <p className="text-[11px] font-mono tabular-nums text-slate-400">
+                        <p className="font-semibold text-slate-900 dark:text-slate-100">{row.nama}</p>
+                        <p className="text-[11px] font-mono tabular-nums text-slate-400 dark:text-slate-500">
                           {row.perner}
                         </p>
                       </td>
-                      <td className="py-2.5 px-3 text-slate-600 whitespace-nowrap">
+                      <td className="py-2.5 px-3 text-slate-600 dark:text-slate-300 whitespace-nowrap">
                         {row.posisi}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono tabular-nums text-slate-700 whitespace-nowrap">
+                      <td className="py-2.5 px-3 text-right font-mono tabular-nums text-slate-700 dark:text-slate-200 whitespace-nowrap">
                         {row.hkRealisasi}/{row.hkRoster}
                       </td>
                       <td
                         className={`py-2.5 px-3 text-right font-mono tabular-nums font-semibold whitespace-nowrap ${
                           row.attendanceRatePct < 90
-                            ? 'text-rose-700'
+                            ? 'text-rose-700 dark:text-rose-400'
                             : row.attendanceRatePct < 97
-                              ? 'text-amber-700'
-                              : 'text-emerald-700'
+                              ? 'text-amber-700 dark:text-amber-400'
+                              : 'text-emerald-700 dark:text-emerald-400'
                         }`}
                       >
                         {row.attendanceRatePct}%
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono tabular-nums text-slate-500">
+                      <td className="py-2.5 px-3 text-right font-mono tabular-nums text-slate-500 dark:text-slate-400">
                         {row.libur}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono tabular-nums text-indigo-700">
+                      <td className="py-2.5 px-3 text-right font-mono tabular-nums text-indigo-700 dark:text-indigo-400">
                         {row.cuti || '—'}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono tabular-nums text-amber-700">
+                      <td className="py-2.5 px-3 text-right font-mono tabular-nums text-amber-700 dark:text-amber-400">
                         {row.ctf || '—'}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono tabular-nums text-rose-700">
+                      <td className="py-2.5 px-3 text-right font-mono tabular-nums text-rose-700 dark:text-rose-400">
                         {row.cudak || '—'}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono tabular-nums text-sky-700">
+                      <td className="py-2.5 px-3 text-right font-mono tabular-nums text-sky-700 dark:text-sky-400">
                         {row.opname || '—'}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono tabular-nums text-teal-700">
+                      <td className="py-2.5 px-3 text-right font-mono tabular-nums text-teal-700 dark:text-teal-400">
                         {row.cik || '—'}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono tabular-nums text-pink-700">
+                      <td className="py-2.5 px-3 text-right font-mono tabular-nums text-pink-700 dark:text-pink-400">
                         {row.cm || '—'}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono tabular-nums font-bold text-slate-900">
+                      <td className="py-2.5 px-3 text-right font-mono tabular-nums font-bold text-slate-900 dark:text-slate-100">
                         {row.totalKetidakhadiran}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono tabular-nums text-slate-700">
+                      <td className="py-2.5 px-3 text-right font-mono tabular-nums text-slate-700 dark:text-slate-200">
                         {row.shiftAllowance || '—'}
                       </td>
                     </tr>
@@ -1114,7 +1114,7 @@ export function RekapAbsenDashboardView({
                     <tr>
                       <td
                         colSpan={14}
-                        className="py-10 text-center text-xs text-slate-400"
+                        className="py-10 text-center text-xs text-slate-400 dark:text-slate-500"
                       >
                         Tidak ada personel yang sesuai dengan filter pencarian.
                       </td>
@@ -1131,13 +1131,13 @@ export function RekapAbsenDashboardView({
       {viewTab === 'real' && dataset && activeRealMonth && (
         <div className="space-y-4">
           {/* Month & Filter Bar for REAL */}
-          <section className="bg-white border border-slate-200 rounded-xl p-4 space-y-4">
+          <section className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl shadow-2xs p-4 space-y-4">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
               <div>
-                <h3 className="text-sm font-semibold text-slate-900">
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                   Jadwal Kehadiran Harian Sheet REAL — {getShortMonth(realDisplayMonth)} 2026 (Tanggal 1–{activeRealMonth.daysInMonth})
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   Pilih bulan untuk melihat jadwal shift harian (A–I), libur (-), dan penandaan ketidakhadiran (CT, CTF, CDK, OP, CIK, CM).
                 </p>
               </div>
@@ -1146,7 +1146,7 @@ export function RekapAbsenDashboardView({
                   aria-label="Pilih bulan untuk jadwal REAL"
                   value={realDisplayMonth}
                   onChange={(e) => onSelectMonth(e.target.value)}
-                  className="h-9 px-2.5 text-xs bg-white border border-slate-200 rounded-lg font-medium text-slate-800 focus:outline-none focus:border-indigo-600"
+                  className="h-9 px-2.5 text-xs bg-white/85 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:border-indigo-600 dark:focus:border-blue-400"
                 >
                   {dataset.availableMonths.map((m) => (
                     <option key={m} value={m}>
@@ -1160,7 +1160,7 @@ export function RekapAbsenDashboardView({
                   onChange={(e) =>
                     setRealRowFilter(e.target.value as RealRowFilter)
                   }
-                  className="h-9 px-2.5 text-xs bg-white border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:border-indigo-600"
+                  className="h-9 px-2.5 text-xs bg-white/85 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-200 focus:outline-none focus:border-indigo-600 dark:focus:border-blue-400"
                 >
                   <option value="ALL">Semua Personel ({activeRealMonth.rows.length})</option>
                   <option value="has-absence">Hanya yang Ada Ketidakhadiran</option>
@@ -1171,18 +1171,18 @@ export function RekapAbsenDashboardView({
             </div>
 
             {/* Daily Presence Column Diagram across Day 1..End of Month */}
-            <div className="pt-2 border-t border-slate-100 space-y-2">
+            <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="font-semibold text-slate-700">
+                <span className="font-semibold text-slate-700 dark:text-slate-200">
                   Grafik Kehadiran Harian Tanggal 1–{activeRealMonth.daysInMonth}
                 </span>
-                <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-600">
+                <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-600 dark:text-slate-300">
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-xs bg-emerald-600" />
+                    <span className="h-2.5 w-2.5 rounded-xs bg-emerald-600 dark:bg-emerald-500" />
                     Hadir Shift (A–I)
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-xs bg-slate-300" />
+                    <span className="h-2.5 w-2.5 rounded-xs bg-slate-300 dark:bg-slate-600" />
                     Libur (-)
                   </span>
                   <span className="inline-flex items-center gap-1.5">
@@ -1211,13 +1211,13 @@ export function RekapAbsenDashboardView({
                         title={`Tgl ${d.day} (${d.dayName}): Hadir ${d.hadirCount}, Libur ${d.liburCount}, Tidak Hadir ${d.absenCount}`}
                         className="flex flex-col items-center justify-end gap-1 h-full"
                       >
-                        <div className="w-full max-w-[14px] flex flex-col-reverse rounded-xs overflow-hidden bg-slate-100">
+                        <div className="w-full max-w-[14px] flex flex-col-reverse rounded-xs overflow-hidden bg-slate-100 dark:bg-slate-800">
                           <div
-                            className="w-full bg-emerald-600"
+                            className="w-full bg-emerald-600 dark:bg-emerald-500"
                             style={{ height: `${hadirH}px` }}
                           />
                           <div
-                            className="w-full bg-slate-300"
+                            className="w-full bg-slate-300 dark:bg-slate-600"
                             style={{ height: `${liburH}px` }}
                           />
                           {absenH > 0 && (
@@ -1227,7 +1227,7 @@ export function RekapAbsenDashboardView({
                             />
                           )}
                         </div>
-                        <span className="text-[10px] font-mono tabular-nums text-slate-500">
+                        <span className="text-[10px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
                           {d.day}
                         </span>
                       </div>
@@ -1238,82 +1238,82 @@ export function RekapAbsenDashboardView({
             </div>
 
             {/* Code Legend */}
-            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 text-[11px] text-slate-600">
-              <span className="font-semibold text-slate-700 mr-1">Keterangan Kode:</span>
-              <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 font-mono">
+            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-300">
+              <span className="font-semibold text-slate-700 dark:text-slate-200 mr-1">Keterangan Kode:</span>
+              <span className="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 font-mono">
                 A–I = Masuk Shift
               </span>
-              <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-mono">
+              <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono">
                 - = Libur
               </span>
-              <span className="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 font-mono">
+              <span className="px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-500/20 text-indigo-800 dark:text-indigo-200 font-mono">
                 CT = Cuti
               </span>
-              <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-mono">
+              <span className="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-200 font-mono">
                 CTF = Sakit (S.Dokter)
               </span>
-              <span className="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 font-mono">
+              <span className="px-1.5 py-0.5 rounded bg-rose-100 dark:bg-rose-500/20 text-rose-800 dark:text-rose-200 font-mono">
                 CDK = Cuti Mendadak
               </span>
-              <span className="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-mono">
+              <span className="px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-500/20 text-sky-800 dark:text-sky-200 font-mono">
                 OP = Opname
               </span>
-              <span className="px-1.5 py-0.5 rounded bg-teal-100 text-teal-800 font-mono">
+              <span className="px-1.5 py-0.5 rounded bg-teal-100 dark:bg-teal-500/20 text-teal-800 dark:text-teal-200 font-mono">
                 CIK = Izin Khusus
               </span>
-              <span className="px-1.5 py-0.5 rounded bg-pink-100 text-pink-800 font-mono">
+              <span className="px-1.5 py-0.5 rounded bg-pink-100 dark:bg-pink-500/20 text-pink-800 dark:text-pink-200 font-mono">
                 CM = Melahirkan
               </span>
             </div>
           </section>
 
           {/* Daily Calendar Matrix Table */}
-          <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+          <section className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl shadow-2xs overflow-hidden">
             <div className="overflow-x-auto max-h-[560px]">
               <table className="w-full text-left border-collapse">
-                <thead className="sticky top-0 z-20 bg-slate-50 border-b border-slate-200 text-[10px] font-semibold text-slate-600">
+                <thead className="sticky top-0 z-20 bg-slate-50/95 dark:bg-slate-800/95 backdrop-blur-sm border-b border-slate-200 dark:border-slate-700 text-[10px] font-semibold text-slate-600 dark:text-slate-300">
                   <tr>
-                    <th className="sticky left-0 z-30 bg-slate-50 py-2 px-3 border-r border-slate-200 min-w-[180px]">
+                    <th className="sticky left-0 z-30 bg-slate-50/95 dark:bg-slate-800/95 backdrop-blur-sm py-2 px-3 border-r border-slate-200 dark:border-slate-700 min-w-[180px]">
                       Nama &amp; PERNER
                     </th>
-                    <th className="py-2 px-2 border-r border-slate-200 whitespace-nowrap">
+                    <th className="py-2 px-2 border-r border-slate-200 dark:border-slate-700 whitespace-nowrap">
                       Posisi
                     </th>
                     {activeRealMonth.dayHeaders.map((h) => (
                       <th
                         key={h.day}
-                        className="py-1.5 px-1 text-center border-r border-slate-100 min-w-[34px] font-mono tabular-nums"
+                        className="py-1.5 px-1 text-center border-r border-slate-100 dark:border-slate-800 min-w-[34px] font-mono tabular-nums"
                       >
-                        <div className="text-[9px] text-slate-400 font-normal">
+                        <div className="text-[9px] text-slate-400 dark:text-slate-500 font-normal">
                           {h.dayName}
                         </div>
-                        <div className="text-[11px] text-slate-800">{h.day}</div>
+                        <div className="text-[11px] text-slate-800 dark:text-slate-100">{h.day}</div>
                       </th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-[11px]">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 text-[11px]">
                   {filteredRealRows.map((row) => (
                     <tr
                       key={row.personKey}
                       onClick={() => setSelectedPersonKey(row.personKey)}
-                      className="hover:bg-slate-50 cursor-pointer"
+                      className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 cursor-pointer"
                     >
-                      <td className="sticky left-0 z-10 bg-white py-1.5 px-3 border-r border-slate-200 whitespace-nowrap">
-                        <p className="font-semibold text-slate-900 truncate max-w-[170px]">
+                      <td className="sticky left-0 z-10 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs py-1.5 px-3 border-r border-slate-200 dark:border-slate-700 whitespace-nowrap">
+                        <p className="font-semibold text-slate-900 dark:text-slate-100 truncate max-w-[170px]">
                           {row.nama}
                         </p>
-                        <p className="text-[10px] font-mono tabular-nums text-slate-400">
+                        <p className="text-[10px] font-mono tabular-nums text-slate-400 dark:text-slate-500">
                           {row.perner}
                         </p>
                       </td>
-                      <td className="py-1.5 px-2 border-r border-slate-200 text-[10px] text-slate-600 whitespace-nowrap">
+                      <td className="py-1.5 px-2 border-r border-slate-200 dark:border-slate-700 text-[10px] text-slate-600 dark:text-slate-300 whitespace-nowrap">
                         {row.posisi}
                       </td>
                       {row.dailyCodes.map((code, idx) => (
                         <td
                           key={idx}
-                          className={`py-1.5 px-1 text-center font-mono tabular-nums border-r border-slate-100 ${getShiftCellClasses(
+                          className={`py-1.5 px-1 text-center font-mono tabular-nums border-r border-slate-100 dark:border-slate-800/80 ${getShiftCellClasses(
                             code
                           )}`}
                         >
@@ -1326,7 +1326,7 @@ export function RekapAbsenDashboardView({
                     <tr>
                       <td
                         colSpan={activeRealMonth.dayHeaders.length + 2}
-                        className="py-10 text-center text-xs text-slate-400"
+                        className="py-10 text-center text-xs text-slate-400 dark:text-slate-500"
                       >
                         Tidak ada baris jadwal yang sesuai filter.
                       </td>
@@ -1341,13 +1341,13 @@ export function RekapAbsenDashboardView({
 
       {/* TAB 3: LOG REKAP TIDAK HADIR */}
       {viewTab === 'tidak-hadir' && dataset && (
-        <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-          <div className="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <section className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl shadow-2xs overflow-hidden">
+          <div className="p-4 border-b border-slate-100 dark:border-slate-700/60 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="text-sm font-semibold text-slate-900">
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                 Log Ketidakhadiran — Sheet Rekap Tidak Hadir ({filteredTidakHadirRows.length} entri)
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Catatan tanggal, kategori (CTF, CDK, OP), alasan, status verifikasi, dan link bukti unggahan.
               </p>
             </div>
@@ -1355,7 +1355,7 @@ export function RekapAbsenDashboardView({
               aria-label="Filter jenis ketidakhadiran"
               value={tidakHadirTypeFilter}
               onChange={(e) => setTidakHadirTypeFilter(e.target.value)}
-              className="h-9 px-2.5 text-xs bg-white border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:border-indigo-600"
+              className="h-9 px-2.5 text-xs bg-white/85 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-200 focus:outline-none focus:border-indigo-600 dark:focus:border-blue-400"
             >
               <option value="ALL">Semua Kategori</option>
               {dataset.tidakHadirTypeOptions.map((t) => (
@@ -1368,7 +1368,7 @@ export function RekapAbsenDashboardView({
 
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
-              <thead className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+              <thead className="bg-slate-50/90 dark:bg-slate-800/90 border-b border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300">
                 <tr>
                   <th className="py-2.5 px-4 whitespace-nowrap">Bulan &amp; Tgl</th>
                   <th className="py-2.5 px-4 whitespace-nowrap">Nama &amp; PERNER</th>
@@ -1379,15 +1379,15 @@ export function RekapAbsenDashboardView({
                   <th className="py-2.5 px-4 text-right whitespace-nowrap">Bukti Upload</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-xs">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 text-xs">
                 {filteredTidakHadirRows.map((rec) => (
-                  <tr key={rec.id} className="hover:bg-slate-50/70">
-                    <td className="py-2.5 px-4 font-mono tabular-nums text-slate-700 whitespace-nowrap">
+                  <tr key={rec.id} className="hover:bg-slate-50/75 dark:hover:bg-slate-800/50">
+                    <td className="py-2.5 px-4 font-mono tabular-nums text-slate-700 dark:text-slate-300 whitespace-nowrap">
                       {getShortMonth(rec.month)} · Tgl {rec.tgl}
                     </td>
                     <td className="py-2.5 px-4 whitespace-nowrap">
-                      <p className="font-semibold text-slate-900">{rec.nama}</p>
-                      <p className="text-[11px] font-mono tabular-nums text-slate-400">
+                      <p className="font-semibold text-slate-900 dark:text-slate-100">{rec.nama}</p>
+                      <p className="text-[11px] font-mono tabular-nums text-slate-400 dark:text-slate-500">
                         {rec.perner}
                       </p>
                     </td>
@@ -1400,13 +1400,13 @@ export function RekapAbsenDashboardView({
                         {rec.tidakHadir}
                       </span>
                     </td>
-                    <td className="py-2.5 px-4 text-slate-700 max-w-xs">
+                    <td className="py-2.5 px-4 text-slate-700 dark:text-slate-300 max-w-xs">
                       {rec.reason}
                     </td>
-                    <td className="py-2.5 px-4 font-mono text-emerald-700 font-semibold whitespace-nowrap">
+                    <td className="py-2.5 px-4 font-mono text-emerald-700 dark:text-emerald-400 font-semibold whitespace-nowrap">
                       {rec.status}
                     </td>
-                    <td className="py-2.5 px-4 font-mono tabular-nums text-slate-500 whitespace-nowrap">
+                    <td className="py-2.5 px-4 font-mono tabular-nums text-slate-500 dark:text-slate-400 whitespace-nowrap">
                       {rec.kode}
                     </td>
                     <td className="py-2.5 px-4 text-right whitespace-nowrap">
@@ -1415,17 +1415,17 @@ export function RekapAbsenDashboardView({
                           type="button"
                           onClick={() => onRequestOpenSheetUrl(rec.linkUpload)}
                           title={maskSpreadsheetUrl(rec.linkUpload)}
-                          className="inline-flex items-center gap-1 text-blue-700 hover:underline font-medium"
+                          className="inline-flex items-center gap-1 text-blue-700 dark:text-blue-400 hover:underline font-medium"
                         >
                           {isOwnerVerified ? (
                             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                           ) : (
-                            <Lock className="h-3 w-3 text-slate-400" aria-hidden="true" />
+                            <Lock className="h-3 w-3 text-slate-400 dark:text-slate-500" aria-hidden="true" />
                           )}
                           <span>Lihat Bukti</span>
                         </button>
                       ) : (
-                        <span className="text-slate-400">—</span>
+                        <span className="text-slate-400 dark:text-slate-500">—</span>
                       )}
                     </td>
                   </tr>
@@ -1434,7 +1434,7 @@ export function RekapAbsenDashboardView({
                   <tr>
                     <td
                       colSpan={7}
-                      className="py-10 text-center text-xs text-slate-400"
+                      className="py-10 text-center text-xs text-slate-400 dark:text-slate-500"
                     >
                       Tidak ada log ketidakhadiran untuk filter ini.
                     </td>
@@ -1448,16 +1448,16 @@ export function RekapAbsenDashboardView({
 
       {/* Selected Person Monthly & Schedule Drawer */}
       {selectedPersonDetail && (
-        <section className="bg-white border border-indigo-200 rounded-xl p-5 space-y-4">
+        <section className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border border-indigo-200 dark:border-indigo-500/40 rounded-xl shadow-2xs p-5 space-y-4">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-xs font-medium text-indigo-700">
+              <p className="text-xs font-medium text-indigo-700 dark:text-indigo-400">
                 Detail Personel · TL {selectedPersonDetail.summary.tl} ·{' '}
                 {selectedPersonDetail.summary.posisi}
               </p>
-              <h3 className="text-base font-bold text-slate-900">
+              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
                 {selectedPersonDetail.summary.nama}{' '}
-                <span className="text-xs font-mono font-normal text-slate-500">
+                <span className="text-xs font-mono font-normal text-slate-500 dark:text-slate-400">
                   (PERNER: {selectedPersonDetail.summary.perner})
                 </span>
               </h3>
@@ -1466,39 +1466,39 @@ export function RekapAbsenDashboardView({
               type="button"
               onClick={() => setSelectedPersonKey(null)}
               aria-label="Tutup detail personel"
-              className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100"
+              className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-            <div className="rounded-lg border border-slate-100 bg-slate-50 p-3">
-              <p className="text-slate-500">Total HK (Jan–Nov)</p>
-              <p className="mt-1 text-base font-bold font-mono tabular-nums text-slate-900">
+            <div className="rounded-lg border border-slate-200/80 dark:border-slate-700/60 bg-slate-50/80 dark:bg-slate-800/60 p-3">
+              <p className="text-slate-500 dark:text-slate-400">Total HK (Jan–Nov)</p>
+              <p className="mt-1 text-base font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
                 {selectedPersonDetail.summary.hkRealisasi}/
                 {selectedPersonDetail.summary.hkRoster} (
                 {selectedPersonDetail.summary.attendanceRatePct}%)
               </p>
             </div>
-            <div className="rounded-lg border border-slate-100 bg-slate-50 p-3">
-              <p className="text-slate-500">Total Ketidakhadiran</p>
-              <p className="mt-1 text-base font-bold font-mono tabular-nums text-rose-700">
+            <div className="rounded-lg border border-slate-200/80 dark:border-slate-700/60 bg-slate-50/80 dark:bg-slate-800/60 p-3">
+              <p className="text-slate-500 dark:text-slate-400">Total Ketidakhadiran</p>
+              <p className="mt-1 text-base font-bold font-mono tabular-nums text-rose-700 dark:text-rose-400">
                 {selectedPersonDetail.summary.totalKetidakhadiran} hari
               </p>
             </div>
-            <div className="rounded-lg border border-slate-100 bg-slate-50 p-3">
-              <p className="text-slate-500">Cuti / CTF / CDK / OP</p>
-              <p className="mt-1 text-base font-bold font-mono tabular-nums text-slate-900">
+            <div className="rounded-lg border border-slate-200/80 dark:border-slate-700/60 bg-slate-50/80 dark:bg-slate-800/60 p-3">
+              <p className="text-slate-500 dark:text-slate-400">Cuti / CTF / CDK / OP</p>
+              <p className="mt-1 text-base font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
                 {selectedPersonDetail.summary.cuti} /{' '}
                 {selectedPersonDetail.summary.ctf} /{' '}
                 {selectedPersonDetail.summary.cudak} /{' '}
                 {selectedPersonDetail.summary.opname}
               </p>
             </div>
-            <div className="rounded-lg border border-slate-100 bg-slate-50 p-3">
-              <p className="text-slate-500">Shift Allowance (Jan–Nov)</p>
-              <p className="mt-1 text-base font-bold font-mono tabular-nums text-indigo-700">
+            <div className="rounded-lg border border-slate-200/80 dark:border-slate-700/60 bg-slate-50/80 dark:bg-slate-800/60 p-3">
+              <p className="text-slate-500 dark:text-slate-400">Shift Allowance (Jan–Nov)</p>
+              <p className="mt-1 text-base font-bold font-mono tabular-nums text-indigo-700 dark:text-indigo-400">
                 {selectedPersonDetail.summary.shiftAllowance}
               </p>
             </div>
@@ -1506,20 +1506,20 @@ export function RekapAbsenDashboardView({
 
           {selectedPersonDetail.realRow && activeRealMonth && (
             <div className="space-y-2">
-              <p className="text-xs font-semibold text-slate-700">
+              <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
                 Jadwal Harian {getShortMonth(realDisplayMonth)} (Sheet REAL):
               </p>
               <div className="overflow-x-auto">
-                <div className="inline-flex border border-slate-200 rounded-lg overflow-hidden">
+                <div className="inline-flex border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden">
                   {activeRealMonth.dayHeaders.map((h, idx) => {
                     const code =
                       selectedPersonDetail.realRow?.dailyCodes[idx] ?? '';
                     return (
                       <div
                         key={h.day}
-                        className="w-8 text-center border-r last:border-r-0 border-slate-200 text-[10px] font-mono tabular-nums"
+                        className="w-8 text-center border-r last:border-r-0 border-slate-200 dark:border-slate-700 text-[10px] font-mono tabular-nums"
                       >
-                        <div className="bg-slate-50 py-0.5 text-slate-500 border-b border-slate-200">
+                        <div className="bg-slate-50 dark:bg-slate-800 py-0.5 text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
                           {h.day}
                         </div>
                         <div
@@ -1537,24 +1537,24 @@ export function RekapAbsenDashboardView({
 
           {selectedPersonDetail.tidakHadirLogs.length > 0 && (
             <div className="space-y-1.5">
-              <p className="text-xs font-semibold text-slate-700">
+              <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
                 Riwayat Log Rekap Tidak Hadir ({selectedPersonDetail.tidakHadirLogs.length}):
               </p>
-              <div className="divide-y divide-slate-100 border border-slate-100 rounded-lg text-xs">
+              <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-100 dark:border-slate-700/60 rounded-lg text-xs">
                 {selectedPersonDetail.tidakHadirLogs.map((log) => (
                   <div
                     key={log.id}
                     className="px-3 py-2 flex flex-wrap items-center justify-between gap-2"
                   >
-                    <span className="font-mono text-slate-600">
+                    <span className="font-mono text-slate-600 dark:text-slate-300">
                       {getShortMonth(log.month)} Tgl {log.tgl} ·{' '}
-                      <strong>{log.tidakHadir}</strong> — {log.reason}
+                      <strong className="text-slate-900 dark:text-slate-100">{log.tidakHadir}</strong> — {log.reason}
                     </span>
                     {log.linkUpload && (
                       <button
                         type="button"
                         onClick={() => onRequestOpenSheetUrl(log.linkUpload)}
-                        className="text-blue-700 hover:underline font-medium"
+                        className="text-blue-700 dark:text-blue-400 hover:underline font-medium"
                       >
                         Lihat Bukti →
                       </button>

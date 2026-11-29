@@ -72,17 +72,17 @@ export function SubmenuModuleGrid({
   }, [entries, cadenceFilter, search, texts.divisionNames, texts.submenuLabels]);
 
   return (
-    <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+    <section className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl p-5 space-y-4 shadow-2xs">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
-          <h3 className="text-base font-semibold text-slate-900">{title}</h3>
-          <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>
+          <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">{title}</h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{subtitle}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
             <Search
-              className="h-3.5 w-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2"
+              className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2"
               aria-hidden="true"
             />
             <input
@@ -91,7 +91,7 @@ export function SubmenuModuleGrid({
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari sub-menu..."
               aria-label={`Cari sub-menu di ${title}`}
-              className="h-8 pl-8 pr-3 text-xs border border-slate-200 rounded-md bg-slate-50 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-blue-600"
+              className="h-8 pl-8 pr-3 text-xs border border-slate-200 dark:border-slate-700 rounded-md bg-white/80 dark:bg-slate-800/90 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:border-blue-600"
             />
           </div>
 
@@ -100,7 +100,7 @@ export function SubmenuModuleGrid({
               value={cadenceFilter}
               onChange={(e) => setCadenceFilter(e.target.value)}
               aria-label="Filter kategori sub-menu"
-              className="h-8 px-2.5 text-xs font-medium border border-slate-200 rounded-md bg-slate-50 text-slate-700 focus:outline-none focus:border-blue-600"
+              className="h-8 px-2.5 text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-md bg-white/80 dark:bg-slate-800/90 text-slate-700 dark:text-slate-100 focus:outline-none focus:border-blue-600"
             >
               <option value="ALL">Semua Kategori</option>
               {cadences.map((c) => (
@@ -114,7 +114,7 @@ export function SubmenuModuleGrid({
       </div>
 
       {filteredEntries.length === 0 ? (
-        <div className="py-8 text-center text-xs text-slate-500 border border-dashed border-slate-200 rounded-lg">
+        <div className="py-8 text-center text-xs text-slate-500 dark:text-slate-400 border border-dashed border-slate-200 dark:border-slate-700 rounded-lg">
           Tidak ada sub-menu yang sesuai dengan filter saat ini.
         </div>
       ) : (
@@ -129,12 +129,12 @@ export function SubmenuModuleGrid({
             return (
               <div
                 key={item.id}
-                className={`rounded-xl border p-3.5 flex flex-col justify-between gap-3 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-sm ${
+                className={`rounded-xl border p-3.5 flex flex-col justify-between gap-3 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-sm backdrop-blur-sm ${
                   isLiveBuiltIn
-                    ? 'border-blue-300 bg-gradient-to-br from-blue-50/75 via-white to-white hover:border-blue-400'
+                    ? 'border-blue-300/80 dark:border-blue-500/40 bg-gradient-to-br from-blue-50/80 via-white/85 to-white/75 dark:from-blue-950/55 dark:via-slate-900/80 dark:to-slate-900/70 hover:border-blue-400 dark:hover:border-blue-400/60'
                     : savedUrl
-                      ? 'border-emerald-200 bg-gradient-to-br from-emerald-50/60 via-white to-white hover:border-emerald-300'
-                      : `border-slate-200 bg-white ${theme.cardAccentHoverClass}`
+                      ? 'border-emerald-200/90 dark:border-emerald-500/35 bg-gradient-to-br from-emerald-50/70 via-white/85 to-white/75 dark:from-emerald-950/45 dark:via-slate-900/80 dark:to-slate-900/70 hover:border-emerald-300 dark:hover:border-emerald-400/50'
+                      : `border-slate-200/90 dark:border-slate-700/65 bg-white/80 dark:bg-slate-800/55 ${theme.cardAccentHoverClass}`
                 }`}
               >
                 <div className="space-y-1.5">
@@ -144,12 +144,12 @@ export function SubmenuModuleGrid({
                     >
                       {divName}
                     </span>
-                    <span className="text-slate-500 font-medium whitespace-nowrap">
+                    <span className="text-slate-500 dark:text-slate-400 font-medium whitespace-nowrap">
                       {item.cadence}
                     </span>
                   </div>
 
-                  <div className="text-sm font-semibold text-slate-900 leading-snug">
+                  <div className="text-sm font-semibold text-slate-900 dark:text-slate-100 leading-snug">
                     {isEditMode ? (
                       <EditableText
                         value={label}
@@ -163,19 +163,19 @@ export function SubmenuModuleGrid({
                   </div>
                 </div>
 
-                <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+                <div className="pt-2.5 border-t border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between gap-2 text-xs">
                   {isLiveBuiltIn ? (
-                    <span className="inline-flex items-center gap-1.5 text-blue-700 font-semibold">
+                    <span className="inline-flex items-center gap-1.5 text-blue-700 dark:text-blue-300 font-semibold">
                       <FileSpreadsheet className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <span>Live Google Sheets</span>
                     </span>
                   ) : savedUrl ? (
-                    <span className="inline-flex items-center gap-1.5 text-emerald-700 font-semibold">
+                    <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 font-semibold">
                       <Link2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <span>Spreadsheet Terhubung</span>
                     </span>
                   ) : (
-                    <span className="text-slate-400">Belum ada link</span>
+                    <span className="text-slate-400 dark:text-slate-500">Belum ada link</span>
                   )}
 
                   <div className="flex items-center gap-2 shrink-0">
@@ -189,10 +189,10 @@ export function SubmenuModuleGrid({
                             ? 'Buka file Google Spreadsheet'
                             : 'Buka file Google Spreadsheet (perlu verifikasi admin)'
                         }
-                        className="inline-flex items-center gap-0.5 p-1 rounded text-slate-500 hover:bg-slate-100 hover:text-blue-700"
+                        className="inline-flex items-center gap-0.5 p-1 rounded text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700/70 hover:text-blue-700 dark:hover:text-blue-300"
                       >
                         {!isOwnerVerified && (
-                          <Lock className="h-3 w-3 text-slate-400" aria-hidden="true" />
+                          <Lock className="h-3 w-3 text-slate-400 dark:text-slate-500" aria-hidden="true" />
                         )}
                         <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -210,7 +210,7 @@ export function SubmenuModuleGrid({
                           ? 'bg-blue-600 text-white hover:bg-blue-700'
                           : savedUrl
                             ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                            : 'bg-slate-100 text-slate-700 hover:bg-[#0f295c] hover:text-white'
+                            : 'bg-slate-100 dark:bg-slate-700/80 text-slate-700 dark:text-slate-200 hover:bg-[#0f295c] dark:hover:bg-blue-600 hover:text-white'
                       }`}
                     >
                       <span>{isLiveBuiltIn || savedUrl ? 'Buka' : 'Hubungkan'}</span>

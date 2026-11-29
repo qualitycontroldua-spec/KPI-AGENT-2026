@@ -19,7 +19,7 @@ interface KpiSummaryStripProps {
 function StatusLabel({ status }: { status: AttainmentStatus }) {
   if (status === 'met') {
     return (
-      <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700">
+      <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">
         <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         <span>Tercapai</span>
       </span>
@@ -27,14 +27,14 @@ function StatusLabel({ status }: { status: AttainmentStatus }) {
   }
   if (status === 'missed') {
     return (
-      <span className="inline-flex items-center gap-1 text-xs font-medium text-red-700">
+      <span className="inline-flex items-center gap-1 text-xs font-medium text-red-700 dark:text-red-400">
         <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         <span>Di Bawah Target</span>
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-700">
+    <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-700 dark:text-amber-400">
       <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
       <span>Belum Diisi</span>
     </span>
@@ -108,10 +108,10 @@ export function KpiSummaryStrip({
             subDetail = 'Belum ada data';
           }
 
-          const cardClass = `text-left rounded-xl p-4 bg-white border transition-colors ${
+          const cardClass = `text-left rounded-xl p-4 bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border shadow-2xs transition-colors ${
             isSelected
               ? 'border-blue-600 ring-1 ring-blue-600/20'
-              : 'border-slate-200 hover:border-slate-300'
+              : 'border-white/75 dark:border-slate-700/60 hover:border-slate-300 dark:hover:border-slate-600'
           }`;
 
           const cardBody = (
@@ -122,15 +122,15 @@ export function KpiSummaryStrip({
                     value={displayLabel}
                     onChange={(v) => onUpdateParameterLabel(stat.parameter, v)}
                     isEditing={true}
-                    className="text-xs font-semibold text-slate-700"
+                    className="text-xs font-semibold text-slate-700 dark:text-slate-200"
                     ariaLabel={`Edit label indikator ${displayLabel}`}
                   />
                 ) : (
-                  <span className="text-xs font-semibold text-slate-600 truncate">
+                  <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 truncate">
                     {displayLabel}
                   </span>
                 )}
-                <span className="text-xs text-slate-500 font-mono tabular-nums whitespace-nowrap">
+                <span className="text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums whitespace-nowrap">
                   {selectedMonthRow
                     ? selectedMonthRow.shortLabel
                     : `${stat.filledCount}/${stat.totalCount} bln`}
@@ -141,24 +141,24 @@ export function KpiSummaryStrip({
                 <span
                   className={`text-2xl font-bold tracking-tight font-mono tabular-nums ${
                     displayValue === 'Belum diisi'
-                      ? 'text-slate-400 text-lg'
-                      : 'text-slate-900'
+                      ? 'text-slate-400 dark:text-slate-500 text-lg'
+                      : 'text-slate-900 dark:text-slate-100'
                   }`}
                 >
                   {displayValue}
                 </span>
               </div>
 
-              <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 font-mono tabular-nums">
+              <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
                 <span className="whitespace-nowrap">Target {targetLabel}</span>
                 <span aria-hidden="true">·</span>
                 <span className="whitespace-nowrap">{subDetail}</span>
               </div>
 
-              <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+              <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
                 <StatusLabel status={status} />
                 {!selectedMonthRow && stat.complianceRate !== null && (
-                  <span className="text-xs text-slate-500 font-mono tabular-nums">
+                  <span className="text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
                     {stat.metCount}/{stat.filledCount} bln lulus
                   </span>
                 )}

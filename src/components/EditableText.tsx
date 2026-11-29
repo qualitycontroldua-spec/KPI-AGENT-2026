@@ -59,7 +59,7 @@ export function EditableText({
   }
 
   if (active) {
-    const sharedInputClass = `w-full rounded-md border border-blue-500 bg-white px-2 py-0.5 text-slate-900 shadow-2xs focus:outline-none focus:ring-2 focus:ring-blue-500/25 ${inputClassName}`;
+    const sharedInputClass = `w-full rounded-md border border-blue-500 bg-white dark:bg-slate-800 px-2 py-0.5 text-slate-900 dark:text-slate-100 shadow-2xs focus:outline-none focus:ring-2 focus:ring-blue-500/25 ${inputClassName}`;
     if (multiline) {
       return (
         <textarea
@@ -130,14 +130,14 @@ export function EditableText({
           setActive(true);
         }
       }}
-      className={`group inline-flex items-center gap-1.5 rounded border border-dashed border-blue-400/80 bg-blue-50/40 px-1.5 py-0.5 cursor-text hover:bg-blue-50 hover:border-blue-600 transition-colors max-w-full ${className}`}
+      className={`group inline-flex items-center gap-1.5 rounded border border-dashed border-blue-400/80 bg-blue-50/40 dark:bg-blue-500/15 px-1.5 py-0.5 cursor-text hover:bg-blue-50 dark:hover:bg-blue-500/25 hover:border-blue-600 dark:hover:border-blue-400 transition-colors max-w-full ${className}`}
       title="Klik untuk mengedit teks"
     >
       <span className={multiline ? 'text-left whitespace-normal' : 'truncate'}>
         {value}
       </span>
       <Pencil
-        className="h-3 w-3 shrink-0 text-blue-600 opacity-75 group-hover:opacity-100"
+        className="h-3 w-3 shrink-0 text-blue-600 dark:text-blue-400 opacity-75 group-hover:opacity-100"
         aria-hidden="true"
       />
     </span>

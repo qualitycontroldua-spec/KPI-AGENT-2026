@@ -135,9 +135,9 @@ export function Sidebar({
     texts.submenuLabels['sup-kpi-qad'] ?? texts.kpiQadBreadcrumbName;
 
   const navContent = (
-    <div className="flex h-full flex-col justify-between bg-white border-r border-slate-200 overflow-y-auto">
+    <div className="flex h-full flex-col justify-between bg-white/74 dark:bg-slate-900/75 backdrop-blur-md border-r border-white/70 dark:border-slate-700/60 overflow-y-auto transition-colors">
       <div>
-        <div className="flex min-h-16 items-center justify-between px-5 py-3 bg-[#0f295c] text-white border-b border-[#193b7a] gap-2">
+        <div className="flex min-h-16 items-center justify-between px-5 py-3 bg-[#0f295c]/95 dark:bg-[#09142c]/95 text-white border-b border-[#193b7a] dark:border-slate-800/80 gap-2">
           <div className="min-w-0 flex-1 space-y-0.5">
             <div>
               <EditableText
@@ -206,7 +206,7 @@ export function Sidebar({
                   {isEditMode ? (
                     <div
                       className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-                        isActive ? theme.sidebarActiveClass : 'text-slate-600'
+                        isActive ? theme.sidebarActiveClass : 'text-slate-600 dark:text-slate-300'
                       }`}
                     >
                       <div className="flex items-center gap-2 min-w-0 flex-1">
@@ -214,14 +214,14 @@ export function Sidebar({
                           className={`inline-flex items-center justify-center w-6 h-5 rounded text-[10px] font-mono tabular-nums font-semibold shrink-0 ${
                             isActive
                               ? theme.codeBadgeActiveClass
-                              : 'bg-slate-100 text-slate-500'
+                              : 'bg-slate-200/70 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
                           }`}
                         >
                           {mod.code}
                         </span>
                         <Icon
                           className={`h-4 w-4 shrink-0 ${
-                            isActive ? theme.eyebrowTextClass : 'text-slate-400'
+                            isActive ? theme.eyebrowTextClass : 'text-slate-400 dark:text-slate-500'
                           }`}
                           aria-hidden="true"
                         />
@@ -240,7 +240,7 @@ export function Sidebar({
                           onCloseMobile();
                         }}
                         aria-label={`Buka ${modTitle}`}
-                        className="p-1 rounded text-slate-500 hover:bg-blue-100 hover:text-blue-700 shrink-0"
+                        className="p-1 rounded text-slate-500 dark:text-slate-400 hover:bg-blue-100 dark:hover:bg-slate-800 hover:text-blue-700 dark:hover:text-blue-300 shrink-0"
                       >
                         <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -256,21 +256,21 @@ export function Sidebar({
                       className={`w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
                         isActive
                           ? theme.sidebarActiveClass
-                          : `text-slate-700 ${theme.sidebarHoverClass}`
+                          : `text-slate-700 dark:text-slate-300 ${theme.sidebarHoverClass}`
                       }`}
                     >
                       <span
                         className={`inline-flex items-center justify-center w-6 h-5 rounded text-[10px] font-mono tabular-nums font-semibold shrink-0 transition-colors ${
                           isActive
                             ? theme.codeBadgeActiveClass
-                            : 'bg-slate-100 text-slate-500'
+                            : 'bg-slate-200/70 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
                         }`}
                       >
                         {mod.code}
                       </span>
                       <Icon
                         className={`h-4 w-4 shrink-0 ${
-                          isActive ? theme.eyebrowTextClass : 'text-slate-400'
+                          isActive ? theme.eyebrowTextClass : 'text-slate-400 dark:text-slate-500'
                         }`}
                         aria-hidden="true"
                       />
@@ -282,7 +282,7 @@ export function Sidebar({
                   {isPerformance && (
                     <div className="pl-6 space-y-1">
                       {isEditMode ? (
-                        <div className="flex items-center justify-between gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium text-slate-700 bg-slate-50">
+                        <div className="flex items-center justify-between gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-100/75 dark:bg-slate-800/75">
                           <EditableText
                             value={texts.performanceKpiDropdownLabel}
                             onChange={onUpdatePerformanceKpiLabel}
@@ -297,7 +297,7 @@ export function Sidebar({
                             }
                             aria-expanded={perfKpiDropdownOpen}
                             aria-label="Toggle dropdown Performance KPI"
-                            className="p-0.5 text-slate-500 hover:text-slate-900"
+                            className="p-0.5 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                           >
                             {perfKpiDropdownOpen ? (
                               <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
@@ -313,8 +313,8 @@ export function Sidebar({
                           aria-expanded={perfKpiDropdownOpen}
                           className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
                             isKpiViewActive
-                              ? 'text-blue-700 bg-blue-50/70'
-                              : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                              ? 'text-blue-700 dark:text-blue-200 bg-blue-50/80 dark:bg-blue-500/20'
+                              : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white'
                           }`}
                         >
                           <span className="truncate">
@@ -329,7 +329,7 @@ export function Sidebar({
                       )}
 
                       {perfKpiDropdownOpen && (
-                        <div className="pl-3 border-l border-slate-200 ml-2 space-y-1">
+                        <div className="pl-3 border-l border-slate-300/70 dark:border-slate-700 ml-2 space-y-1">
                           <button
                             type="button"
                             onClick={() => {
@@ -341,8 +341,8 @@ export function Sidebar({
                             }
                             className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
                               activeView === 'kpi-supervisor'
-                                ? 'bg-[#0f295c] text-white'
-                                : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
+                                ? 'bg-[#0f295c] dark:bg-blue-600 text-white'
+                                : 'text-slate-700 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white'
                             }`}
                           >
                             <span className="truncate">{kpiSupervisorLabel}</span>
@@ -359,8 +359,8 @@ export function Sidebar({
                             }
                             className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
                               activeView === 'kpi-team-leader'
-                                ? 'bg-[#0f295c] text-white'
-                                : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
+                                ? 'bg-[#0f295c] dark:bg-blue-600 text-white'
+                                : 'text-slate-700 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white'
                             }`}
                           >
                             <span className="truncate">{kpiLeaderLabel}</span>
@@ -376,8 +376,8 @@ export function Sidebar({
                             }
                             className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
                               activeView === 'kpi-agent'
-                                ? 'bg-[#0f295c] text-white'
-                                : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
+                                ? 'bg-[#0f295c] dark:bg-blue-600 text-white'
+                                : 'text-slate-700 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white'
                             }`}
                           >
                             <span className="truncate">{kpiAgentLabel}</span>
@@ -394,8 +394,8 @@ export function Sidebar({
                             }
                             className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
                               activeView === 'agent-list'
-                                ? 'bg-[#0f295c] text-white'
-                                : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
+                                ? 'bg-[#0f295c] dark:bg-blue-600 text-white'
+                                : 'text-slate-700 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white'
                             }`}
                           >
                             <span className="truncate">{agentListLabel}</span>
@@ -412,8 +412,8 @@ export function Sidebar({
                             }
                             className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
                               activeView === 'kpi-support'
-                                ? 'bg-[#0f295c] text-white'
-                                : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
+                                ? 'bg-[#0f295c] dark:bg-blue-600 text-white'
+                                : 'text-slate-700 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white'
                             }`}
                           >
                             <span className="truncate">{kpiSupportLabel}</span>
@@ -430,8 +430,8 @@ export function Sidebar({
                             }
                             className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
                               activeView === 'kpi-qad'
-                                ? 'bg-[#0f295c] text-white'
-                                : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
+                                ? 'bg-[#0f295c] dark:bg-blue-600 text-white'
+                                : 'text-slate-700 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white'
                             }`}
                           >
                             <span className="truncate">{kpiQadLabel}</span>
@@ -446,7 +446,7 @@ export function Sidebar({
           </div>
 
           {/* 4 Divisi Shortcut */}
-          <div className="pt-4 border-t border-slate-200 space-y-1">
+          <div className="pt-4 border-t border-slate-200/80 dark:border-slate-700/60 space-y-1">
             <div className="px-3 pb-1">
               <EditableText
                 as="p"
@@ -455,7 +455,7 @@ export function Sidebar({
                   onUpdateText('sidebarDivisionsSectionTitle', v)
                 }
                 isEditing={isEditMode}
-                className="text-[11px] font-semibold uppercase tracking-wider text-slate-400"
+                className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500"
                 ariaLabel="Edit judul seksi 4 divisi"
               />
             </div>
@@ -470,7 +470,7 @@ export function Sidebar({
                   <div
                     key={division.id}
                     className={`w-full flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg text-sm font-medium ${
-                      isHighlighted ? divTheme.sidebarActiveClass : 'text-slate-600'
+                      isHighlighted ? divTheme.sidebarActiveClass : 'text-slate-600 dark:text-slate-300'
                     }`}
                   >
                     <span className="flex items-center gap-2.5 min-w-0 flex-1">
@@ -493,7 +493,7 @@ export function Sidebar({
                         onCloseMobile();
                       }}
                       aria-label={`Buka divisi ${divName}`}
-                      className="p-1 rounded text-slate-500 hover:bg-blue-100 hover:text-blue-700 shrink-0"
+                      className="p-1 rounded text-slate-500 dark:text-slate-400 hover:bg-blue-100 dark:hover:bg-slate-800 hover:text-blue-700 dark:hover:text-blue-300 shrink-0"
                     >
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
@@ -512,7 +512,7 @@ export function Sidebar({
                   className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
                     isHighlighted
                       ? divTheme.sidebarActiveClass
-                      : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
+                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   <span className="flex items-center gap-2.5 min-w-0">
@@ -522,7 +522,7 @@ export function Sidebar({
                     />
                     <span className="truncate">{divName}</span>
                   </span>
-                  <span className="text-[11px] font-mono tabular-nums text-slate-400">
+                  <span className="text-[11px] font-mono tabular-nums text-slate-400 dark:text-slate-500">
                     {division.items.length}
                   </span>
                 </button>
@@ -532,22 +532,22 @@ export function Sidebar({
         </nav>
       </div>
 
-      <div className="p-4 border-t border-slate-200 space-y-3">
+      <div className="p-4 border-t border-slate-200/80 dark:border-slate-700/60 space-y-3">
         <div className="space-y-1">
           <EditableText
             as="p"
             value={texts.sidebarProgressLabel}
             onChange={(v) => onUpdateText('sidebarProgressLabel', v)}
             isEditing={isEditMode}
-            className="text-xs font-medium text-slate-700"
+            className="text-xs font-medium text-slate-700 dark:text-slate-200"
             ariaLabel="Edit judul koneksi sumber data"
           />
-          <p className="text-xs text-slate-500 font-mono tabular-nums">
+          <p className="text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
             {connectedCount}/{allSubmenus.length} sub-menu terhubung ·{' '}
             {connectedPct}%
           </p>
           <div
-            className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden mt-2"
+            className="h-1.5 w-full rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden mt-2"
             role="progressbar"
             aria-valuenow={connectedCount}
             aria-valuemin={0}
@@ -555,16 +555,16 @@ export function Sidebar({
             aria-label="Persentase koneksi Google Sheets sub-menu"
           >
             <div
-              className="h-full bg-blue-600 transition-all duration-200"
+              className="h-full bg-blue-600 dark:bg-blue-500 transition-all duration-200"
               style={{ width: `${connectedPct}%` }}
             />
           </div>
         </div>
 
-        <div className="pt-3 border-t border-slate-100 flex items-start gap-2 text-xs text-slate-500">
+        <div className="pt-3 border-t border-slate-200/60 dark:border-slate-800 flex items-start gap-2 text-xs text-slate-500 dark:text-slate-400">
           <FileSpreadsheet
             className={`h-3.5 w-3.5 mt-0.5 shrink-0 ${
-              publicSource ? 'text-emerald-600' : 'text-slate-400'
+              publicSource ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500'
             }`}
             aria-hidden="true"
           />

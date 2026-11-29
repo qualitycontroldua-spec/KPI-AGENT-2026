@@ -64,7 +64,7 @@ export function InteractiveDonutChart({
 
   if (totalCount === 0 || slices.length === 0) {
     return (
-      <div className="flex items-center justify-center py-10 text-xs text-slate-400 text-center">
+      <div className="flex items-center justify-center py-10 text-xs text-slate-400 dark:text-slate-500 text-center">
         {emptyText}
       </div>
     );
@@ -87,7 +87,7 @@ export function InteractiveDonutChart({
             cy="90"
             r={radius}
             fill="none"
-            stroke="#f1f5f9"
+            className="stroke-slate-200/80 dark:stroke-slate-700/70"
             strokeWidth="22"
           />
           {segments.map((seg) => {
@@ -124,7 +124,7 @@ export function InteractiveDonutChart({
         </svg>
 
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-4">
-          <span className="text-xl font-bold font-mono tabular-nums text-slate-900 leading-none">
+          <span className="text-xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100 leading-none">
             {activeSlice ? (
               activeSlice.count
             ) : typeof centerValue === 'number' ? (
@@ -133,11 +133,11 @@ export function InteractiveDonutChart({
               centerValue
             )}
           </span>
-          <span className="mt-1 text-[11px] font-medium text-slate-500 leading-tight max-w-[92px] truncate">
+          <span className="mt-1 text-[11px] font-medium text-slate-500 dark:text-slate-400 leading-tight max-w-[92px] truncate">
             {activeSlice ? `${activeSlice.pct}%` : centerLabel}
           </span>
           {activeSlice && (
-            <span className="mt-0.5 text-[10px] font-semibold text-slate-700 truncate max-w-[96px]">
+            <span className="mt-0.5 text-[10px] font-semibold text-slate-700 dark:text-slate-200 truncate max-w-[96px]">
               {activeSlice.label}
             </span>
           )}
@@ -159,7 +159,9 @@ export function InteractiveDonutChart({
                 setHoveredIdx((prev) => (prev === idx ? null : idx))
               }
               className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-left transition-colors ${
-                isActive ? 'bg-slate-100' : 'hover:bg-slate-50'
+                isActive
+                  ? 'bg-slate-200/70 dark:bg-slate-800'
+                  : 'hover:bg-slate-100/70 dark:hover:bg-slate-800/50'
               }`}
             >
               <div className="flex items-center gap-2 min-w-0">
@@ -168,15 +170,15 @@ export function InteractiveDonutChart({
                   style={{ backgroundColor: slice.color }}
                   aria-hidden="true"
                 />
-                <span className="text-xs font-medium text-slate-700 truncate">
+                <span className="text-xs font-medium text-slate-700 dark:text-slate-200 truncate">
                   {slice.label}
                 </span>
               </div>
               <div className="flex items-center gap-2 shrink-0 font-mono tabular-nums text-xs">
-                <span className="font-semibold text-slate-900">
+                <span className="font-semibold text-slate-900 dark:text-slate-100">
                   {slice.count}
                 </span>
-                <span className="text-slate-500 w-11 text-right">
+                <span className="text-slate-500 dark:text-slate-400 w-11 text-right">
                   {slice.pct.toFixed(1)}%
                 </span>
               </div>
@@ -235,7 +237,7 @@ export function AgeDistributionColumnChart({
 
   if (ageValidCount === 0) {
     return (
-      <div className="flex items-center justify-center py-10 text-xs text-slate-400 text-center">
+      <div className="flex items-center justify-center py-10 text-xs text-slate-400 dark:text-slate-500 text-center">
         Data tanggal lahir SDM belum tersedia.
       </div>
     );
@@ -247,23 +249,23 @@ export function AgeDistributionColumnChart({
   return (
     <div className="space-y-3">
       {/* Selected / Dominant Bucket Readout */}
-      <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-slate-50 border border-slate-200/80 text-xs">
+      <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-slate-100/75 dark:bg-slate-800/75 border border-slate-200/80 dark:border-slate-700/60 text-xs">
         <div className="min-w-0">
-          <span className="font-semibold text-slate-900">
+          <span className="font-semibold text-slate-900 dark:text-slate-100">
             Kelompok {inspectedBucket.label}
           </span>
-          <span className="text-slate-400 mx-1.5">·</span>
-          <span className="font-mono tabular-nums text-slate-700 font-semibold">
+          <span className="text-slate-400 dark:text-slate-500 mx-1.5">·</span>
+          <span className="font-mono tabular-nums text-slate-700 dark:text-slate-200 font-semibold">
             {inspectedBucket.count} org ({inspectedBucket.pct.toFixed(1)}%)
           </span>
         </div>
         <div className="flex items-center gap-2.5 shrink-0 font-mono tabular-nums text-[11px]">
-          <span className="inline-flex items-center gap-1 text-blue-700 font-medium">
-            <span className="h-2 w-2 rounded-xs bg-blue-600" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1 text-blue-700 dark:text-blue-300 font-medium">
+            <span className="h-2 w-2 rounded-xs bg-blue-600 dark:bg-blue-400" aria-hidden="true" />
             L: {inspectedBucket.maleCount}
           </span>
-          <span className="inline-flex items-center gap-1 text-rose-700 font-medium">
-            <span className="h-2 w-2 rounded-xs bg-rose-500" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1 text-rose-700 dark:text-rose-300 font-medium">
+            <span className="h-2 w-2 rounded-xs bg-rose-500 dark:bg-rose-400" aria-hidden="true" />
             P: {inspectedBucket.femaleCount}
           </span>
         </div>
@@ -294,13 +296,15 @@ export function AgeDistributionColumnChart({
               onClick={() => setSelectedIdx(idx)}
               aria-label={`Kelompok usia ${bucket.label}: ${bucket.count} orang (${bucket.maleCount} Laki-Laki, ${bucket.femaleCount} Perempuan)`}
               className={`group flex flex-col items-center rounded-lg px-1 py-1.5 transition-colors ${
-                isInspected ? 'bg-blue-50/70' : 'hover:bg-slate-50'
+                isInspected
+                  ? 'bg-blue-50/80 dark:bg-blue-950/50'
+                  : 'hover:bg-slate-100/70 dark:hover:bg-slate-800/60'
               }`}
             >
-              <span className="text-[11px] font-bold font-mono tabular-nums text-slate-800 mb-1.5">
+              <span className="text-[11px] font-bold font-mono tabular-nums text-slate-800 dark:text-slate-100 mb-1.5">
                 {bucket.count}
               </span>
-              <div className="h-28 w-full max-w-[38px] rounded-md bg-slate-100 flex flex-col justify-end overflow-hidden border border-slate-200/70">
+              <div className="h-28 w-full max-w-[38px] rounded-md bg-slate-200/70 dark:bg-slate-800 flex flex-col justify-end overflow-hidden border border-slate-200/80 dark:border-slate-700/70">
                 {bucket.count > 0 && (
                   <div
                     className={`w-full flex flex-col justify-end ${
@@ -330,12 +334,14 @@ export function AgeDistributionColumnChart({
               </div>
               <span
                 className={`mt-1.5 text-[10px] font-medium leading-tight text-center ${
-                  isInspected ? 'text-blue-800 font-semibold' : 'text-slate-600'
+                  isInspected
+                    ? 'text-blue-800 dark:text-blue-300 font-semibold'
+                    : 'text-slate-600 dark:text-slate-300'
                 }`}
               >
                 {bucket.label.replace(' Thn', '')}
               </span>
-              <span className="text-[10px] font-mono tabular-nums text-slate-400">
+              <span className="text-[10px] font-mono tabular-nums text-slate-400 dark:text-slate-500">
                 {bucket.pct.toFixed(0)}%
               </span>
             </button>
@@ -344,28 +350,28 @@ export function AgeDistributionColumnChart({
       </div>
 
       {/* Footer Summary */}
-      <div className="pt-2.5 border-t border-slate-100 grid grid-cols-3 gap-2 text-center">
+      <div className="pt-2.5 border-t border-slate-200/70 dark:border-slate-700/60 grid grid-cols-3 gap-2 text-center">
         <div>
-          <p className="text-[10px] uppercase tracking-wide text-slate-400">
+          <p className="text-[10px] uppercase tracking-wide text-slate-400 dark:text-slate-500">
             Rata-Rata
           </p>
-          <p className="text-xs font-bold font-mono tabular-nums text-slate-900">
+          <p className="text-xs font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
             {avgAgeYears !== null ? `${avgAgeYears} thn` : '—'}
           </p>
         </div>
         <div>
-          <p className="text-[10px] uppercase tracking-wide text-slate-400">
+          <p className="text-[10px] uppercase tracking-wide text-slate-400 dark:text-slate-500">
             Termuda
           </p>
-          <p className="text-xs font-bold font-mono tabular-nums text-slate-900">
+          <p className="text-xs font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
             {minAgeYears !== null ? `${minAgeYears} thn` : '—'}
           </p>
         </div>
         <div>
-          <p className="text-[10px] uppercase tracking-wide text-slate-400">
+          <p className="text-[10px] uppercase tracking-wide text-slate-400 dark:text-slate-500">
             Tertua
           </p>
-          <p className="text-xs font-bold font-mono tabular-nums text-slate-900">
+          <p className="text-xs font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
             {maxAgeYears !== null ? `${maxAgeYears} thn` : '—'}
           </p>
         </div>
@@ -486,7 +492,7 @@ export function MonthlyComparisonChart({
 
   if (series.length === 0) {
     return (
-      <div className="py-12 text-center text-xs text-slate-400">
+      <div className="py-12 text-center text-xs text-slate-400 dark:text-slate-500">
         Belum ada data tren bulanan pada periode yang dipilih.
       </div>
     );
@@ -535,15 +541,15 @@ export function MonthlyComparisonChart({
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border transition-colors ${
                   enabled
                     ? isHighlighted
-                      ? 'bg-slate-900 text-white border-slate-900'
-                      : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                    : 'bg-slate-50 text-slate-400 border-slate-200/70'
+                      ? 'bg-slate-900 dark:bg-blue-600 text-white border-slate-900 dark:border-blue-500'
+                      : 'bg-white/85 dark:bg-slate-800/85 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-800'
+                    : 'bg-slate-100/70 dark:bg-slate-800/40 text-slate-400 dark:text-slate-500 border-slate-200/70 dark:border-slate-700/40'
                 }`}
               >
                 <span
                   className="h-2 w-2 rounded-xs shrink-0"
                   style={{
-                    backgroundColor: enabled ? meta.color : '#cbd5e1',
+                    backgroundColor: enabled ? meta.color : '#64748b',
                   }}
                   aria-hidden="true"
                 />
@@ -554,8 +560,8 @@ export function MonthlyComparisonChart({
         </div>
 
         {/* Live Month Readout */}
-        <div className="flex flex-wrap items-center gap-3 text-xs bg-slate-50 border border-slate-200/80 rounded-lg px-3 py-1.5">
-          <span className="font-semibold text-slate-900">
+        <div className="flex flex-wrap items-center gap-3 text-xs bg-slate-100/75 dark:bg-slate-800/75 border border-slate-200/80 dark:border-slate-700/60 rounded-lg px-3 py-1.5">
+          <span className="font-semibold text-slate-900 dark:text-slate-100">
             {inspectedPoint.bulan}
           </span>
           {activeSeriesList.map((meta) => {
@@ -570,10 +576,10 @@ export function MonthlyComparisonChart({
                   style={{ backgroundColor: meta.color }}
                   aria-hidden="true"
                 />
-                <span className="text-slate-500">
+                <span className="text-slate-500 dark:text-slate-400">
                   {meta.label.replace('Kepatuhan ', '').replace('Rata-rata ', '')}:
                 </span>
-                <span className="font-semibold text-slate-900">
+                <span className="font-semibold text-slate-900 dark:text-slate-100">
                   {val !== null ? `${val}%` : '—'}
                 </span>
               </span>
@@ -599,14 +605,14 @@ export function MonthlyComparisonChart({
                   y1={y}
                   x2={width - padRight}
                   y2={y}
-                  stroke="#e2e8f0"
+                  className="stroke-slate-200/80 dark:stroke-slate-700/60"
                   strokeWidth="1"
                 />
                 <text
                   x={padLeft - 8}
                   y={y + 4}
                   textAnchor="end"
-                  className="fill-slate-400 text-[10px] font-mono tabular-nums"
+                  className="fill-slate-400 dark:fill-slate-400 text-[10px] font-mono tabular-nums"
                 >
                   {Math.round(tickVal)}%
                 </text>
@@ -620,7 +626,7 @@ export function MonthlyComparisonChart({
               y1={getY(100)}
               x2={width - padRight}
               y2={getY(100)}
-              stroke="#94a3b8"
+              className="stroke-slate-400 dark:stroke-slate-500"
               strokeWidth="1"
               strokeDasharray="4 4"
             />
@@ -658,7 +664,8 @@ export function MonthlyComparisonChart({
                       cx={getX(p.idx)}
                       cy={getY(p.val)}
                       r={isFocused ? 4.5 : 3}
-                      fill={isFocused ? meta.color : '#ffffff'}
+                      className={isFocused ? '' : 'fill-white dark:fill-slate-900'}
+                      fill={isFocused ? meta.color : undefined}
                       stroke={meta.color}
                       strokeWidth="2"
                     />
@@ -693,7 +700,7 @@ export function MonthlyComparisonChart({
                     y1={padTop}
                     x2={cx}
                     y2={padTop + plotH}
-                    stroke="#cbd5e1"
+                    className="stroke-slate-300 dark:stroke-slate-600"
                     strokeWidth="1"
                     strokeDasharray="3 3"
                   />
@@ -704,8 +711,8 @@ export function MonthlyComparisonChart({
                   textAnchor="middle"
                   className={`text-[10px] font-medium ${
                     isFocused
-                      ? 'fill-blue-700 font-semibold'
-                      : 'fill-slate-500'
+                      ? 'fill-blue-700 dark:fill-sky-300 font-semibold'
+                      : 'fill-slate-500 dark:fill-slate-400'
                   }`}
                 >
                   {pt.shortLabel}

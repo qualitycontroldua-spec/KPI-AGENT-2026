@@ -110,7 +110,7 @@ export function TopRouteLoadingBar({
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute top-0 left-0 right-0 h-[2.5px] overflow-hidden bg-slate-200/40 z-40"
+      className="pointer-events-none absolute top-0 left-0 right-0 h-[2.5px] overflow-hidden bg-slate-200/40 dark:bg-slate-700/40 z-40"
     >
       {routeSweepActive ? (
         <motion.div

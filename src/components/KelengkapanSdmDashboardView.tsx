@@ -311,7 +311,7 @@ export function KelengkapanSdmDashboardView({
                 value={texts.sdmSectionTitle}
                 onChange={(v) => onUpdateText('sdmSectionTitle', v)}
                 isEditing={isEditMode}
-                className="text-xl font-bold tracking-tight text-slate-900"
+                className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100"
                 ariaLabel="Edit judul Kelengkapan Data SDM QC2"
               />
             </div>
@@ -322,11 +322,11 @@ export function KelengkapanSdmDashboardView({
                 value={texts.sdmSectionSubtitle}
                 onChange={(v) => onUpdateText('sdmSectionSubtitle', v)}
                 isEditing={isEditMode}
-                className="text-xs text-slate-600"
+                className="text-xs text-slate-600 dark:text-slate-300"
                 ariaLabel="Edit subjudul Kelengkapan Data SDM QC2"
               />
             </div>
-            <p className="text-xs text-slate-500 font-mono tabular-nums pt-0.5">
+            <p className="text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums pt-0.5">
               {dataset
                 ? `${dataset.totalPersonnel} personel terdaftar · ${dataset.readyCount} siap Create NIK · ${dataset.incompleteCount} perlu dilengkapi`
                 : 'Memuat data SDM...'}
@@ -339,7 +339,7 @@ export function KelengkapanSdmDashboardView({
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200/90 dark:border-slate-700/70 bg-white/80 dark:bg-slate-800/80 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-600 transition-colors whitespace-nowrap"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{backLabel}</span>
@@ -349,7 +349,7 @@ export function KelengkapanSdmDashboardView({
             <button
               type="button"
               onClick={onOpenDivisions}
-              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-rose-200 bg-white text-xs font-medium text-rose-800 hover:bg-rose-50 transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-rose-200/90 dark:border-rose-500/40 bg-white/80 dark:bg-slate-800/80 text-xs font-medium text-rose-800 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors whitespace-nowrap"
             >
               <span>05. {texts.moduleTitles.divisions}</span>
             </button>
@@ -358,10 +358,10 @@ export function KelengkapanSdmDashboardView({
           <button
             type="button"
             onClick={() => onRequestOpenSheetUrl(KELENGKAPAN_SDM_SHEET_URL)}
-            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200/90 dark:border-slate-700/70 bg-white/80 dark:bg-slate-800/80 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-600 transition-colors whitespace-nowrap"
           >
             {!isOwnerVerified && (
-              <Lock className="h-3 w-3 text-slate-400" aria-hidden="true" />
+              <Lock className="h-3 w-3 text-slate-400 dark:text-slate-500" aria-hidden="true" />
             )}
             <span>Buka File SDM</span>
             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -383,7 +383,7 @@ export function KelengkapanSdmDashboardView({
       </section>
 
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-800 flex items-center justify-between gap-3">
+        <div className="rounded-xl border border-red-200 dark:border-red-500/40 bg-red-50/90 dark:bg-red-950/50 px-4 py-3 text-xs text-red-800 dark:text-red-300 flex items-center justify-between gap-3">
           <span>{error}</span>
           <button
             type="button"
@@ -400,7 +400,7 @@ export function KelengkapanSdmDashboardView({
           {[1, 2, 3, 4].map((idx) => (
             <div
               key={idx}
-              className="h-28 rounded-xl border border-slate-200 bg-white animate-pulse p-4"
+              className="h-28 rounded-xl border border-white/75 dark:border-slate-700/60 bg-white/75 dark:bg-slate-900/72 backdrop-blur-md animate-pulse p-4"
             />
           ))}
         </div>
@@ -408,15 +408,15 @@ export function KelengkapanSdmDashboardView({
         <>
           {/* Section 1: 4 Interactive KPI Summary Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white border border-slate-200 rounded-xl p-4 hover:border-rose-300 hover:shadow-sm transition-all">
-              <div className="flex items-center justify-between text-xs text-slate-500">
+            <div className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl shadow-2xs p-4 hover:border-rose-300 dark:hover:border-rose-500/50 hover:shadow-sm transition-all">
+              <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                 <span>Personel Terdata (Create NIK)</span>
-                <Users className="h-4 w-4 text-rose-600" aria-hidden="true" />
+                <Users className="h-4 w-4 text-rose-600 dark:text-rose-400" aria-hidden="true" />
               </div>
-              <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900">
+              <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
                 {summary.total}
               </p>
-              <p className="mt-1 text-xs text-slate-500 font-mono tabular-nums">
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
                 Agent: {summary.agentCount} · Non-Agent: {summary.nonAgentCount}
               </p>
             </div>
@@ -429,23 +429,23 @@ export function KelengkapanSdmDashboardView({
                 )
               }
               aria-pressed={statusFilter === 'lengkap'}
-              className={`text-left rounded-xl p-4 border transition-all ${
+              className={`text-left rounded-xl p-4 border backdrop-blur-md shadow-2xs transition-all ${
                 statusFilter === 'lengkap'
-                  ? 'bg-emerald-50 border-emerald-500 ring-1 ring-emerald-500/30 shadow-xs'
-                  : 'bg-white border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/30 hover:shadow-sm'
+                  ? 'bg-emerald-50/90 dark:bg-emerald-500/15 border-emerald-500 ring-1 ring-emerald-500/30 shadow-xs'
+                  : 'bg-white/75 dark:bg-slate-900/72 border-white/75 dark:border-slate-700/60 hover:border-emerald-300 dark:hover:border-emerald-500/50 hover:bg-emerald-50/40 dark:hover:bg-emerald-500/10 hover:shadow-sm'
               }`}
             >
-              <div className="flex items-center justify-between text-xs text-slate-600">
+              <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-300">
                 <span>Siap Create NIK (100%)</span>
                 <CheckCircle2
-                  className="h-4 w-4 text-emerald-600"
+                  className="h-4 w-4 text-emerald-600 dark:text-emerald-400"
                   aria-hidden="true"
                 />
               </div>
-              <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-emerald-800">
+              <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-emerald-800 dark:text-emerald-300">
                 {summary.ready}
               </p>
-              <p className="mt-1 text-xs text-slate-500 font-mono tabular-nums">
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
                 {summary.total > 0
                   ? `${Math.round((summary.ready / summary.total) * 100)}% dokumen lengkap`
                   : '0%'}
@@ -462,41 +462,41 @@ export function KelengkapanSdmDashboardView({
                 )
               }
               aria-pressed={statusFilter === 'perlu-lengkapi'}
-              className={`text-left rounded-xl p-4 border transition-all ${
+              className={`text-left rounded-xl p-4 border backdrop-blur-md shadow-2xs transition-all ${
                 statusFilter === 'perlu-lengkapi'
-                  ? 'bg-amber-50 border-amber-500 ring-1 ring-amber-500/30 shadow-xs'
-                  : 'bg-white border-slate-200 hover:border-amber-300 hover:bg-amber-50/40 hover:shadow-sm'
+                  ? 'bg-amber-50/90 dark:bg-amber-500/15 border-amber-500 ring-1 ring-amber-500/30 shadow-xs'
+                  : 'bg-white/75 dark:bg-slate-900/72 border-white/75 dark:border-slate-700/60 hover:border-amber-300 dark:hover:border-amber-500/50 hover:bg-amber-50/40 dark:hover:bg-amber-500/10 hover:shadow-sm'
               }`}
             >
-              <div className="flex items-center justify-between text-xs text-slate-600">
+              <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-300">
                 <span>Perlu Dilengkapi</span>
                 <AlertTriangle
-                  className="h-4 w-4 text-amber-600"
+                  className="h-4 w-4 text-amber-600 dark:text-amber-400"
                   aria-hidden="true"
                 />
               </div>
-              <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-amber-700">
+              <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-amber-700 dark:text-amber-300">
                 {summary.incomplete}
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 {statusFilter === 'perlu-lengkapi'
                   ? 'Klik lagi untuk tampilkan semua'
                   : 'Klik untuk lihat personel kurang data'}
               </p>
             </button>
 
-            <div className="bg-white border border-slate-200 rounded-xl p-4 hover:border-blue-300 hover:shadow-sm transition-all">
-              <div className="flex items-center justify-between text-xs text-slate-500">
+            <div className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl shadow-2xs p-4 hover:border-blue-300 dark:hover:border-blue-500/50 hover:shadow-sm transition-all">
+              <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                 <span>Rata-Rata Kelengkapan</span>
                 <FileCheck2
-                  className="h-4 w-4 text-blue-600"
+                  className="h-4 w-4 text-blue-600 dark:text-blue-400"
                   aria-hidden="true"
                 />
               </div>
-              <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900">
+              <p className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
                 {summary.avgPct}%
               </p>
-              <p className="mt-1 text-xs text-slate-500 font-mono tabular-nums">
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
                 14 field wajib · NIK terbit: {dataset.nikCreatedCount}/
                 {dataset.totalPersonnel}
               </p>
@@ -505,23 +505,23 @@ export function KelengkapanSdmDashboardView({
 
           {/* Section Divider */}
           <div className="flex items-center gap-3 pt-1">
-            <span className="h-1.5 w-6 rounded-full bg-rose-600 shrink-0" />
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 whitespace-nowrap">
+            <span className="h-1.5 w-6 rounded-full bg-rose-600 dark:bg-rose-400 shrink-0" />
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 whitespace-nowrap">
               Audit Kelengkapan Field &amp; Sebaran SDM
             </h3>
-            <div className="h-px flex-1 bg-slate-200" />
+            <div className="h-px flex-1 bg-slate-200/80 dark:bg-slate-700/70" />
           </div>
 
           {/* Section 2: Interactive Charts */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {/* Chart A: Field Completeness Audit (clickable to filter missing field) */}
-            <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
+            <section className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl shadow-2xs p-5 space-y-3">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <h3 className="text-sm font-semibold text-slate-900">
+                  <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                     Audit 14 Dokumen Wajib Create NIK
                   </h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     Klik baris dengan data kosong untuk menyaring personel terkait.
                   </p>
                 </div>
@@ -529,7 +529,7 @@ export function KelengkapanSdmDashboardView({
                   <button
                     type="button"
                     onClick={() => setMissingFieldFilter('ALL')}
-                    className="text-xs font-medium text-rose-700 hover:underline shrink-0"
+                    className="text-xs font-medium text-rose-700 dark:text-rose-400 hover:underline shrink-0"
                   >
                     Reset Field
                   </button>
@@ -542,10 +542,10 @@ export function KelengkapanSdmDashboardView({
                   const hasGap = field.missingCount > 0;
                   const barColor =
                     field.pct < 90
-                      ? 'bg-rose-600'
+                      ? 'bg-rose-600 dark:bg-rose-500'
                       : field.pct < 100
-                        ? 'bg-amber-500'
-                        : 'bg-emerald-600';
+                        ? 'bg-amber-500 dark:bg-amber-400'
+                        : 'bg-emerald-600 dark:bg-emerald-500';
 
                   return (
                     <button
@@ -559,27 +559,27 @@ export function KelengkapanSdmDashboardView({
                       }
                       className={`w-full text-left rounded-lg px-2.5 py-2 border transition-all ${
                         isSelected
-                          ? 'bg-rose-50 border-rose-400'
+                          ? 'bg-rose-50/90 dark:bg-rose-500/15 border-rose-400 dark:border-rose-500/50'
                           : hasGap
-                            ? 'border-transparent hover:bg-slate-50 hover:border-slate-200 cursor-pointer'
+                            ? 'border-transparent hover:bg-slate-50/80 dark:hover:bg-slate-800/60 hover:border-slate-200 dark:hover:border-slate-700 cursor-pointer'
                             : 'border-transparent opacity-90 cursor-default'
                       }`}
                     >
                       <div className="flex items-center justify-between text-xs gap-2">
-                        <span className="font-medium text-slate-800 truncate">
+                        <span className="font-medium text-slate-800 dark:text-slate-200 truncate">
                           {field.label}
                         </span>
-                        <span className="font-mono tabular-nums whitespace-nowrap text-slate-600">
+                        <span className="font-mono tabular-nums whitespace-nowrap text-slate-600 dark:text-slate-400">
                           {field.filledCount}/{dataset.totalPersonnel} ({field.pct}%)
                           {hasGap && (
-                            <span className="text-amber-700 font-semibold">
+                            <span className="text-amber-700 dark:text-amber-400 font-semibold">
                               {' '}
                               · {field.missingCount} kosong
                             </span>
                           )}
                         </span>
                       </div>
-                      <div className="mt-1.5 h-2 w-full rounded bg-slate-100 overflow-hidden">
+                      <div className="mt-1.5 h-2 w-full rounded bg-slate-100 dark:bg-slate-800 overflow-hidden">
                         <div
                           className={`h-full rounded transition-all ${barColor}`}
                           style={{ width: `${Math.max(4, field.pct)}%` }}
@@ -592,19 +592,19 @@ export function KelengkapanSdmDashboardView({
             </section>
 
             {/* Chart B: Breakdown by Posisi / Pendidikan / Bank */}
-            <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
+            <section className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl shadow-2xs p-5 space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                  <h3 className="text-sm font-semibold text-slate-900">
+                  <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                     Sebaran Personel QC2
                   </h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     Klik bar untuk memfilter tabel karyawan di bawah.
                   </p>
                 </div>
 
                 <div
-                  className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg shrink-0"
+                  className="inline-flex items-center gap-1 p-1 bg-slate-100/90 dark:bg-slate-800/80 rounded-lg shrink-0"
                   role="tablist"
                   aria-label="Pilih kategori grafik sebaran SDM"
                 >
@@ -623,8 +623,8 @@ export function KelengkapanSdmDashboardView({
                       onClick={() => setBreakdownTab(key)}
                       className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                         breakdownTab === key
-                          ? 'bg-white text-slate-900 shadow-2xs'
-                          : 'text-slate-600 hover:text-slate-900'
+                          ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 shadow-2xs'
+                          : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100'
                       }`}
                     >
                       {label}
@@ -660,23 +660,23 @@ export function KelengkapanSdmDashboardView({
                       onClick={handleClickBar}
                       className={`w-full text-left rounded-lg px-2.5 py-2 border transition-all ${
                         isActive
-                          ? 'bg-rose-50 border-rose-400'
-                          : 'border-transparent hover:bg-slate-50 hover:border-slate-200'
+                          ? 'bg-rose-50/90 dark:bg-rose-500/15 border-rose-400 dark:border-rose-500/50'
+                          : 'border-transparent hover:bg-slate-50/80 dark:hover:bg-slate-800/60 hover:border-slate-200 dark:hover:border-slate-700'
                       }`}
                     >
                       <div className="flex items-center justify-between text-xs gap-2">
-                        <span className="font-semibold text-slate-800 truncate">
+                        <span className="font-semibold text-slate-800 dark:text-slate-200 truncate">
                           {item.name}
                         </span>
-                        <span className="font-mono tabular-nums text-slate-600 whitespace-nowrap">
+                        <span className="font-mono tabular-nums text-slate-600 dark:text-slate-400 whitespace-nowrap">
                           {item.count} org · {item.readyCount} lengkap · avg{' '}
                           {item.avgCompletenessPct}%
                         </span>
                       </div>
-                      <div className="mt-1.5 h-2.5 w-full rounded bg-slate-100 overflow-hidden">
+                      <div className="mt-1.5 h-2.5 w-full rounded bg-slate-100 dark:bg-slate-800 overflow-hidden">
                         <div
                           className={`h-full rounded transition-all ${
-                            isActive ? 'bg-rose-600' : 'bg-[#0f295c]'
+                            isActive ? 'bg-rose-600 dark:bg-rose-400' : 'bg-[#0f295c] dark:bg-blue-500'
                           }`}
                           style={{
                             width: `${Math.max(6, Math.round((item.count / maxBreakdownCount) * 100))}%`,
@@ -692,21 +692,21 @@ export function KelengkapanSdmDashboardView({
 
           {/* Section Divider */}
           <div className="flex items-center gap-3 pt-1">
-            <span className="h-1.5 w-6 rounded-full bg-[#0f295c] shrink-0" />
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 whitespace-nowrap">
+            <span className="h-1.5 w-6 rounded-full bg-[#0f295c] dark:bg-blue-400 shrink-0" />
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 whitespace-nowrap">
               Direktori Kelengkapan Data SDM ({filteredRecords.length} Personel)
             </h3>
-            <div className="h-px flex-1 bg-slate-200" />
+            <div className="h-px flex-1 bg-slate-200/80 dark:bg-slate-700/70" />
           </div>
 
           {/* Section 3: Filter & Directory Table */}
-          <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-200 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+          <section className="bg-white/75 dark:bg-slate-900/72 backdrop-blur-md border border-white/75 dark:border-slate-700/60 rounded-xl shadow-2xs overflow-hidden">
+            <div className="px-5 py-4 border-b border-slate-200/80 dark:border-slate-700/60 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
               <div>
-                <h3 className="text-base font-semibold text-slate-900">
+                <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
                   Data Karyawan Format Create NIK ({filteredRecords.length})
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   Klik baris karyawan untuk melihat detail identitas, BPJS, pendidikan, rekening bank, dan daftar data yang belum lengkap.
                 </p>
               </div>
@@ -714,7 +714,7 @@ export function KelengkapanSdmDashboardView({
               <div className="flex flex-wrap items-center gap-2">
                 <div className="relative">
                   <Search
-                    className="h-3.5 w-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2"
+                    className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2"
                     aria-hidden="true"
                   />
                   <input
@@ -723,7 +723,7 @@ export function KelengkapanSdmDashboardView({
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Cari nama, kota, KTP, jurusan..."
                     aria-label="Cari karyawan SDM"
-                    className="h-8 pl-8 pr-3 text-xs border border-slate-200 rounded-md bg-slate-50 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-rose-600"
+                    className="h-8 pl-8 pr-3 text-xs border border-slate-200 dark:border-slate-700 rounded-md bg-slate-50/90 dark:bg-slate-800/80 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-rose-600 dark:focus:border-rose-400"
                   />
                 </div>
 
@@ -731,7 +731,7 @@ export function KelengkapanSdmDashboardView({
                   value={posisiFilter}
                   onChange={(e) => setPosisiFilter(e.target.value)}
                   aria-label="Filter posisi SDM"
-                  className="h-8 px-2.5 text-xs font-medium border border-slate-200 rounded-md bg-slate-50 text-slate-700"
+                  className="h-8 px-2.5 text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-md bg-slate-50/90 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200"
                 >
                   <option value="ALL">Semua Posisi</option>
                   {dataset.posisiStats.map((p) => (
@@ -747,7 +747,7 @@ export function KelengkapanSdmDashboardView({
                     setStatusFilter(e.target.value as SdmStatusFilter)
                   }
                   aria-label="Filter status kelengkapan SDM"
-                  className="h-8 px-2.5 text-xs font-medium border border-slate-200 rounded-md bg-slate-50 text-slate-700"
+                  className="h-8 px-2.5 text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-md bg-slate-50/90 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200"
                 >
                   <option value="ALL">Semua Status</option>
                   <option value="lengkap">Siap Create NIK (100%)</option>
@@ -758,7 +758,7 @@ export function KelengkapanSdmDashboardView({
                   value={pendidikanFilter}
                   onChange={(e) => setPendidikanFilter(e.target.value)}
                   aria-label="Filter jenjang pendidikan"
-                  className="h-8 px-2.5 text-xs font-medium border border-slate-200 rounded-md bg-slate-50 text-slate-700"
+                  className="h-8 px-2.5 text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-md bg-slate-50/90 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200"
                 >
                   <option value="ALL">Semua Pendidikan</option>
                   {dataset.pendidikanStats.map((p) => (
@@ -772,7 +772,7 @@ export function KelengkapanSdmDashboardView({
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as SdmSortKey)}
                   aria-label="Urutkan data SDM"
-                  className="h-8 px-2.5 text-xs font-medium border border-slate-200 rounded-md bg-slate-50 text-slate-700"
+                  className="h-8 px-2.5 text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-md bg-slate-50/90 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200"
                 >
                   <option value="no">Urut No Sheet</option>
                   <option value="completeness-asc">Kelengkapan Terendah</option>
@@ -784,7 +784,7 @@ export function KelengkapanSdmDashboardView({
                   <button
                     type="button"
                     onClick={clearAllFilters}
-                    className="h-8 px-2.5 rounded-md border border-rose-200 bg-rose-50 text-xs font-medium text-rose-700 hover:bg-rose-100 whitespace-nowrap"
+                    className="h-8 px-2.5 rounded-md border border-rose-200 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/15 text-xs font-medium text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-500/25 whitespace-nowrap"
                   >
                     Reset
                   </button>
@@ -793,7 +793,7 @@ export function KelengkapanSdmDashboardView({
                 <button
                   type="button"
                   onClick={handleExportCsv}
-                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-[#0f295c] text-white text-xs font-medium hover:bg-[#173a7d] whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-[#0f295c] dark:bg-blue-600 text-white text-xs font-medium hover:bg-[#173a7d] dark:hover:bg-blue-500 whitespace-nowrap"
                 >
                   {!isOwnerVerified && (
                     <Lock className="h-3 w-3 text-blue-200" aria-hidden="true" />
@@ -806,8 +806,8 @@ export function KelengkapanSdmDashboardView({
 
             <div className="overflow-x-auto max-h-[540px]">
               <table className="w-full text-left border-collapse">
-                <thead className="sticky top-0 bg-slate-50 border-b border-slate-200 z-10">
-                  <tr className="text-xs font-semibold text-slate-600">
+                <thead className="sticky top-0 bg-slate-50/95 dark:bg-slate-800/95 backdrop-blur-sm border-b border-slate-200 dark:border-slate-700 z-10">
+                  <tr className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                     <th className="py-2.5 px-4 whitespace-nowrap">No</th>
                     <th className="py-2.5 px-4 whitespace-nowrap">Nama &amp; Email</th>
                     <th className="py-2.5 px-4 whitespace-nowrap">Posisi</th>
@@ -820,12 +820,12 @@ export function KelengkapanSdmDashboardView({
                     <th className="py-2.5 px-4 whitespace-nowrap">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-xs">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 text-xs">
                   {filteredRecords.length === 0 ? (
                     <tr>
                       <td
                         colSpan={8}
-                        className="py-10 text-center text-slate-500"
+                        className="py-10 text-center text-slate-500 dark:text-slate-400"
                       >
                         Tidak ada personel yang sesuai dengan filter saat ini.
                       </td>
@@ -835,33 +835,33 @@ export function KelengkapanSdmDashboardView({
                       <tr
                         key={rec.no}
                         onClick={() => setSelectedPersonNo(rec.no)}
-                        className="hover:bg-rose-50/40 cursor-pointer transition-colors"
+                        className="hover:bg-rose-50/40 dark:hover:bg-rose-500/10 cursor-pointer transition-colors"
                       >
-                        <td className="py-2.5 px-4 font-mono tabular-nums text-slate-500 whitespace-nowrap">
+                        <td className="py-2.5 px-4 font-mono tabular-nums text-slate-500 dark:text-slate-400 whitespace-nowrap">
                           {rec.no}
                         </td>
                         <td className="py-2.5 px-4 min-w-[200px]">
-                          <p className="font-semibold text-slate-900">
+                          <p className="font-semibold text-slate-900 dark:text-slate-100">
                             {rec.nama}
                           </p>
-                          <p className="text-[11px] text-slate-500 truncate max-w-[240px]">
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[240px]">
                             {rec.email || 'Email kosong'}
                           </p>
                         </td>
-                        <td className="py-2.5 px-4 font-medium text-slate-700 whitespace-nowrap">
+                        <td className="py-2.5 px-4 font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap">
                           {rec.namaPosisi}
                         </td>
                         <td className="py-2.5 px-4 whitespace-nowrap">
-                          <p className="text-slate-800 font-medium">{rec.kota}</p>
-                          <p className="text-[11px] font-mono tabular-nums text-slate-500">
+                          <p className="text-slate-800 dark:text-slate-200 font-medium">{rec.kota}</p>
+                          <p className="text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
                             {rec.noHp || '—'}
                           </p>
                         </td>
                         <td className="py-2.5 px-4 whitespace-nowrap">
-                          <p className="text-slate-800">
+                          <p className="text-slate-800 dark:text-slate-200">
                             {rec.levelPendidikan} · {rec.jurusan || '—'}
                           </p>
-                          <p className="text-[11px] font-mono tabular-nums text-slate-500">
+                          <p className="text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
                             {rec.bankName} · {rec.noRekening || '—'}
                           </p>
                         </td>
@@ -869,42 +869,42 @@ export function KelengkapanSdmDashboardView({
                           <p
                             className={
                               rec.noBpjsKesehatan && rec.noJamsostek
-                                ? 'text-slate-700'
-                                : 'text-amber-700 font-semibold'
+                                ? 'text-slate-700 dark:text-slate-300'
+                                : 'text-amber-700 dark:text-amber-400 font-semibold'
                             }
                           >
                             BPJS: {rec.noBpjsKesehatan ? 'Ada' : 'Kosong'} · JSK:{' '}
                             {rec.noJamsostek ? 'Ada' : 'Kosong'}
                           </p>
-                          <p className="text-[11px] text-slate-500">
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400">
                             NPWP: {rec.noNpwp ? 'Ada' : 'Kosong'} · Faskes:{' '}
                             {rec.kodeFaskes ? 'Ada' : 'Kosong'}
                           </p>
                         </td>
                         <td className="py-2.5 px-4 text-right whitespace-nowrap font-mono tabular-nums">
                           <div className="inline-flex items-center gap-2">
-                            <div className="w-16 h-1.5 rounded bg-slate-100 overflow-hidden">
+                            <div className="w-16 h-1.5 rounded bg-slate-100 dark:bg-slate-800 overflow-hidden">
                               <div
                                 className={`h-full rounded ${
                                   rec.status === 'lengkap'
-                                    ? 'bg-emerald-600'
-                                    : 'bg-amber-500'
+                                    ? 'bg-emerald-600 dark:bg-emerald-500'
+                                    : 'bg-amber-500 dark:bg-amber-400'
                                 }`}
                                 style={{ width: `${rec.completenessPct}%` }}
                               />
                             </div>
-                            <span className="font-semibold text-slate-900">
+                            <span className="font-semibold text-slate-900 dark:text-slate-100">
                               {rec.completenessPct}%
                             </span>
                           </div>
                         </td>
                         <td className="py-2.5 px-4 whitespace-nowrap">
                           {rec.status === 'lengkap' ? (
-                            <span className="text-emerald-700 font-semibold">
+                            <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
                               Siap Create NIK
                             </span>
                           ) : (
-                            <span className="text-amber-700 font-semibold">
+                            <span className="text-amber-700 dark:text-amber-400 font-semibold">
                               Kurang {rec.missingFields.length}
                             </span>
                           )}
@@ -922,25 +922,25 @@ export function KelengkapanSdmDashboardView({
       {/* Employee Detail Modal / Slide-over Drawer */}
       {selectedPerson && (
         <div
-          className="fixed inset-0 z-50 flex justify-end bg-slate-900/40"
+          className="fixed inset-0 z-50 flex justify-end bg-slate-900/50 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           aria-label={`Detail SDM ${selectedPerson.nama}`}
           onClick={() => setSelectedPersonNo(null)}
         >
           <div
-            className="w-full max-w-xl bg-white h-full shadow-xl border-l border-slate-200 overflow-y-auto p-5 space-y-5"
+            className="w-full max-w-xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md h-full shadow-xl border-l border-slate-200 dark:border-slate-700 overflow-y-auto p-5 space-y-5"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-3 pb-4 border-b border-slate-200">
+            <div className="flex items-start justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-700">
               <div className="space-y-1">
-                <p className="text-xs font-semibold text-rose-700">
+                <p className="text-xs font-semibold text-rose-700 dark:text-rose-400">
                   Profil &amp; Checklist Create NIK · No {selectedPerson.no}
                 </p>
-                <h3 className="text-lg font-bold text-slate-900">
+                <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">
                   {selectedPerson.nama}
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   {selectedPerson.namaPosisi} · {selectedPerson.jenisKelamin} ·{' '}
                   {selectedPerson.kota}
                 </p>
@@ -949,43 +949,43 @@ export function KelengkapanSdmDashboardView({
                 type="button"
                 onClick={() => setSelectedPersonNo(null)}
                 aria-label="Tutup detail personel SDM"
-                className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                className="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             {/* Completeness Summary */}
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2">
+            <div className="rounded-xl border border-slate-200/80 dark:border-slate-700/70 bg-slate-50/80 dark:bg-slate-800/60 p-4 space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-slate-800">
+                <span className="font-semibold text-slate-800 dark:text-slate-200">
                   Skor Kelengkapan Dokumen Wajib
                 </span>
-                <span className="font-mono tabular-nums font-bold text-slate-900">
+                <span className="font-mono tabular-nums font-bold text-slate-900 dark:text-slate-100">
                   {selectedPerson.filledMandatoryCount}/
                   {selectedPerson.totalMandatoryCount} (
                   {selectedPerson.completenessPct}%)
                 </span>
               </div>
-              <div className="h-2 w-full rounded bg-slate-200 overflow-hidden">
+              <div className="h-2 w-full rounded bg-slate-200 dark:bg-slate-700 overflow-hidden">
                 <div
                   className={`h-full rounded ${
                     selectedPerson.status === 'lengkap'
-                      ? 'bg-emerald-600'
-                      : 'bg-amber-500'
+                      ? 'bg-emerald-600 dark:bg-emerald-500'
+                      : 'bg-amber-500 dark:bg-amber-400'
                   }`}
                   style={{ width: `${selectedPerson.completenessPct}%` }}
                 />
               </div>
               {selectedPerson.missingFields.length > 0 ? (
-                <p className="text-xs text-amber-800 font-medium">
+                <p className="text-xs text-amber-800 dark:text-amber-300 font-medium">
                   Perlu dilengkapi:{' '}
                   {selectedPerson.missingFields
                     .map((k) => SDM_MANDATORY_FIELD_LABELS[k])
                     .join(', ')}
                 </p>
               ) : (
-                <p className="text-xs text-emerald-700 font-medium">
+                <p className="text-xs text-emerald-700 dark:text-emerald-400 font-medium">
                   Seluruh 14 field wajib Create NIK sudah terisi lengkap.
                 </p>
               )}
@@ -993,79 +993,79 @@ export function KelengkapanSdmDashboardView({
 
             {/* Identity & Contact */}
             <div className="space-y-2">
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Identitas &amp; Kontak
               </h4>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-white border border-slate-200 rounded-xl p-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-white/80 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/70 rounded-xl p-4">
                 <div>
-                  <span className="text-slate-500">NIK HR</span>
-                  <p className="font-mono tabular-nums font-semibold text-slate-900">
+                  <span className="text-slate-500 dark:text-slate-400">NIK HR</span>
+                  <p className="font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100">
                     {selectedPerson.nik || 'Belum diterbitkan'}
                   </p>
                 </div>
                 <div>
-                  <span className="text-slate-500">Tempat, Tgl Lahir</span>
-                  <p className="font-medium text-slate-900">
+                  <span className="text-slate-500 dark:text-slate-400">Tempat, Tgl Lahir</span>
+                  <p className="font-medium text-slate-900 dark:text-slate-100">
                     {selectedPerson.kotaLahir}, {selectedPerson.tanggalLahir}
                   </p>
                 </div>
                 <div>
-                  <span className="text-slate-500">No KTP ({selectedPerson.masaBerlakuKtp})</span>
-                  <p className="font-mono tabular-nums font-medium text-slate-900">
+                  <span className="text-slate-500 dark:text-slate-400">No KTP ({selectedPerson.masaBerlakuKtp})</span>
+                  <p className="font-mono tabular-nums font-medium text-slate-900 dark:text-slate-100">
                     {selectedPerson.noKtp || '—'}
                   </p>
                 </div>
                 <div>
-                  <span className="text-slate-500">No Kartu Keluarga (KK)</span>
-                  <p className="font-mono tabular-nums font-medium text-slate-900">
+                  <span className="text-slate-500 dark:text-slate-400">No Kartu Keluarga (KK)</span>
+                  <p className="font-mono tabular-nums font-medium text-slate-900 dark:text-slate-100">
                     {selectedPerson.noKk || '—'}
                   </p>
                 </div>
                 <div>
-                  <span className="text-slate-500">No NPWP</span>
+                  <span className="text-slate-500 dark:text-slate-400">No NPWP</span>
                   <p
                     className={`font-mono tabular-nums font-medium ${
-                      selectedPerson.noNpwp ? 'text-slate-900' : 'text-amber-700'
+                      selectedPerson.noNpwp ? 'text-slate-900 dark:text-slate-100' : 'text-amber-700 dark:text-amber-400'
                     }`}
                   >
                     {selectedPerson.noNpwp || 'Belum diisi'}
                   </p>
                 </div>
                 <div>
-                  <span className="text-slate-500">Agama / Suku / Gol. Darah</span>
-                  <p className="font-medium text-slate-900">
+                  <span className="text-slate-500 dark:text-slate-400">Agama / Suku / Gol. Darah</span>
+                  <p className="font-medium text-slate-900 dark:text-slate-100">
                     {selectedPerson.agama} · {selectedPerson.suku} ·{' '}
                     {selectedPerson.golonganDarah}
                   </p>
                 </div>
                 <div>
-                  <span className="text-slate-500">Status Nikah &amp; Anak</span>
-                  <p className="font-medium text-slate-900">
+                  <span className="text-slate-500 dark:text-slate-400">Status Nikah &amp; Anak</span>
+                  <p className="font-medium text-slate-900 dark:text-slate-100">
                     {selectedPerson.statusNikah} ({selectedPerson.jumlahAnak}{' '}
                     anak)
                   </p>
                 </div>
                 <div>
-                  <span className="text-slate-500">Nama Ibu Kandung</span>
-                  <p className="font-medium text-slate-900">
+                  <span className="text-slate-500 dark:text-slate-400">Nama Ibu Kandung</span>
+                  <p className="font-medium text-slate-900 dark:text-slate-100">
                     {selectedPerson.namaIbu || '—'}
                   </p>
                 </div>
                 <div>
-                  <span className="text-slate-500">No HP</span>
-                  <p className="font-mono tabular-nums font-medium text-slate-900">
+                  <span className="text-slate-500 dark:text-slate-400">No HP</span>
+                  <p className="font-mono tabular-nums font-medium text-slate-900 dark:text-slate-100">
                     {selectedPerson.noHp || '—'}
                   </p>
                 </div>
                 <div>
-                  <span className="text-slate-500">Email</span>
-                  <p className="font-medium text-slate-900 break-all">
+                  <span className="text-slate-500 dark:text-slate-400">Email</span>
+                  <p className="font-medium text-slate-900 dark:text-slate-100 break-all">
                     {selectedPerson.email || '—'}
                   </p>
                 </div>
                 <div className="sm:col-span-2">
-                  <span className="text-slate-500">Alamat Domisili</span>
-                  <p className="font-medium text-slate-900">
+                  <span className="text-slate-500 dark:text-slate-400">Alamat Domisili</span>
+                  <p className="font-medium text-slate-900 dark:text-slate-100">
                     {selectedPerson.alamat}, {selectedPerson.kota}
                   </p>
                 </div>
@@ -1074,41 +1074,41 @@ export function KelengkapanSdmDashboardView({
 
             {/* BPJS, Pendidikan, Rekening */}
             <div className="space-y-2">
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 BPJS, Pendidikan &amp; Rekening Payroll
               </h4>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-white border border-slate-200 rounded-xl p-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-white/80 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/70 rounded-xl p-4">
                 <div>
-                  <span className="text-slate-500">BPJS Kesehatan</span>
+                  <span className="text-slate-500 dark:text-slate-400">BPJS Kesehatan</span>
                   <p
                     className={`font-mono tabular-nums font-medium ${
                       selectedPerson.noBpjsKesehatan
-                        ? 'text-slate-900'
-                        : 'text-amber-700'
+                        ? 'text-slate-900 dark:text-slate-100'
+                        : 'text-amber-700 dark:text-amber-400'
                     }`}
                   >
                     {selectedPerson.noBpjsKesehatan || 'Belum diisi'}
                   </p>
                 </div>
                 <div>
-                  <span className="text-slate-500">No Jamsostek</span>
+                  <span className="text-slate-500 dark:text-slate-400">No Jamsostek</span>
                   <p
                     className={`font-mono tabular-nums font-medium ${
                       selectedPerson.noJamsostek
-                        ? 'text-slate-900'
-                        : 'text-amber-700'
+                        ? 'text-slate-900 dark:text-slate-100'
+                        : 'text-amber-700 dark:text-amber-400'
                     }`}
                   >
                     {selectedPerson.noJamsostek || 'Belum diisi'}
                   </p>
                 </div>
                 <div>
-                  <span className="text-slate-500">Kode Faskes / Gigi</span>
+                  <span className="text-slate-500 dark:text-slate-400">Kode Faskes / Gigi</span>
                   <p
                     className={`font-mono tabular-nums font-medium ${
                       selectedPerson.kodeFaskes
-                        ? 'text-slate-900'
-                        : 'text-amber-700'
+                        ? 'text-slate-900 dark:text-slate-100'
+                        : 'text-amber-700 dark:text-amber-400'
                     }`}
                   >
                     {selectedPerson.kodeFaskes || 'Belum diisi'}
@@ -1118,33 +1118,33 @@ export function KelengkapanSdmDashboardView({
                   </p>
                 </div>
                 <div>
-                  <span className="text-slate-500">Pendidikan</span>
-                  <p className="font-medium text-slate-900">
+                  <span className="text-slate-500 dark:text-slate-400">Pendidikan</span>
+                  <p className="font-medium text-slate-900 dark:text-slate-100">
                     {selectedPerson.levelPendidikan} · {selectedPerson.jurusan} (
                     {selectedPerson.tahunLulus})
                   </p>
                 </div>
                 <div className="sm:col-span-2">
-                  <span className="text-slate-500">Instansi Pendidikan</span>
+                  <span className="text-slate-500 dark:text-slate-400">Instansi Pendidikan</span>
                   <p
                     className={`font-medium ${
                       selectedPerson.instansiPendidikan
-                        ? 'text-slate-900'
-                        : 'text-amber-700'
+                        ? 'text-slate-900 dark:text-slate-100'
+                        : 'text-amber-700 dark:text-amber-400'
                     }`}
                   >
                     {selectedPerson.instansiPendidikan || 'Belum diisi'}
                   </p>
                 </div>
                 <div>
-                  <span className="text-slate-500">Bank &amp; No Rekening</span>
-                  <p className="font-mono tabular-nums font-semibold text-slate-900">
+                  <span className="text-slate-500 dark:text-slate-400">Bank &amp; No Rekening</span>
+                  <p className="font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100">
                     {selectedPerson.bankName} · {selectedPerson.noRekening || '—'}
                   </p>
                 </div>
                 <div>
-                  <span className="text-slate-500">Kantor Cabang Bank</span>
-                  <p className="font-medium text-slate-900">
+                  <span className="text-slate-500 dark:text-slate-400">Kantor Cabang Bank</span>
+                  <p className="font-medium text-slate-900 dark:text-slate-100">
                     {selectedPerson.kantorCabangBank}
                   </p>
                 </div>

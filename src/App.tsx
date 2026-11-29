@@ -4,9 +4,11 @@ import {
   Check,
   Lock,
   Menu,
+  Moon,
   Pencil,
   RefreshCw,
   RotateCcw,
+  Sun,
   Zap,
   ZapOff,
 } from 'lucide-react';
@@ -95,6 +97,7 @@ import {
   TopRouteLoadingBar,
   useAnimationMode,
 } from './components/DashboardMotion';
+import { ThemeModeProvider, useThemeMode } from './components/ThemeModeContext';
 import { openProtectedUrl } from './utils/urlMasking';
 import {
   OverviewDashboardPage,
@@ -148,14 +151,17 @@ function loadSavedTexts(): DashboardTextConfig {
 
 export default function App() {
   return (
-    <AnimationModeProvider>
-      <AppContent />
-    </AnimationModeProvider>
+    <ThemeModeProvider>
+      <AnimationModeProvider>
+        <AppContent />
+      </AnimationModeProvider>
+    </ThemeModeProvider>
   );
 }
 
 function AppContent() {
   const { animationEnabled, toggleAnimationMode } = useAnimationMode();
+  const { themeMode, toggleThemeMode } = useThemeMode();
   const defaultRows = useMemo(() => parseKpiCsv(DEFAULT_KPI_CSV).rows, []);
   const [rows, setRows] = useState<RawKpiRow[]>(defaultRows);
   const [publicSource, setPublicSource] = useState<PublicSheetSource | null>(null);
@@ -1449,7 +1455,7 @@ function AppContent() {
       : activeView;
 
   return (
-    <div className="min-h-screen flex bg-slate-100/75 text-slate-900">
+    <div className="min-h-screen flex text-slate-900 dark:text-slate-100">
       <Sidebar
         activeView={activeView}
         activeDivisionId={activeDivisionId}
@@ -1500,9 +1506,9 @@ function AppContent() {
       />
 
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Top Bar Contract: Clean breadcrumb on left + Edit Teks, Mode Animasi, Overview & Refresh on right */}
+        {/* Top Bar Contract: Clean breadcrumb on left + Edit Teks, Mode Animasi, Mode Light/Dark, Overview & Refresh on right */}
         <header
-          className={`sticky top-0 z-30 h-16 bg-white/95 backdrop-blur-xs ${activeTheme.topBarBorderClass} px-4 sm:px-6 flex items-center justify-between gap-3 transition-colors`}
+          className={`sticky top-0 z-30 h-16 bg-white/75 dark:bg-slate-900/75 backdrop-blur-md ${activeTheme.topBarBorderClass} px-4 sm:px-6 flex items-center justify-between gap-2.5 transition-colors`}
         >
           <TopRouteLoadingBar
             routeKey={pageTransitionKey}
@@ -1513,7 +1519,7 @@ function AppContent() {
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Buka menu navigasi"
-              className="lg:hidden inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 shrink-0"
+              className="lg:hidden inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200/90 dark:border-slate-700 bg-white/75 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 shrink-0"
             >
               <Menu className="h-4 w-4" />
             </button>
@@ -1525,13 +1531,13 @@ function AppContent() {
             </span>
 
             <div className="flex items-center gap-2 text-sm min-w-0 truncate">
-              <span className="text-slate-500 hidden sm:inline whitespace-nowrap">
+              <span className="text-slate-500 dark:text-slate-400 hidden sm:inline whitespace-nowrap">
                 {breadcrumbPrefix}
               </span>
-              <span className="text-slate-300 hidden sm:inline" aria-hidden="true">
+              <span className="text-slate-300 dark:text-slate-600 hidden sm:inline" aria-hidden="true">
                 /
               </span>
-              <h1 className="font-semibold text-slate-900 truncate">
+              <h1 className="font-semibold text-slate-900 dark:text-slate-100 truncate">
                 {breadcrumbTitle}
               </h1>
             </div>
@@ -1545,7 +1551,7 @@ function AppContent() {
                   setFilters((prev) => ({ ...prev, division: 'ALL' }));
                   setActiveView('overview');
                 }}
-                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200/90 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
               >
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 <span className="hidden sm:inline">01. {texts.moduleTitles.overview}</span>
@@ -1560,13 +1566,13 @@ function AppContent() {
               className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border text-xs font-medium whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
                 effectiveEditMode
                   ? 'border-blue-600 bg-blue-600 text-white hover:bg-blue-700'
-                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                  : 'border-slate-200/90 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800'
               }`}
             >
               {effectiveEditMode ? (
                 <Check className="h-3.5 w-3.5" aria-hidden="true" />
               ) : !ownerSession ? (
-                <Lock className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+                <Lock className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" aria-hidden="true" />
               ) : (
                 <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
               )}
@@ -1596,14 +1602,14 @@ function AppContent() {
               }}
               className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border text-xs font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
                 animationEnabled
-                  ? 'border-indigo-200 bg-indigo-50 text-indigo-800 hover:bg-indigo-100/80'
-                  : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                  ? 'border-indigo-200/90 bg-indigo-50/90 text-indigo-800 hover:bg-indigo-100/80 dark:border-indigo-500/40 dark:bg-indigo-500/20 dark:text-indigo-200 dark:hover:bg-indigo-500/30'
+                  : 'border-slate-200/90 bg-white/80 text-slate-600 hover:bg-white dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-800'
               }`}
             >
               {animationEnabled ? (
-                <Zap className="h-3.5 w-3.5 text-indigo-600" aria-hidden="true" />
+                <Zap className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-300" aria-hidden="true" />
               ) : (
-                <ZapOff className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                <ZapOff className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500" aria-hidden="true" />
               )}
               <span className="hidden md:inline">
                 {animationEnabled ? 'Mode Animasi: Aktif' : 'Mode Animasi: Non-Aktif'}
@@ -1615,9 +1621,49 @@ function AppContent() {
 
             <button
               type="button"
+              aria-pressed={themeMode === 'dark'}
+              aria-label={
+                themeMode === 'dark'
+                  ? 'Mode Dark (Midnight Navy Glass) aktif, klik untuk ubah ke Mode Light'
+                  : 'Mode Light (Frosted Slate Mist) aktif, klik untuk ubah ke Mode Dark'
+              }
+              title={
+                themeMode === 'dark'
+                  ? 'Mode Dark: Midnight Navy Glass (klik untuk pindah ke Mode Light)'
+                  : 'Mode Light: Frosted Slate Mist (klik untuk pindah ke Mode Dark)'
+              }
+              onClick={() => {
+                const next = toggleThemeMode();
+                setToastMessage(
+                  next === 'dark'
+                    ? 'Mode Dark aktif: Midnight Navy Glass.'
+                    : 'Mode Light aktif: Frosted Slate Mist.'
+                );
+              }}
+              className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border text-xs font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
+                themeMode === 'dark'
+                  ? 'border-sky-500/40 bg-slate-800/90 text-sky-200 hover:bg-slate-700/90'
+                  : 'border-slate-200/90 bg-white/80 text-slate-700 hover:bg-white'
+              }`}
+            >
+              {themeMode === 'dark' ? (
+                <Moon className="h-3.5 w-3.5 text-sky-300" aria-hidden="true" />
+              ) : (
+                <Sun className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
+              )}
+              <span className="hidden md:inline">
+                {themeMode === 'dark' ? 'Mode Dark' : 'Mode Light'}
+              </span>
+              <span className="md:hidden">
+                {themeMode === 'dark' ? 'Dark' : 'Light'}
+              </span>
+            </button>
+
+            <button
+              type="button"
               disabled={anySheetSyncing}
               onClick={() => refreshAllLiveSheets(true)}
-              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200/90 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${anySheetSyncing ? 'animate-spin' : ''}`}
@@ -1632,10 +1678,10 @@ function AppContent() {
 
         <main className="flex-1 p-4 sm:p-6 max-w-[1360px] w-full mx-auto space-y-5">
           {effectiveEditMode && (
-            <div className="bg-blue-50 border border-blue-200 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="text-xs text-blue-950 space-y-0.5">
+            <div className="bg-blue-50/85 dark:bg-blue-950/60 backdrop-blur-md border border-blue-200 dark:border-blue-500/35 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="text-xs text-blue-950 dark:text-blue-100 space-y-0.5">
                 <p className="font-semibold">Mode Edit Teks Aktif</p>
-                <p className="text-blue-800">
+                <p className="text-blue-800 dark:text-blue-200/90">
                   Klik teks bertanda garis putus-putus di dashboard atau sidebar untuk mengubahnya secara manual. Semua perubahan tersimpan otomatis.
                 </p>
               </div>
@@ -1643,7 +1689,7 @@ function AppContent() {
                 <button
                   type="button"
                   onClick={handleResetAllTexts}
-                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-blue-300 bg-white text-xs font-medium text-blue-800 hover:bg-blue-100/60 whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-blue-300 dark:border-blue-400/40 bg-white/90 dark:bg-slate-800 text-xs font-medium text-blue-800 dark:text-blue-200 hover:bg-blue-100/60 dark:hover:bg-slate-700 whitespace-nowrap"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Reset Default</span>
@@ -2186,7 +2232,7 @@ function AppContent() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-lg bg-slate-900 text-white text-xs font-medium shadow-lg max-w-sm"
+          className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-lg bg-slate-900 dark:bg-slate-800 dark:border dark:border-slate-700 text-white text-xs font-medium shadow-lg max-w-sm"
         >
           {toastMessage}
         </div>
